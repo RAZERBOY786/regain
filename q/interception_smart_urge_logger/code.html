@@ -1,0 +1,189 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FocusShield — Urge Interception</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'electric-violet': '#7C3AED',
+        'neon-mint': '#10B981',
+        'soft-crimson': '#F43F5E',
+        'muted-slate': '#94A3B8',
+        'dark-primary': '#7C3AED',
+        'dark-on-primary': '#FFFFFF',
+        'dark-primary-container': '#25005A',
+        'dark-on-primary-container': '#D2BBFF',
+        'dark-secondary': '#10B981',
+        'dark-on-secondary': '#002113',
+        'dark-secondary-container': '#003824',
+        'dark-on-secondary-container': '#6FFBBE',
+        'dark-error': '#F43F5E',
+        'dark-on-error': '#0B0B0F',
+        'dark-error-container': '#40000D',
+        'dark-on-error-container': '#FFB2B7',
+        'dark-surface': '#0B0B0F',
+        'dark-surface-container-low': '#12121A',
+        'dark-surface-container': '#16161F',
+        'dark-surface-container-high': '#1E1E2A',
+        'dark-surface-container-highest': '#2A2A38',
+        'dark-on-surface': '#F8FAFC',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#47464B',
+        'dark-outline-variant': '#2A2A38',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '14px',
+        'md': '14px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-1px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-lg': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased selection:bg-dark-primary selection:text-dark-on-primary">
+  <!-- Full-screen dark frosted overlay -->
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-dark-surface/95 backdrop-blur-xl relative flex flex-col justify-between px-page-margin py-gutter-xl overflow-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Subtle Crimson Shield Glow -->
+    <div aria-hidden="true" class="pointer-events-none absolute top-16 left-1/2 -translate-x-1/2 w-64 h-64 rounded-full bg-dark-error/20 blur-3xl"></div>
+
+    <!-- Top Context Pill -->
+    <header class="relative z-10 flex items-center justify-center pt-gutter-md">
+      <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-error-container border border-dark-error text-dark-on-error-container font-label text-label-sm" data-design-text-token="label-sm">
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">block</span>
+        <span>Instagram Reels Intercepted</span>
+      </span>
+    </header>
+
+    <!-- Center Interception Prompt & Trigger Chips -->
+    <main class="relative z-10 flex flex-col items-center gap-gutter-xl my-auto">
+      <!-- Glowing Shield Stop Graphic -->
+      <div class="flex items-center justify-center w-24 h-24 rounded-full bg-dark-error-container/90 border border-dark-error">
+        <span class="material-symbols-outlined text-display-lg-mobile text-dark-error" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">gpp_maybe</span>
+      </div>
+
+      <div class="flex flex-col items-center gap-gutter-sm text-center">
+        <h1 class="font-headline text-headline-lg text-dark-on-surface text-balance" data-design-text-token="headline-lg">Reels are blocked right now.</h1>
+        <p class="font-body text-body-md text-dark-on-surface-variant text-pretty max-w-prose" data-design-text-token="body-md">
+          You&#39;ve resisted 6 urges today. What triggered this?
+        </p>
+      </div>
+
+      <!-- 2x2 Interactive 1-Tap Trigger Chips -->
+      <div class="w-full grid grid-cols-2 gap-gutter-md" role="group" aria-label="Urge trigger selector">
+        <button data-component-id="trigger-chip" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="trigger-chip min-h-[60px] px-gutter-sm py-gutter-md rounded-md bg-dark-surface-container/90 backdrop-blur-md border border-dark-outline-variant text-dark-on-surface font-label text-label-md text-center transition-colors duration-state-change ease-state-change hover:border-dark-primary">
+          <span data-design-text-token="label-md">Boredom</span>
+        </button>
+
+        <button data-component-id="trigger-chip" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="trigger-chip min-h-[60px] px-gutter-sm py-gutter-md rounded-md bg-dark-surface-container/90 backdrop-blur-md border border-dark-outline-variant text-dark-on-surface font-label text-label-md text-center transition-colors duration-state-change ease-state-change hover:border-dark-primary">
+          <span data-design-text-token="label-md">Stuck on a problem</span>
+        </button>
+
+        <button data-component-id="trigger-chip" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="trigger-chip min-h-[60px] px-gutter-sm py-gutter-md rounded-md bg-dark-surface-container/90 backdrop-blur-md border border-dark-outline-variant text-dark-on-surface font-label text-label-md text-center transition-colors duration-state-change ease-state-change hover:border-dark-primary">
+          <span data-design-text-token="label-md">Stress / Overwhelmed</span>
+        </button>
+
+        <button data-component-id="trigger-chip-selected" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" class="trigger-chip min-h-[60px] px-gutter-sm py-gutter-md rounded-md bg-dark-primary-container border border-dark-primary text-dark-on-primary-container font-label text-label-md text-center transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-md">Pure habit</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- Bottom Actions -->
+    <footer class="relative z-10 flex flex-col items-center gap-gutter-md pb-gutter-md">
+      <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-lg rounded-md bg-dark-secondary text-dark-on-secondary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:opacity-90 active:scale-95">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+        <span data-design-text-token="label-lg">Return to Focus</span>
+      </button>
+
+      <button data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-md text-dark-on-surface-variant font-label text-label-md hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">toll</span>
+        <span data-design-text-token="label-md">Spend 5m Earned Time</span>
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    const chips = document.querySelectorAll('.trigger-chip');
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        chips.forEach((c) => {
+          c.setAttribute('aria-pressed', 'false');
+          c.className = 'trigger-chip min-h-[60px] px-gutter-md py-gutter-md rounded-md bg-dark-surface-container/90 backdrop-blur-md border border-dark-outline-variant text-dark-on-surface font-label text-label-md text-center transition-colors duration-state-change ease-state-change hover:border-dark-primary';
+        });
+        chip.setAttribute('aria-pressed', 'true');
+        chip.className = 'trigger-chip min-h-[60px] px-gutter-md py-gutter-md rounded-md bg-dark-primary-container border border-dark-primary text-dark-on-primary-container font-label text-label-md text-center transition-colors duration-state-change ease-state-change';
+      });
+    });
+  </script>
+
+
+</body></html>

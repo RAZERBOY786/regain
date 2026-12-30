@@ -1,0 +1,335 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FocusShield — Focus Hub</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'electric-violet': '#7C3AED',
+        'neon-mint': '#10B981',
+        'soft-crimson': '#F43F5E',
+        'muted-slate': '#94A3B8',
+        'dark-primary': '#7C3AED',
+        'dark-on-primary': '#FFFFFF',
+        'dark-primary-container': '#25005A',
+        'dark-on-primary-container': '#D2BBFF',
+        'dark-secondary': '#10B981',
+        'dark-on-secondary': '#002113',
+        'dark-secondary-container': '#003824',
+        'dark-on-secondary-container': '#6FFBBE',
+        'dark-error': '#F43F5E',
+        'dark-on-error': '#0B0B0F',
+        'dark-error-container': '#40000D',
+        'dark-on-error-container': '#FFB2B7',
+        'dark-surface': '#0B0B0F',
+        'dark-surface-container-low': '#12121A',
+        'dark-surface-container': '#16161F',
+        'dark-surface-container-high': '#1E1E2A',
+        'dark-surface-container-highest': '#2A2A38',
+        'dark-on-surface': '#F8FAFC',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#47464B',
+        'dark-outline-variant': '#2A2A38',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '14px',
+        'md': '14px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-1px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-lg': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased selection:bg-dark-primary selection:text-dark-on-primary">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-dark-surface relative flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Subtle ambient top glow -->
+    <div aria-hidden="true" class="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-72 h-48 rounded-full bg-dark-primary/15 blur-3xl"></div>
+
+    <!-- Top Bar -->
+    <header class="relative z-10 px-page-margin pt-gutter-xl pb-gutter-md flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <span class="font-label text-label-md text-dark-on-surface-variant" data-design-text-token="label-md">FocusShield</span>
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <!-- Streak Badge -->
+          <div class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container/90 backdrop-blur-md border border-dark-outline-variant">
+            <span class="material-symbols-outlined text-title-md text-dark-secondary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">local_fire_department</span>
+            <span class="font-label text-label-md text-dark-on-surface tabular-nums" data-design-text-token="label-md">12 Days</span>
+          </div>
+          <!-- Currency Pill -->
+          <div class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-secondary-container border border-dark-secondary">
+            <span class="material-symbols-outlined text-title-md text-dark-on-secondary-container" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">toll</span>
+            <span class="font-label text-label-md text-dark-on-secondary-container tabular-nums" data-design-text-token="label-md">45m Earned</span>
+          </div>
+        </div>
+      </div>
+      <h1 class="font-headline text-headline-lg text-dark-on-surface" data-design-text-token="headline-lg">Ready to lock in?</h1>
+    </header>
+
+    <main class="relative z-10 px-page-margin flex flex-col gap-gutter-lg">
+      <!-- Permission / Shield Status Banner (dismissible) -->
+      <div id="shield-banner" class="rounded-lg bg-dark-surface-container/90 backdrop-blur-md border border-dark-outline-variant px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <span class="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
+            <span class="absolute inline-flex h-full w-full rounded-full bg-dark-secondary opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-dark-secondary"></span>
+          </span>
+          <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Accessibility Shield Active</span>
+        </div>
+        <button id="dismiss-banner-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Dismiss shield banner" class="inline-flex items-center justify-center w-7 h-7 rounded-sm text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <!-- Hero Focus Card -->
+      <section data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-lg bg-dark-surface-container/90 backdrop-blur-md border border-dark-outline-variant p-gutter-xl flex flex-col items-center gap-gutter-lg">
+        <!-- Circular Radial Progress Timer -->
+        <div class="relative flex items-center justify-center w-44 h-44">
+          <svg class="w-44 h-44 -rotate-90" viewBox="0 0 180 180" aria-hidden="true">
+            <defs>
+              <linearGradient id="violetRing" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#7C3AED"></stop>
+                <stop offset="100%" stop-color="#A476FF"></stop>
+              </linearGradient>
+            </defs>
+            <circle cx="90" cy="90" r="76" stroke="#2A2A38" stroke-width="10" fill="none"></circle>
+            <circle cx="90" cy="90" r="76" stroke="url(#violetRing)" stroke-width="10" stroke-linecap="round" fill="none" stroke-dasharray="477.5" stroke-dashoffset="95"></circle>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center gap-gutter-xs">
+            <span class="font-mono text-mono-lg text-dark-on-surface tabular-nums" data-design-text-token="mono-lg">45:00</span>
+            <span id="selected-mode-label" class="font-label text-label-sm text-dark-on-primary-container bg-dark-primary-container px-gutter-md py-gutter-xs rounded-full" data-design-text-token="label-sm">Deep Study</span>
+          </div>
+        </div>
+
+        <!-- Quick Mode Selector Pills -->
+        <div class="w-full flex items-center justify-center gap-gutter-sm" role="group" aria-label="Focus mode selector">
+          <button data-mode="Deep Study" data-component-id="chip-filter-selected" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" class="mode-pill py-gutter-sm px-gutter-md rounded-full bg-dark-primary-container border border-dark-primary text-dark-on-primary-container font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md">Deep Study</span>
+          </button>
+          <button data-mode="DM-Only" data-component-id="chip-action" data-component-type="chip" data-component-variant="action" aria-pressed="false" type="button" class="mode-pill py-gutter-sm px-gutter-md rounded-full bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-md transition-colors duration-state-change ease-state-change hover:text-dark-on-surface">
+            <span data-design-text-token="label-md">DM-Only</span>
+          </button>
+          <button data-mode="Strict Lock" data-component-id="chip-action" data-component-type="chip" data-component-variant="action" aria-pressed="false" type="button" class="mode-pill py-gutter-sm px-gutter-md rounded-full bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-md transition-colors duration-state-change ease-state-change hover:text-dark-on-surface">
+            <span data-design-text-token="label-md">Strict Lock</span>
+          </button>
+        </div>
+
+        <!-- Primary CTA -->
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-lg rounded-md bg-dark-primary text-dark-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:opacity-90 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+          <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_arrow</span>
+          <span data-design-text-token="label-lg">Start Focus Session</span>
+        </button>
+      </section>
+
+      <!-- Quick Toggles Grid (2x2) -->
+      <section class="flex flex-col gap-gutter-md" aria-labelledby="quick-shields-heading">
+        <div class="flex items-center justify-between">
+          <h2 id="quick-shields-heading" class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">Quick Shields</h2>
+          <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">4 protections active</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-md items-stretch">
+          <!-- Card 1: Block IG Reels -->
+          <div data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="h-full rounded-lg bg-dark-surface-container/90 backdrop-blur-md border border-dark-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="material-symbols-outlined text-headline-md text-dark-primary" aria-hidden="true">movie_off</span>
+              <button type="button" role="switch" aria-checked="true" aria-label="Toggle Block IG Reels" class="quick-toggle relative inline-flex h-6 w-11 shrink-0 items-center rounded-full bg-dark-secondary border border-dark-secondary p-0.5 transition-colors duration-state-change ease-state-change">
+                <span class="pointer-events-none inline-block h-4 w-4 rounded-full bg-dark-on-secondary transition-transform duration-state-change ease-state-change translate-x-5"></span>
+              </button>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Block IG Reels</h3>
+              <span class="font-label text-label-sm text-dark-secondary" data-design-text-token="label-sm">ON</span>
+            </div>
+          </div>
+
+          <!-- Card 2: Block YT Shorts -->
+          <div data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="h-full rounded-lg bg-dark-surface-container/90 backdrop-blur-md border border-dark-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="material-symbols-outlined text-headline-md text-dark-primary" aria-hidden="true">smart_display</span>
+              <button type="button" role="switch" aria-checked="true" aria-label="Toggle Block YT Shorts" class="quick-toggle relative inline-flex h-6 w-11 shrink-0 items-center rounded-full bg-dark-secondary border border-dark-secondary p-0.5 transition-colors duration-state-change ease-state-change">
+                <span class="pointer-events-none inline-block h-4 w-4 rounded-full bg-dark-on-secondary transition-transform duration-state-change ease-state-change translate-x-5"></span>
+              </button>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Block YT Shorts</h3>
+              <span class="font-label text-label-sm text-dark-secondary" data-design-text-token="label-sm">ON</span>
+            </div>
+          </div>
+
+          <!-- Card 3: DM-Only Mode -->
+          <div data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="h-full rounded-lg bg-dark-surface-container/90 backdrop-blur-md border border-dark-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="material-symbols-outlined text-headline-md text-dark-secondary" aria-hidden="true">chat_bubble</span>
+              <button type="button" role="switch" aria-checked="true" aria-label="Toggle DM-Only Mode" class="quick-toggle relative inline-flex h-6 w-11 shrink-0 items-center rounded-full bg-dark-secondary border border-dark-secondary p-0.5 transition-colors duration-state-change ease-state-change">
+                <span class="pointer-events-none inline-block h-4 w-4 rounded-full bg-dark-on-secondary transition-transform duration-state-change ease-state-change translate-x-5"></span>
+              </button>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">DM-Only Mode</h3>
+              <span class="font-label text-label-sm text-dark-secondary" data-design-text-token="label-sm">ON</span>
+            </div>
+          </div>
+
+          <!-- Card 4: Keyword Filter -->
+          <div data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="h-full rounded-lg bg-dark-surface-container/90 backdrop-blur-md border border-dark-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="material-symbols-outlined text-headline-md text-dark-on-surface-variant" aria-hidden="true">filter_alt</span>
+              <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">3 active</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Keyword Filter</h3>
+              <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">YT &amp; Browser</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Shared Bottom Navigation Bar -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-dark-surface-container/95 backdrop-blur-md border-t border-dark-outline-variant px-gutter-lg py-gutter-sm">
+      <ul class="grid grid-cols-4 items-center">
+        <li>
+          <a href="#" aria-current="page" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-dark-on-primary-container">
+            <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">shield</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Rules</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">insights</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Urge Insights</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">person</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Profile</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <script>
+    const banner = document.getElementById('shield-banner');
+    const dismissBtn = document.getElementById('dismiss-banner-btn');
+    if (dismissBtn && banner) {
+      dismissBtn.addEventListener('click', () => { banner.hidden = true; });
+    }
+
+    const modePills = document.querySelectorAll('.mode-pill');
+    const modeLabel = document.getElementById('selected-mode-label');
+    modePills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        modePills.forEach((p) => {
+          p.setAttribute('aria-pressed', 'false');
+          p.className = 'mode-pill flex-1 py-gutter-sm px-gutter-md rounded-full bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-md transition-colors duration-state-change ease-state-change hover:text-dark-on-surface';
+        });
+        pill.setAttribute('aria-pressed', 'true');
+        pill.className = 'mode-pill flex-1 py-gutter-sm px-gutter-md rounded-full bg-dark-primary-container border border-dark-primary text-dark-on-primary-container font-label text-label-md transition-colors duration-state-change ease-state-change';
+        if (modeLabel) modeLabel.textContent = pill.dataset.mode;
+      });
+    });
+
+    document.querySelectorAll('.quick-toggle').forEach((toggle) => {
+      toggle.addEventListener('click', () => {
+        const checked = toggle.getAttribute('aria-checked') === 'true';
+        const next = !checked;
+        toggle.setAttribute('aria-checked', String(next));
+        const thumb = toggle.querySelector('span');
+        const statusText = toggle.closest('[data-component-type="card"]')?.querySelector('span:last-child');
+        if (next) {
+          toggle.classList.remove('bg-dark-surface-container-highest', 'border-dark-outline-variant');
+          toggle.classList.add('bg-dark-secondary', 'border-dark-secondary');
+          thumb.classList.remove('translate-x-0', 'bg-dark-on-surface-variant');
+          thumb.classList.add('translate-x-5', 'bg-dark-on-secondary');
+          if (statusText) { statusText.textContent = 'ON'; statusText.className = 'font-label text-label-sm text-dark-secondary'; }
+        } else {
+          toggle.classList.remove('bg-dark-secondary', 'border-dark-secondary');
+          toggle.classList.add('bg-dark-surface-container-highest', 'border-dark-outline-variant');
+          thumb.classList.remove('translate-x-5', 'bg-dark-on-secondary');
+          thumb.classList.add('translate-x-0', 'bg-dark-on-surface-variant');
+          if (statusText) { statusText.textContent = 'OFF'; statusText.className = 'font-label text-label-sm text-dark-on-surface-variant'; }
+        }
+      });
+    });
+  </script>
+
+
+</body></html>

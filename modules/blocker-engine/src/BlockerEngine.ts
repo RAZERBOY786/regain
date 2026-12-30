@@ -1,0 +1,75 @@
+import { NativeModule, requireNativeModule } from 'expo';
+import { Platform } from 'react-native';
+
+/** Everything the background Kotlin service needs, pushed in one call. */
+export type SyncRulesPayload = {
+  focusActive: boolean;
+  strictLock: boolean;
+  blockReels: boolean;
+  blockShorts: boolean;
+  dmOnly: boolean;
+  snapSpotlight: boolean;
+  fbReels: boolean;
+  preventUninstall: boolean;
+  keywords: string[];
+  domains: string[];
+};
+
+declare class BlockerEngineModule extends NativeModule<{}> {
+  isAccessibilityEnabled(): boolean;
+  openAccessibilitySettings(): void;
+  requestDeviceAdmin(): void;
+  syncRules(options: SyncRulesPayload): void;
+  grantTempUnlock(minutes: number): void;
+  consumePendingInterception(): string;
+}
+
+/**
+ * The module only exists in a native development/production build
+ * (`npx expo run:android` / EAS build). In Expo Go or on web we degrade to
+ * no-ops so the UI keeps working, and surface `isAvailable` so the home
+ * screen can tell the user the shield engine is missing.
+ */
+let nativeModule: BlockerEngineModule | null = null;
+
+if (Platform.OS === 'android') {
+  try {
+    nativeModule = requireNativeModule<BlockerEngineModule>('BlockerEngine');
+  } catch {
+    console.warn(
+      '[FocusShield] BlockerEngine native module not found. ' +
+        'The blocking engine needs a native build: npx expo run:android',
+    );
+  }
+}
+
+export const BlockerEngine = {
+  /** False when running in Expo Go / web instead of a native build. */
+  isAvailable: nativeModule != null,
+
+  isAccessibilityEnabled: (): boolean => nativeModule?.isAccessibilityEnabled() ?? false,
+
+  openAccessibilitySettings: (): void => {
+    nativeModule?.openAccessibilitySettings();
+  },
+
+  /** Opens the Android device-admin prompt used by Strict Mode uninstall protection. */
+  requestDeviceAdmin: (): void => {
+    nativeModule?.requestDeviceAdmin();
+  },
+
+  /** Mirrors the React Native rules into the service's SharedPreferences. */
+  syncRules: (options: SyncRulesPayload): void => {
+    nativeModule?.syncRules(options);
+  },
+
+  /** Temporarily pauses blocking (spent Screen Time Currency / passed friction). */
+  grantTempUnlock: (minutes: number): void => {
+    nativeModule?.grantTempUnlock(minutes);
+  },
+
+  /** Reads (and clears) the reason the Kotlin service last intercepted. */
+  consumePendingInterception: (): string => nativeModule?.consumePendingInterception() ?? '',
+};
+
+export default BlockerEngine;

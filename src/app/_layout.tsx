@@ -1,18 +1,74 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
+import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { useFonts } from 'expo-font';
+import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import * as SystemUI from 'expo-system-ui';
+import { useEffect } from 'react';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { BlockerSync } from '@/components/BlockerSync';
+import { FontFamily, Palette } from '@/constants/design';
+import { AppProvider } from '@/store/app-store';
 
 SplashScreen.preventAutoHideAsync();
+SystemUI.setBackgroundColorAsync(Palette.surface);
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+export default function RootLayout() {
+  const [fontsLoaded, fontsError] = useFonts([
+    {
+      fontFamily: FontFamily.display,
+      fontDefinitions: [
+        { path: require('@/assets/fonts/PlusJakartaSans-600.ttf'), weight: 600 },
+        { path: require('@/assets/fonts/PlusJakartaSans-700.ttf'), weight: 700 },
+        { path: require('@/assets/fonts/PlusJakartaSans-800.ttf'), weight: 800 },
+      ],
+    },
+    {
+      fontFamily: FontFamily.body,
+      fontDefinitions: [
+        { path: require('@/assets/fonts/InstrumentSans-400.ttf'), weight: 400 },
+        { path: require('@/assets/fonts/InstrumentSans-500.ttf'), weight: 500 },
+        { path: require('@/assets/fonts/InstrumentSans-600.ttf'), weight: 600 },
+      ],
+    },
+    {
+      fontFamily: FontFamily.mono,
+      fontDefinitions: [
+        { path: require('@/assets/fonts/RedHatMono-600.ttf'), weight: 600 },
+        { path: require('@/assets/fonts/RedHatMono-700.ttf'), weight: 700 },
+      ],
+    },
+  ]);
+
+  useEffect(() => {
+    if (fontsLoaded || fontsError) {
+      SplashScreen.hideAsync();
+    }
+  }, [fontsLoaded, fontsError]);
+
+  if (!fontsLoaded && !fontsError) {
+    return null;
+  }
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
+    <ThemeProvider value={DefaultTheme}>
+      <StatusBar style="dark" />
+      <AppProvider>
+      <BlockerSync />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: Palette.surface },
+        }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="focus-timer" options={{ animation: 'fade' }} />
+        <Stack.Screen name="interception" options={{ animation: 'fade' }} />
+        <Stack.Screen name="planner" />
+        <Stack.Screen name="rooms" />
+        <Stack.Screen name="rewards" />
+        <Stack.Screen name="detox" />
+        <Stack.Screen name="heatmap" />
+      </Stack>
+      </AppProvider>
     </ThemeProvider>
   );
 }

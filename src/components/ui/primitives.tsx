@@ -1,0 +1,822 @@
+import { Image } from 'expo-image';
+import { useEffect, useState } from 'react';
+import {
+  Animated,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text as RNText,
+  View,
+  type PressableProps,
+  type StyleProp,
+  type TextStyle,
+  type ViewStyle,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Glass, Palette, Radius, Space, Type, type TypeVariant } from '@/constants/design';
+import { useAccent } from '@/store/app-store';
+
+import { Icon, type IconName } from './icon';
+
+/* -------------------------------------------------------------------------- */
+/* Typography                                                                  */
+/* -------------------------------------------------------------------------- */
+
+type ThemedTextProps = {
+  variant?: TypeVariant;
+  color?: string;
+  style?: StyleProp<TextStyle>;
+  children: React.ReactNode;
+  numberOfLines?: number;
+};
+
+export function ThemedText({
+  variant = 'bodyMd',
+  color = Palette.onSurface,
+  style,
+  children,
+  numberOfLines,
+}: ThemedTextProps) {
+  return (
+    <RNText
+      numberOfLines={numberOfLines}
+      style={[Type[variant], { color }, style]}>
+      {children}
+    </RNText>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Ambient glow                                                                 */
+/* -------------------------------------------------------------------------- */
+
+export type GlowTone = 'violet' | 'mint' | 'crimson';
+
+const GlowSources = {
+  violet: require('@/assets/images/glow-violet.png'),
+  mint: require('@/assets/images/glow-mint.png'),
+  crimson: require('@/assets/images/glow-crimson.png'),
+};
+
+export function Glow({
+  tone = 'violet',
+  size = 288,
+  top = 0,
+  opacity = 1,
+}: {
+  tone?: GlowTone;
+  size?: number;
+  top?: number;
+  opacity?: number;
+}) {
+  return (
+    <Image
+      source={GlowSources[tone]}
+      contentFit="contain"
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        top,
+        width: size,
+        height: size,
+        alignSelf: 'center',
+        opacity,
+      }}
+    />
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Screen shell                                                                 */
+/* -------------------------------------------------------------------------- */
+
+type ScreenProps = {
+  children: React.ReactNode;
+  glow?: GlowTone;
+  glowSize?: number;
+  glowTop?: number;
+  /** Adds bottom clearance for the shared bottom navigation bar. */
+  withBottomNav?: boolean;
+  scroll?: boolean;
+  contentStyle?: StyleProp<ViewStyle>;
+  style?: StyleProp<ViewStyle>;
+};
+
+export function Screen({
+  children,
+  glow,
+  glowSize = 288,
+  glowTop = 0,
+  withBottomNav = true,
+  scroll = true,
+  contentStyle,
+  style,
+}: ScreenProps) {
+  const insets = useSafeAreaInsets();
+  const accent = useAccent();
+  const glowTone = glow ?? accent.glow;
+  const verticalPadding = {
+    paddingTop: insets.top + Space.xl,
+    paddingBottom: withBottomNav
+      ? Space.navClearance + insets.bottom
+      : Space.xl + insets.bottom,
+  };
+  const canvas = (
+    <View style={styles.canvas}>
+      {children}
+    </View>
+  );
+
+  return (
+    <View style={[styles.root, style]}>
+      {glowTone ? <Glow tone={glowTone} size={glowSize} top={glowTop} /> : null}
+      {scroll ? (
+        <ScrollView
+          style={styles.scroll}
+          contentContainerStyle={[styles.content, verticalPadding, contentStyle]}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled">
+          {canvas}
+        </ScrollView>
+      ) : (
+        <View style={[styles.nonScroll, styles.content, verticalPadding, contentStyle]}>
+          {canvas}
+        </View>
+      )}
+    </View>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Surfaces                                                                     */
+/* -------------------------------------------------------------------------- */
+
+export function Card({
+  children,
+  style,
+  highlighted = false,
+}: {
+  children: React.ReactNode;
+  style?: StyleProp<ViewStyle>;
+  highlighted?: boolean;
+}) {
+  const accent = useAccent();
+  return (
+    <View
+      style={[
+        styles.card,
+        highlighted && { borderColor: accent.primary },
+        style,
+      ]}>
+      {children}
+    </View>
+  );
+}
+
+export type PillTone = 'default' | 'mint' | 'violet' | 'crimson';
+
+const PillToneStyles: Record<PillTone, { bg: string; border: string; text: string }> = {
+  default: {
+    bg: Glass.card,
+    border: Palette.outlineVariant,
+    text: Palette.onSurface,
+  },
+  mint: {
+    bg: Palette.secondaryContainer,
+    border: Palette.secondary,
+    text: Palette.onSecondaryContainer,
+  },
+  violet: {
+    bg: Palette.primaryContainer,
+    border: Palette.primary,
+    text: Palette.onPrimaryContainer,
+  },
+  crimson: {
+    bg: Palette.errorContainer,
+    border: Palette.error,
+    text: Palette.onErrorContainer,
+  },
+};
+
+export function Pill({
+  children,
+  tone = 'default',
+  icon,
+  iconColor,
+  style,
+  textVariant = 'labelMd',
+}: {
+  children: React.ReactNode;
+  tone?: PillTone;
+  icon?: IconName;
+  iconColor?: string;
+  style?: StyleProp<ViewStyle>;
+  textVariant?: TypeVariant;
+}) {
+  const accent = useAccent();
+  const t = PillToneStyles[tone];
+  const colors =
+    tone === 'violet'
+      ? {
+          bg: accent.primaryContainer,
+          border: accent.primary,
+          text: accent.onPrimaryContainer,
+        }
+      : t;
+  return (
+    <View style={[styles.pill, { backgroundColor: colors.bg, borderColor: colors.border }, style]}>
+      {icon ? <Icon name={icon} size={16} color={iconColor ?? colors.text} /> : null}
+      <ThemedText variant={textVariant} color={colors.text}>
+        {children}
+      </ThemedText>
+    </View>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Toggle                                                                       */
+/* -------------------------------------------------------------------------- */
+
+export function Toggle({
+  value,
+  onValueChange,
+  tone = 'mint',
+  small = false,
+  accessibilityLabel,
+}: {
+  value: boolean;
+  onValueChange: (value: boolean) => void;
+  tone?: 'mint' | 'violet' | 'error';
+  small?: boolean;
+  accessibilityLabel?: string;
+}) {
+  const [anim] = useState(() => new Animated.Value(value ? 1 : 0));
+
+  useEffect(() => {
+    Animated.timing(anim, {
+      toValue: value ? 1 : 0,
+      duration: 120,
+      useNativeDriver: true,
+    }).start();
+  }, [anim, value]);
+
+  const trackWidth = small ? 36 : 44;
+  const trackHeight = small ? 20 : 24;
+  const travel = small ? 16 : 20;
+
+  const accent = useAccent();
+  const onTrack = {
+    mint: Palette.secondary,
+    violet: accent.primary,
+    error: Palette.error,
+  }[tone];
+  const onThumb = {
+    mint: Palette.onSecondary,
+    violet: Palette.onPrimary,
+    error: Palette.onError,
+  }[tone];
+
+  const translateX = anim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, travel],
+  });
+  const thumbColor = anim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [Palette.onSurfaceVariant, onThumb],
+  });
+
+  return (
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityState={{ checked: value }}
+      accessibilityLabel={accessibilityLabel}
+      onPress={() => onValueChange(!value)}
+      style={[
+        styles.toggleTrack,
+        {
+          width: trackWidth,
+          height: trackHeight,
+          backgroundColor: value ? onTrack : Palette.surfaceHighest,
+          borderColor: value ? onTrack : Palette.outlineVariant,
+        },
+      ]}>
+      <Animated.View
+        style={[
+          styles.toggleThumb,
+          {
+            backgroundColor: thumbColor,
+            transform: [{ translateX }],
+          },
+        ]}
+      />
+    </Pressable>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Buttons                                                                      */
+/* -------------------------------------------------------------------------- */
+
+export type ButtonVariant = 'primary' | 'mint' | 'destructive' | 'tertiary' | 'locked';
+
+const ButtonStyles: Record<
+  ButtonVariant,
+  { bg: string; border: string; text: string }
+> = {
+  primary: { bg: Palette.primary, border: Palette.primary, text: Palette.onPrimary },
+  mint: { bg: Palette.secondary, border: Palette.secondary, text: Palette.onSecondary },
+  destructive: {
+    bg: Palette.errorContainer,
+    border: Palette.error,
+    text: Palette.onErrorContainer,
+  },
+  tertiary: { bg: 'transparent', border: 'transparent', text: Palette.onSurfaceVariant },
+  locked: {
+    bg: Palette.surfaceHigh,
+    border: Palette.outlineVariant,
+    text: Palette.onSurfaceVariant,
+  },
+};
+
+type ButtonProps = {
+  label: string;
+  variant?: ButtonVariant;
+  icon?: IconName;
+  onPress?: PressableProps['onPress'];
+  onPressIn?: PressableProps['onPressIn'];
+  onPressOut?: PressableProps['onPressOut'];
+  disabled?: boolean;
+  style?: StyleProp<ViewStyle>;
+  accessibilityLabel?: string;
+};
+
+export function Button({
+  label,
+  variant = 'primary',
+  icon,
+  onPress,
+  onPressIn,
+  onPressOut,
+  disabled = false,
+  style,
+  accessibilityLabel,
+}: ButtonProps) {
+  const accent = useAccent();
+  const s = ButtonStyles[variant];
+  const colors =
+    variant === 'primary'
+      ? { ...s, bg: accent.primary, border: accent.primary }
+      : s;
+  const isTertiary = variant === 'tertiary';
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      onPressIn={onPressIn}
+      onPressOut={onPressOut}
+      style={({ pressed }) => [
+        styles.button,
+        {
+          backgroundColor: colors.bg,
+          borderColor: colors.border,
+          paddingVertical: isTertiary ? Space.sm : Space.lg,
+          paddingHorizontal: isTertiary ? Space.xl : Space.xl,
+          opacity: disabled ? 0.5 : pressed ? 0.88 : 1,
+          transform: pressed && !disabled && !isTertiary ? [{ scale: 0.98 }] : [],
+        },
+        style,
+      ]}>
+      {icon ? <Icon name={icon} size={20} color={colors.text} /> : null}
+      <ThemedText variant={isTertiary ? 'labelMd' : 'labelLg'} color={colors.text}>
+        {label}
+      </ThemedText>
+    </Pressable>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Section heading, segmented control, setting row, action tile                */
+/* -------------------------------------------------------------------------- */
+
+export function SectionHeading({
+  title,
+  subtitle,
+  right,
+}: {
+  title: string;
+  subtitle?: string;
+  right?: React.ReactNode;
+}) {
+  return (
+    <View style={styles.sectionHeading}>
+      <View style={styles.sectionHeadingText}>
+        <ThemedText variant="titleLg">{title}</ThemedText>
+        {subtitle ? (
+          <ThemedText variant="bodySm" color={Palette.onSurfaceVariant}>
+            {subtitle}
+          </ThemedText>
+        ) : null}
+      </View>
+      {right}
+    </View>
+  );
+}
+
+export function Segmented<T extends string>({
+  options,
+  value,
+  onChange,
+}: {
+  options: readonly T[];
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  const accent = useAccent();
+  return (
+    <View style={styles.segmented}>
+      {options.map((option) => {
+        const selected = option === value;
+        return (
+          <Pressable
+            key={option}
+            accessibilityRole="button"
+            accessibilityState={{ selected }}
+            onPress={() => onChange(option)}
+            style={[
+              styles.segmentItem,
+              {
+                backgroundColor: selected
+                  ? accent.primaryContainer
+                  : Palette.surfaceHigh,
+                borderColor: selected ? accent.primary : Palette.outlineVariant,
+              },
+            ]}>
+            <ThemedText
+              variant="labelMd"
+              color={selected ? accent.onPrimaryContainer : Palette.onSurfaceVariant}>
+              {option}
+            </ThemedText>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+export function SettingRow({
+  label,
+  subtitle,
+  icon,
+  iconColor,
+  value,
+  onValueChange,
+  tone = 'violet',
+  right,
+}: {
+  label: string;
+  subtitle?: string;
+  icon?: IconName;
+  iconColor?: string;
+  value?: boolean;
+  onValueChange?: (value: boolean) => void;
+  tone?: 'mint' | 'violet' | 'error';
+  right?: React.ReactNode;
+}) {
+  const accent = useAccent();
+  return (
+    <View style={styles.settingRow}>
+      <View style={styles.settingLeft}>
+        {icon ? <Icon name={icon} size={20} color={iconColor ?? accent.primary} /> : null}
+        <View style={styles.settingText}>
+          <ThemedText variant="bodyMd">{label}</ThemedText>
+          {subtitle ? (
+            <ThemedText variant="bodySm" color={Palette.onSurfaceVariant}>
+              {subtitle}
+            </ThemedText>
+          ) : null}
+        </View>
+      </View>
+      {right ??
+        (onValueChange && value !== undefined ? (
+          <Toggle
+            value={value}
+            onValueChange={onValueChange}
+            tone={tone}
+            accessibilityLabel={label}
+          />
+        ) : null)}
+    </View>
+  );
+}
+
+export function ActionTile({
+  icon,
+  title,
+  subtitle,
+  badge,
+  onPress,
+  tone = 'default',
+}: {
+  icon: IconName;
+  title: string;
+  subtitle?: string;
+  badge?: string;
+  onPress: () => void;
+  tone?: PillTone;
+}) {
+  const theme = useAccent();
+  const accent = {
+    default: theme.primary,
+    mint: Palette.secondary,
+    violet: theme.onPrimaryContainer,
+    crimson: Palette.error,
+  }[tone];
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.actionTile,
+        { opacity: pressed ? 0.88 : 1 },
+      ]}>
+      <View style={styles.actionTileTop}>
+        <Icon name={icon} size={22} color={accent} />
+        {badge ? (
+          <View style={[styles.actionBadge, { backgroundColor: theme.primaryContainer }]}>
+            <ThemedText variant="labelSm" color={theme.onPrimaryContainer}>
+              {badge}
+            </ThemedText>
+          </View>
+        ) : null}
+      </View>
+      <View style={styles.actionTileBottom}>
+        <ThemedText variant="titleMd">{title}</ThemedText>
+        {subtitle ? (
+          <ThemedText variant="bodySm" color={Palette.onSurfaceVariant}>
+            {subtitle}
+          </ThemedText>
+        ) : null}
+      </View>
+    </Pressable>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Progress bar                                                                */
+/* -------------------------------------------------------------------------- */
+
+export function ProgressBar({
+  progress,
+  color,
+  height = 8,
+  style,
+}: {
+  progress: number;
+  color?: string;
+  height?: number;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const accent = useAccent();
+  const clamped = Math.max(0, Math.min(1, progress));
+  return (
+    <View style={[styles.progressTrack, { height }, style]}>
+      <View
+        style={[
+          styles.progressFill,
+          { width: `${clamped * 100}%`, backgroundColor: color ?? accent.primary, height },
+        ]}
+      />
+    </View>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Radial progress ring (violet gradient, drawn with pure RN views)             */
+/* -------------------------------------------------------------------------- */
+
+function lerpColor(from: string, to: string, t: number): string {
+  const a = parseInt(from.slice(1), 16);
+  const b = parseInt(to.slice(1), 16);
+  const r = Math.round(((a >> 16) & 255) + (((b >> 16) & 255) - ((a >> 16) & 255)) * t);
+  const g = Math.round(((a >> 8) & 255) + (((b >> 8) & 255) - ((a >> 8) & 255)) * t);
+  const bl = Math.round((a & 255) + ((b & 255) - (a & 255)) * t);
+  return `rgb(${r}, ${g}, ${bl})`;
+}
+
+export function RadialProgress({
+  size = 176,
+  stroke = 10,
+  progress = 0.8,
+  children,
+}: {
+  size?: number;
+  stroke?: number;
+  progress?: number;
+  children?: React.ReactNode;
+}) {
+  const accent = useAccent();
+  const segments = 90;
+  const radius = size / 2 - stroke / 2;
+  const center = size / 2;
+  const segWidth = (2 * Math.PI * radius) / segments + 1.2;
+  const filled = Math.round(Math.max(0, Math.min(1, progress)) * segments);
+  const items = Array.from({ length: segments }, (_, i) => {
+    const angle = (i * 360) / segments;
+    const isFilled = i < filled;
+    const color = isFilled
+      ? lerpColor(accent.primary, accent.primaryLight, i / Math.max(1, segments - 1))
+      : Palette.surfaceHighest;
+    return (
+      <View
+        key={i}
+        style={{
+          position: 'absolute',
+          left: center - segWidth / 2,
+          top: center - stroke / 2,
+          width: segWidth,
+          height: stroke,
+          backgroundColor: color,
+          transform: [{ rotate: `${angle}deg` }, { translateY: -radius }],
+        }}
+      />
+    );
+  });
+
+  // Round caps on the start and end of the active arc
+  const capAt = (index: number, color: string) => {
+    const angle = (index * 360) / segments;
+    return (
+      <View
+        style={{
+          position: 'absolute',
+          left: center - stroke / 2,
+          top: center - stroke / 2,
+          width: stroke,
+          height: stroke,
+          borderRadius: stroke / 2,
+          backgroundColor: color,
+          transform: [{ rotate: `${angle}deg` }, { translateY: -radius }],
+        }}
+      />
+    );
+  };
+
+  return (
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={StyleSheet.absoluteFill}>{items}</View>
+      {filled > 0 ? capAt(0, accent.primary) : null}
+      {filled > 1 ? capAt(filled - 1, lerpColor(accent.primary, accent.primaryLight, filled / segments)) : null}
+      <View style={styles.radialContent}>{children}</View>
+    </View>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Styles                                                                       */
+/* -------------------------------------------------------------------------- */
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    backgroundColor: Palette.surface,
+    overflow: 'hidden',
+  },
+  scroll: {
+    flex: 1,
+  },
+  nonScroll: {
+    flex: 1,
+  },
+  content: {
+    flexGrow: 1,
+    alignItems: 'center',
+  },
+  canvas: {
+    width: '100%',
+    maxWidth: 430,
+    paddingHorizontal: Space.page,
+    gap: Space.lg,
+  },
+  card: {
+    backgroundColor: Glass.card,
+    borderWidth: 1,
+    borderColor: Palette.outlineVariant,
+    borderRadius: Radius.lg,
+    padding: Space.lg,
+  },
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Space.xs,
+    paddingHorizontal: Space.md,
+    paddingVertical: Space.xs,
+    borderRadius: Radius.full,
+    borderWidth: 1,
+    alignSelf: 'flex-start',
+  },
+  toggleTrack: {
+    borderRadius: Radius.full,
+    borderWidth: 1,
+    padding: 2,
+    justifyContent: 'center',
+  },
+  toggleThumb: {
+    width: 16,
+    height: 16,
+    borderRadius: Radius.full,
+  },
+  button: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Space.sm,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+  },
+  progressTrack: {
+    width: '100%',
+    borderRadius: Radius.full,
+    backgroundColor: Palette.surfaceHighest,
+    overflow: 'hidden',
+  },
+  progressFill: {
+    borderRadius: Radius.full,
+  },
+  radialContent: {
+    position: 'absolute',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Space.xs,
+  },
+  sectionHeading: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Space.md,
+  },
+  sectionHeadingText: {
+    flex: 1,
+    gap: Space.xs,
+  },
+  segmented: {
+    flexDirection: 'row',
+    gap: Space.sm,
+    width: '100%',
+  },
+  segmentItem: {
+    flex: 1,
+    paddingVertical: Space.sm,
+    paddingHorizontal: Space.md,
+    borderRadius: Radius.full,
+    borderWidth: 1,
+    alignItems: 'center',
+  },
+  settingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Space.md,
+    minHeight: 28,
+  },
+  settingLeft: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Space.md,
+  },
+  settingText: {
+    flex: 1,
+    gap: Space.xs,
+  },
+  actionTile: {
+    width: '48%',
+    flexGrow: 1,
+    minHeight: 112,
+    backgroundColor: Glass.card,
+    borderWidth: 1,
+    borderColor: Palette.outlineVariant,
+    borderRadius: Radius.lg,
+    padding: Space.lg,
+    justifyContent: 'space-between',
+    gap: Space.md,
+  },
+  actionTileTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Space.sm,
+  },
+  actionBadge: {
+    backgroundColor: Palette.primaryContainer,
+    paddingHorizontal: Space.sm,
+    paddingVertical: Space.xs,
+    borderRadius: Radius.full,
+  },
+  actionTileBottom: {
+    gap: Space.xs,
+  },
+});

@@ -1,0 +1,376 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FocusShield — Blocking Rules</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'electric-violet': '#7C3AED',
+        'neon-mint': '#10B981',
+        'soft-crimson': '#F43F5E',
+        'muted-slate': '#94A3B8',
+        'dark-primary': '#7C3AED',
+        'dark-on-primary': '#FFFFFF',
+        'dark-primary-container': '#25005A',
+        'dark-on-primary-container': '#D2BBFF',
+        'dark-secondary': '#10B981',
+        'dark-on-secondary': '#002113',
+        'dark-secondary-container': '#003824',
+        'dark-on-secondary-container': '#6FFBBE',
+        'dark-error': '#F43F5E',
+        'dark-on-error': '#0B0B0F',
+        'dark-error-container': '#40000D',
+        'dark-on-error-container': '#FFB2B7',
+        'dark-surface': '#0B0B0F',
+        'dark-surface-container-low': '#12121A',
+        'dark-surface-container': '#16161F',
+        'dark-surface-container-high': '#1E1E2A',
+        'dark-surface-container-highest': '#2A2A38',
+        'dark-on-surface': '#F8FAFC',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#47464B',
+        'dark-outline-variant': '#2A2A38',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '14px',
+        'md': '14px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-1px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-lg': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased selection:bg-dark-primary selection:text-dark-on-primary">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-dark-surface relative flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Header -->
+    <header class="px-page-margin pt-gutter-xl pb-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex flex-col shrink-0">
+        <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Shield Controls</span>
+        <h1 class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">Blocking Rules</h1>
+      </div>
+
+      <!-- Strict Mode Lock Toggle -->
+      <div class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-error-container border border-dark-error shrink-0">
+        <span class="material-symbols-outlined text-title-md text-dark-on-error-container" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">lock</span>
+        <span class="font-label text-label-sm text-dark-on-error-container" data-design-text-token="label-sm">Strict Mode Lock</span>
+        <button id="strict-lock-toggle" type="button" role="switch" aria-checked="true" aria-label="Strict Mode Lock" class="rule-toggle relative inline-flex h-5 w-9 shrink-0 items-center rounded-full bg-dark-error p-0.5 transition-colors duration-state-change ease-state-change">
+          <span class="pointer-events-none inline-block h-4 w-4 rounded-full bg-dark-on-error transition-transform duration-state-change ease-state-change translate-x-4"></span>
+        </button>
+      </div>
+    </header>
+
+    <main class="px-page-margin flex flex-col gap-gutter-lg">
+      <!-- Section 1: App Granularity Cards -->
+      <section class="flex flex-col gap-gutter-md" aria-labelledby="app-granularity-heading">
+        <h2 id="app-granularity-heading" class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">App Granularity</h2>
+
+        <!-- Instagram Card -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-lg bg-dark-surface-container/90 backdrop-blur-md border border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-dark-outline-variant">
+            <div class="flex items-center gap-gutter-md">
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-dark-primary-container text-dark-on-primary-container">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">photo_camera</span>
+              </span>
+              <div class="flex flex-col">
+                <h3 class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">Instagram</h3>
+                <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">4 granular shields</span>
+              </div>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Protected</span>
+          </header>
+
+          <div class="flex flex-col gap-gutter-md">
+            <label class="flex items-center justify-between gap-gutter-md cursor-pointer">
+              <span class="font-body text-body-md text-dark-on-surface" data-design-text-token="body-md">Block Reels Tab</span>
+              <button type="button" role="switch" aria-checked="true" class="rule-toggle relative inline-flex h-6 w-11 shrink-0 items-center rounded-full bg-dark-primary border border-dark-primary p-0.5 transition-colors duration-state-change ease-state-change">
+                <span class="pointer-events-none inline-block h-4 w-4 rounded-full bg-dark-on-primary transition-transform duration-state-change ease-state-change translate-x-5"></span>
+              </button>
+            </label>
+
+            <label class="flex items-center justify-between gap-gutter-md cursor-pointer">
+              <span class="font-body text-body-md text-dark-on-surface" data-design-text-token="body-md">Block Explore &amp; Feed</span>
+              <button type="button" role="switch" aria-checked="true" class="rule-toggle relative inline-flex h-6 w-11 shrink-0 items-center rounded-full bg-dark-primary border border-dark-primary p-0.5 transition-colors duration-state-change ease-state-change">
+                <span class="pointer-events-none inline-block h-4 w-4 rounded-full bg-dark-on-primary transition-transform duration-state-change ease-state-change translate-x-5"></span>
+              </button>
+            </label>
+
+            <!-- Highlighted in Mint -->
+            <label class="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded-md bg-dark-secondary-container/70 border border-dark-secondary cursor-pointer">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-title-md text-dark-on-secondary-container" aria-hidden="true">chat</span>
+                <span class="font-label text-label-lg text-dark-on-secondary-container" data-design-text-token="label-lg">Allow DMs Only</span>
+              </div>
+              <button type="button" role="switch" aria-checked="true" class="rule-toggle relative inline-flex h-6 w-11 shrink-0 items-center rounded-full bg-dark-secondary border border-dark-secondary p-0.5 transition-colors duration-state-change ease-state-change">
+                <span class="pointer-events-none inline-block h-4 w-4 rounded-full bg-dark-on-secondary transition-transform duration-state-change ease-state-change translate-x-5"></span>
+              </button>
+            </label>
+
+            <label class="flex items-center justify-between gap-gutter-md cursor-pointer">
+              <span class="font-body text-body-md text-dark-on-surface" data-design-text-token="body-md">Block Reel Links in Chats</span>
+              <button type="button" role="switch" aria-checked="true" class="rule-toggle relative inline-flex h-6 w-11 shrink-0 items-center rounded-full bg-dark-primary border border-dark-primary p-0.5 transition-colors duration-state-change ease-state-change">
+                <span class="pointer-events-none inline-block h-4 w-4 rounded-full bg-dark-on-primary transition-transform duration-state-change ease-state-change translate-x-5"></span>
+              </button>
+            </label>
+          </div>
+        </article>
+
+        <!-- YouTube Card -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-lg bg-dark-surface-container/90 backdrop-blur-md border border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-dark-outline-variant">
+            <div class="flex items-center gap-gutter-md">
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-dark-error-container text-dark-on-error-container">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">smart_display</span>
+              </span>
+              <div class="flex flex-col">
+                <h3 class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">YouTube</h3>
+                <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Study channels allowed</span>
+              </div>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Protected</span>
+          </header>
+
+          <div class="flex flex-col gap-gutter-md">
+            <label class="flex items-center justify-between gap-gutter-md cursor-pointer">
+              <span class="font-body text-body-md text-dark-on-surface" data-design-text-token="body-md">Block Shorts</span>
+              <button type="button" role="switch" aria-checked="true" class="rule-toggle relative inline-flex h-6 w-11 shrink-0 items-center rounded-full bg-dark-primary border border-dark-primary p-0.5 transition-colors duration-state-change ease-state-change">
+                <span class="pointer-events-none inline-block h-4 w-4 rounded-full bg-dark-on-primary transition-transform duration-state-change ease-state-change translate-x-5"></span>
+              </button>
+            </label>
+
+            <label class="flex items-center justify-between gap-gutter-md cursor-pointer">
+              <span class="font-body text-body-md text-dark-on-surface" data-design-text-token="body-md">Block Home Feed</span>
+              <button type="button" role="switch" aria-checked="false" class="rule-toggle relative inline-flex h-6 w-11 shrink-0 items-center rounded-full bg-dark-surface-container-highest border border-dark-outline-variant p-0.5 transition-colors duration-state-change ease-state-change">
+                <span class="pointer-events-none inline-block h-4 w-4 rounded-full bg-dark-on-surface-variant transition-transform duration-state-change ease-state-change translate-x-0"></span>
+              </button>
+            </label>
+
+            <div class="flex items-center justify-between gap-gutter-md">
+              <span class="font-body text-body-md text-dark-on-surface" data-design-text-token="body-md">Whitelist Study Channels</span>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-secondary-container border border-dark-secondary text-dark-on-secondary-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">school</span>
+                <span>3 Channels</span>
+              </span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Section 2: Keyword & Topic Blocker -->
+      <section class="flex flex-col gap-gutter-md" aria-labelledby="keyword-blocker-heading">
+        <h2 id="keyword-blocker-heading" class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">Keyword &amp; Topic Blocker</h2>
+
+        <div class="rounded-lg bg-dark-surface-container/90 backdrop-blur-md border border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined text-title-lg text-dark-on-surface-variant absolute left-gutter-md pointer-events-none" aria-hidden="true">search</span>
+            <input id="keyword-input" type="text" placeholder="Add keyword to block across YT &amp; Browser..." aria-label="Add keyword to block across YT and Browser" class="w-full pl-10 pr-gutter-md py-gutter-md rounded-md bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface placeholder:text-dark-on-surface-variant font-body text-body-sm focus:border-dark-primary focus:ring-1 focus:ring-dark-primary focus:outline-none">
+          </div>
+
+          <div id="keyword-chips" class="flex flex-wrap items-center gap-gutter-sm">
+            <span data-component-id="chip-input" data-component-type="chip" data-component-variant="input" class="keyword-chip inline-flex items-center gap-gutter-xs pl-gutter-md pr-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-label text-label-md">
+              <span data-design-text-token="label-md">gaming</span>
+              <button type="button" aria-label="Remove gaming" class="remove-chip inline-flex items-center justify-center w-5 h-5 rounded-full text-dark-on-surface-variant hover:text-dark-on-surface">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">close</span>
+              </button>
+            </span>
+
+            <span data-component-id="chip-input" data-component-type="chip" data-component-variant="input" class="keyword-chip inline-flex items-center gap-gutter-xs pl-gutter-md pr-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-label text-label-md">
+              <span data-design-text-token="label-md">celebrity</span>
+              <button type="button" aria-label="Remove celebrity" class="remove-chip inline-flex items-center justify-center w-5 h-5 rounded-full text-dark-on-surface-variant hover:text-dark-on-surface">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">close</span>
+              </button>
+            </span>
+
+            <span data-component-id="chip-input" data-component-type="chip" data-component-variant="input" class="keyword-chip inline-flex items-center gap-gutter-xs pl-gutter-md pr-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-label text-label-md">
+              <span data-design-text-token="label-md">highlights</span>
+              <button type="button" aria-label="Remove highlights" class="remove-chip inline-flex items-center justify-center w-5 h-5 rounded-full text-dark-on-surface-variant hover:text-dark-on-surface">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">close</span>
+              </button>
+            </span>
+
+            <span data-component-id="chip-input" data-component-type="chip" data-component-variant="input" class="keyword-chip inline-flex items-center gap-gutter-xs pl-gutter-md pr-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-label text-label-md">
+              <span data-design-text-token="label-md">pranks</span>
+              <button type="button" aria-label="Remove pranks" class="remove-chip inline-flex items-center justify-center w-5 h-5 rounded-full text-dark-on-surface-variant hover:text-dark-on-surface">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">close</span>
+              </button>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Screen Time Currency Slider -->
+      <section class="flex flex-col gap-gutter-md" aria-labelledby="currency-slider-heading">
+        <h2 id="currency-slider-heading" class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">Screen Time Currency</h2>
+
+        <div class="rounded-lg bg-dark-surface-container/90 backdrop-blur-md border border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span id="ratio-label" class="font-label text-label-lg text-dark-on-surface tabular-nums" data-design-text-token="label-lg">45 min Focus = 10 min Reward Scroll</span>
+            <span class="material-symbols-outlined text-title-lg text-dark-secondary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">toll</span>
+          </div>
+
+          <input id="currency-slider" type="range" min="5" max="20" value="10" aria-label="Reward scroll minutes per 45 minutes of focus" class="w-full accent-dark-primary cursor-pointer">
+
+          <!-- Live preview bar -->
+          <div class="w-full h-2.5 rounded-full bg-dark-surface-container-highest overflow-hidden flex">
+            <div class="h-full bg-dark-primary w-4/5"></div>
+            <div id="reward-preview-bar" class="h-full bg-dark-secondary w-1/5"></div>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Focus Block (45m)</span>
+            <span id="reward-preview-text" class="font-label text-label-sm text-dark-secondary tabular-nums" data-design-text-token="label-sm">10m Reward</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Shared Bottom Navigation Bar -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-dark-surface-container/95 backdrop-blur-md border-t border-dark-outline-variant px-gutter-lg py-gutter-sm">
+      <ul class="grid grid-cols-4 items-center">
+        <li>
+          <a href="#" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">home</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" aria-current="page" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-dark-on-primary-container">
+            <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">shield</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Rules</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">insights</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Urge Insights</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">person</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Profile</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <script>
+    document.querySelectorAll('.rule-toggle').forEach((toggle) => {
+      toggle.addEventListener('click', () => {
+        const checked = toggle.getAttribute('aria-checked') === 'true';
+        const next = !checked;
+        toggle.setAttribute('aria-checked', String(next));
+        const thumb = toggle.querySelector('span');
+        const isStrict = toggle.id === 'strict-lock-toggle';
+        const isMint = toggle.classList.contains('bg-dark-secondary') || toggle.closest('label')?.classList.contains('bg-dark-secondary-container/70');
+        if (next) {
+          toggle.classList.remove('bg-dark-surface-container-highest', 'border-dark-outline-variant');
+          thumb.classList.remove('translate-x-0', 'bg-dark-on-surface-variant');
+          if (isStrict) {
+            toggle.classList.add('bg-dark-error');
+            thumb.classList.add('translate-x-4', 'bg-dark-on-error');
+          } else if (isMint) {
+            toggle.classList.add('bg-dark-secondary', 'border-dark-secondary');
+            thumb.classList.add('translate-x-5', 'bg-dark-on-secondary');
+          } else {
+            toggle.classList.add('bg-dark-primary', 'border-dark-primary');
+            thumb.classList.add('translate-x-5', 'bg-dark-on-primary');
+          }
+        } else {
+          toggle.classList.remove('bg-dark-primary', 'border-dark-primary', 'bg-dark-secondary', 'border-dark-secondary', 'bg-dark-error');
+          toggle.classList.add('bg-dark-surface-container-highest', 'border-dark-outline-variant');
+          thumb.classList.remove('translate-x-5', 'translate-x-4', 'bg-dark-on-primary', 'bg-dark-on-secondary', 'bg-dark-on-error');
+          thumb.classList.add('translate-x-0', 'bg-dark-on-surface-variant');
+        }
+      });
+    });
+
+    document.querySelectorAll('.remove-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        btn.closest('.keyword-chip')?.remove();
+      });
+    });
+
+    const slider = document.getElementById('currency-slider');
+    const ratioLabel = document.getElementById('ratio-label');
+    const rewardText = document.getElementById('reward-preview-text');
+    if (slider) {
+      slider.addEventListener('input', () => {
+        const val = slider.value;
+        if (ratioLabel) ratioLabel.textContent = `45 min Focus = ${val} min Reward Scroll`;
+        if (rewardText) rewardText.textContent = `${val}m Reward`;
+      });
+    }
+  </script>
+
+
+</body></html>
