@@ -65,7 +65,7 @@ export default function AppTabs() {
         <View
           style={StyleSheet.flatten([
             styles.nav,
-            { marginBottom: Math.max(insets.bottom, 10), paddingBottom: Space.sm },
+            { bottom: Math.max(insets.bottom, 10) },
           ])}>
           {TabsConfig.map((tab) => (
             <TabTrigger key={tab.name} name={tab.name} href={tab.href} asChild>
@@ -97,25 +97,27 @@ const styles = StyleSheet.create({
     bottom: 0,
     alignSelf: 'center',
     maxWidth: 398,
-    backgroundColor: 'rgba(250, 245, 238, 0.96)',
+    backgroundColor: '#FBF6EF',
     borderRadius: 999,
-    borderTopWidth: 1.5,
-    borderLeftWidth: 1.5,
-    borderBottomWidth: 4,
-    borderRightWidth: 2,
+    borderTopWidth: 2,
+    borderLeftWidth: 2,
+    borderBottomWidth: 5,
+    borderRightWidth: 3,
     borderTopColor: '#FFFFFF',
     borderLeftColor: '#FFFFFF',
-    borderBottomColor: 'rgba(214,202,187,0.78)',
-    borderRightColor: 'rgba(214,202,187,0.52)',
-    paddingHorizontal: Space.lg,
-    paddingTop: Space.sm,
+    borderBottomColor: '#B9A58E',
+    borderRightColor: '#C9B8A2',
+    paddingHorizontal: 20,
+    paddingTop: 8,
+    paddingBottom: 8,
+    minHeight: 64,
     flexDirection: 'row',
     alignItems: 'center',
-    shadowColor: '#D6CABB',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.28,
-    shadowRadius: 14,
-    elevation: 8,
+    shadowColor: '#8C7A66',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 12,
+    elevation: 12,
   },
   tabButton: {
     flex: 1,
@@ -128,6 +130,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 });
+
+
 
 
 
