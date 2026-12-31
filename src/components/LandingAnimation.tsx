@@ -29,8 +29,18 @@ import { CLAY } from '@/theme/clay';
 export const LANDING_DURATION_MS = 3000;
 const EXIT_START_MS = 2480;
 const EXIT_DURATION_MS = 470;
-const BAR_TRACK_WIDTH = 176;
-const BAR_INNER_WIDTH = BAR_TRACK_WIDTH - 4;
+
+// All stage geometry is derived from one shared center point (STAGE / 2, STAGE / 2).
+const STAGE_SIZE = 320;
+const STAGE_CENTER = STAGE_SIZE / 2;
+const ORBIT_SIZE = 248;
+const BUBBLE_SIZE = 44;
+const BUBBLE_OFFSET = 105; // diagonal distance from stage center to each bubble center
+const BUBBLE_INSET = STAGE_CENTER - BUBBLE_OFFSET - BUBBLE_SIZE / 2; // exact top/left inset
+
+const BAR_TRACK_WIDTH = 180;
+const BAR_PAD = 2;
+const BAR_INNER_WIDTH = BAR_TRACK_WIDTH - BAR_PAD * 2;
 
 const CAPTIONS = [
   'Setting up your space',
@@ -68,8 +78,8 @@ function FloatingBubble({
   const animatedStyle = useAnimatedStyle(() => ({
     opacity: Math.min(1, enter.value * 1.5),
     transform: [
-      { translateY: (1 - enter.value) * 38 - bob.value * 7 },
-      { scale: 0.45 + enter.value * 0.55 },
+      { translateY: (1 - enter.value) * 30 - bob.value * 6 },
+      { scale: 0.5 + enter.value * 0.5 },
     ],
   }));
 
@@ -80,10 +90,21 @@ function FloatingBubble({
   );
 }
 
+/** Flex-centered full-stage layer so non-absolute children always share the exact stage center. */
+function CenterLayer({
+  children,
+  style,
+}: {
+  children: ReactNode;
+  style?: StyleProp<ViewStyle>;
+}) {
+  return <Reanimated.View style={[styles.centerLayer, style]}>{children}</Reanimated.View>;
+}
+
 export function LandingAnimation({ onFinish }: { onFinish: () => void }) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const compactScale = width < 360 ? 0.88 : 1;
+  const compactScale = width < 360 ? 0.86 : 1;
 
   const onFinishRef = useRef(onFinish);
   const finishedRef = useRef(false);
@@ -186,9 +207,14 @@ export function LandingAnimation({ onFinish }: { onFinish: () => void }) {
     ],
   }));
 
-  const haloStyle = useAnimatedStyle(() => ({
-    opacity: 0.65 + halo.value * 0.35,
-    transform: [{ scale: 0.86 + halo.value * 0.2 }],
+  const haloOuterStyle = useAnimatedStyle(() => ({
+    opacity: 0.55 + halo.value * 0.35,
+    transform: [{ scale: 0.88 + halo.value * 0.18 }],
+  }));
+
+  const haloInnerStyle = useAnimatedStyle(() => ({
+    opacity: 0.8 + halo.value * 0.2,
+    transform: [{ scale: 0.92 + halo.value * 0.12 }],
   }));
 
   const orbitStyle = useAnimatedStyle(() => ({
@@ -243,67 +269,94 @@ export function LandingAnimation({ onFinish }: { onFinish: () => void }) {
       style={[StyleSheet.absoluteFill, styles.root, rootStyle]}
       accessibilityViewIsModal
       accessibilityLabel="FocusShield">
-      {/* Soft ambient apricot & cream halo */}
-      <View style={styles.haloWrap} pointerEvents="none">
-        <Reanimated.View style={[styles.haloOuter, haloStyle]} />
-        <Reanimated.View style={[styles.haloInner, haloStyle]} />
-      </View>
+      {/* Single centered hero group */}
+      <Reanimated.View style={[styles.heroGroup, heroLiftStyle]}>
+        <View style={styles.stage} pointerEvents="none">
+          {/* Ambient apricot & cream halos — centered on the exact same point */}
+          <CenterLayer>
+            <Reanimated.View style={[styles.haloOuter, haloOuterStyle]} />
+          </CenterLayer>
+          <CenterLayer>
+            <Reanimated.View style={[styles.haloInner, haloInnerStyle]} />
+          </CenterLayer>
 
-      {/* Center hero */}
-      <View style={styles.centerWrap} pointerEvents="none">
-        <Reanimated.View style={[styles.heroBlock, heroLiftStyle]}>
-          <View style={styles.emblemStage}>
-            {/* Rotating dashed ring with orbiting clay beads */}
-            <Reanimated.View style={[styles.orbitRing, orbitStyle]}>
-              <View style={[styles.orbitBead, styles.orbitBeadTop]} />
-              <View style={[styles.orbitBead, styles.orbitBeadBottom]} />
-            </Reanimated.View>
-
-            {/* Expanding ripple ring */}
-            <Reanimated.View style={[styles.rippleRing, rippleStyle]} />
-
-            {/* Puffy 3D berry clay emblem */}
-            <Reanimated.View style={[styles.emblemOuter, emblemStyle]}>
-              <View style={styles.emblemFace}>
-                <Icon name="shieldFilled" size={60} color="#FFFFFF" />
+          {/* Rotating orbit ring with symmetric beads */}
+          <CenterLayer>
+            <Reanimated.View style={orbitStyle}>
+              <View style={styles.orbitRing}>
+                <View style={[styles.orbitBead, styles.orbitBeadApricot, { top: -15 }]} />
+                <View style={[styles.orbitBead, styles.orbitBeadCream, { bottom: -15 }]} />
               </View>
+            </Reanimated.View>
+          </CenterLayer>
+
+          {/* Expanding ripple ring */}
+          <CenterLayer>
+            <Reanimated.View style={[styles.rippleRing, rippleStyle]} />
+          </CenterLayer>
+
+          {/* Puffy 3D berry clay emblem */}
+          <CenterLayer>
+            <Reanimated.View style={[styles.emblemOuter, emblemStyle]}>
+              <Icon name="shieldFilled" size={58} color="#FFFFFF" />
               <View style={styles.emblemLockBadge}>
                 <Icon name="lock" size={18} color={CLAY.plum} />
               </View>
             </Reanimated.View>
+          </CenterLayer>
 
-            {/* Staggered floating clay bubbles */}
-            <FloatingBubble
-              delay={480}
-              bubbleStyle={[styles.bubbleTopLeft, { backgroundColor: CLAY.surface }]}>
-              <Icon name="flame" size={20} color={CLAY.berry} />
-            </FloatingBubble>
-            <FloatingBubble
-              delay={640}
-              bubbleStyle={[styles.bubbleTopRight, { backgroundColor: CLAY.apricot }]}>
-              <Icon name="sparkles" size={22} color={CLAY.plum} />
-            </FloatingBubble>
-            <FloatingBubble
-              delay={800}
-              bubbleStyle={[styles.bubbleBottomLeft, { backgroundColor: CLAY.blush }]}>
-              <Icon name="check" size={18} color={CLAY.plum} />
-            </FloatingBubble>
-          </View>
+          {/* Four mirror-symmetric corner bubbles */}
+          <FloatingBubble
+            delay={480}
+            bubbleStyle={{
+              top: BUBBLE_INSET,
+              left: BUBBLE_INSET,
+              backgroundColor: CLAY.surface,
+            }}>
+            <Icon name="flame" size={20} color={CLAY.berry} />
+          </FloatingBubble>
+          <FloatingBubble
+            delay={620}
+            bubbleStyle={{
+              top: BUBBLE_INSET,
+              left: STAGE_SIZE - BUBBLE_INSET - BUBBLE_SIZE,
+              backgroundColor: CLAY.apricot,
+            }}>
+            <Icon name="sparkles" size={20} color={CLAY.plum} />
+          </FloatingBubble>
+          <FloatingBubble
+            delay={760}
+            bubbleStyle={{
+              top: STAGE_SIZE - BUBBLE_INSET - BUBBLE_SIZE,
+              left: BUBBLE_INSET,
+              backgroundColor: CLAY.blush,
+            }}>
+            <Icon name="target" size={20} color={CLAY.plum} />
+          </FloatingBubble>
+          <FloatingBubble
+            delay={900}
+            bubbleStyle={{
+              top: STAGE_SIZE - BUBBLE_INSET - BUBBLE_SIZE,
+              left: STAGE_SIZE - BUBBLE_INSET - BUBBLE_SIZE,
+              backgroundColor: CLAY.surface,
+            }}>
+            <Icon name="check" size={20} color={CLAY.berry} />
+          </FloatingBubble>
+        </View>
 
-          {/* Brand wordmark & tagline */}
-          <Reanimated.View style={[styles.titleBlock, titleStyle]}>
-            <Text style={styles.wordmark}>FocusShield</Text>
-          </Reanimated.View>
-          <Reanimated.View style={[styles.taglineBlock, taglineStyle]}>
-            <Reanimated.View style={[styles.accentBar, accentBarStyle]} />
-            <Text style={styles.tagline}>Your focus, protected.</Text>
-          </Reanimated.View>
+        {/* Brand wordmark & tagline */}
+        <Reanimated.View style={[styles.titleBlock, titleStyle]}>
+          <Text style={styles.wordmark}>FocusShield</Text>
         </Reanimated.View>
-      </View>
+        <Reanimated.View style={[styles.taglineBlock, taglineStyle]}>
+          <Reanimated.View style={[styles.accentBar, accentBarStyle]} />
+          <Text style={styles.tagline}>Your focus, protected.</Text>
+        </Reanimated.View>
+      </Reanimated.View>
 
-      {/* Bottom progress indicator */}
+      {/* Bottom progress indicator — explicit left:0/right:0 so it centers on every device */}
       <Reanimated.View
-        style={[styles.loaderWrap, { bottom: insets.bottom + 54 }, loaderWrapStyle]}
+        style={[styles.loaderWrap, { bottom: insets.bottom + 46 }, loaderWrapStyle]}
         pointerEvents="none">
         <View style={styles.progressTrack}>
           <Reanimated.View style={[styles.progressFill, progressFillStyle]}>
@@ -322,56 +375,52 @@ export function LandingAnimation({ onFinish }: { onFinish: () => void }) {
 const styles = StyleSheet.create({
   root: {
     backgroundColor: CLAY.bg,
+    alignItems: 'center',
+    justifyContent: 'center',
     zIndex: 1000,
     elevation: 1000,
     overflow: 'hidden',
   },
-  haloWrap: {
-    ...StyleSheet.absoluteFill,
+  heroGroup: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stage: {
+    width: STAGE_SIZE,
+    height: STAGE_SIZE,
+    position: 'relative',
+  },
+  centerLayer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
     alignItems: 'center',
     justifyContent: 'center',
   },
   haloOuter: {
-    position: 'absolute',
-    width: 430,
-    height: 430,
-    borderRadius: 215,
-    backgroundColor: 'rgba(243, 159, 90, 0.30)',
+    width: 320,
+    height: 320,
+    borderRadius: 160,
+    backgroundColor: 'rgba(243, 159, 90, 0.28)',
   },
   haloInner: {
-    position: 'absolute',
-    width: 290,
-    height: 290,
-    borderRadius: 145,
-    backgroundColor: 'rgba(252, 244, 242, 0.80)',
-  },
-  centerWrap: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingBottom: 40,
-  },
-  heroBlock: {
-    alignItems: 'center',
-  },
-  emblemStage: {
-    width: 300,
-    height: 300,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 14,
+    width: 214,
+    height: 214,
+    borderRadius: 107,
+    backgroundColor: 'rgba(252, 244, 242, 0.82)',
   },
   orbitRing: {
-    position: 'absolute',
-    width: 244,
-    height: 244,
-    borderRadius: 122,
+    width: ORBIT_SIZE,
+    height: ORBIT_SIZE,
+    borderRadius: ORBIT_SIZE / 2,
     borderWidth: 1.5,
     borderColor: 'rgba(174, 68, 90, 0.22)',
   },
   orbitBead: {
     position: 'absolute',
-    left: 105,
+    left: (ORBIT_SIZE - 30) / 2,
     width: 30,
     height: 30,
     borderRadius: 15,
@@ -382,25 +431,20 @@ const styles = StyleSheet.create({
     borderTopColor: 'rgba(255, 255, 255, 0.85)',
     borderLeftColor: 'rgba(255, 255, 255, 0.7)',
   },
-  orbitBeadTop: {
-    top: -15,
+  orbitBeadApricot: {
     backgroundColor: CLAY.apricot,
     borderBottomColor: 'rgba(102, 37, 73, 0.3)',
     borderRightColor: 'rgba(102, 37, 73, 0.2)',
-    elevation: 3,
   },
-  orbitBeadBottom: {
-    bottom: -15,
+  orbitBeadCream: {
     backgroundColor: CLAY.surface,
     borderBottomColor: 'rgba(174, 68, 90, 0.32)',
     borderRightColor: 'rgba(174, 68, 90, 0.2)',
-    elevation: 3,
   },
   rippleRing: {
-    position: 'absolute',
-    width: 170,
-    height: 170,
-    borderRadius: 85,
+    width: 172,
+    height: 172,
+    borderRadius: 86,
     borderWidth: 3,
     borderColor: CLAY.berry,
   },
@@ -425,11 +469,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  emblemFace: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   emblemLockBadge: {
     position: 'absolute',
     right: -14,
@@ -446,6 +485,9 @@ const styles = StyleSheet.create({
   },
   bubble: {
     position: 'absolute',
+    width: BUBBLE_SIZE,
+    height: BUBBLE_SIZE,
+    borderRadius: BUBBLE_SIZE / 2,
     alignItems: 'center',
     justifyContent: 'center',
     borderTopWidth: 2,
@@ -462,29 +504,9 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 8,
   },
-  bubbleTopLeft: {
-    top: 28,
-    left: 8,
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-  },
-  bubbleTopRight: {
-    top: 42,
-    right: 4,
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-  },
-  bubbleBottomLeft: {
-    bottom: 38,
-    left: 26,
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-  },
   titleBlock: {
     alignItems: 'center',
+    marginTop: -4,
   },
   wordmark: {
     fontFamily: FontFamily.display,
@@ -493,17 +515,18 @@ const styles = StyleSheet.create({
     lineHeight: 48,
     letterSpacing: -1,
     color: CLAY.plum,
+    textAlign: 'center',
   },
   taglineBlock: {
     alignItems: 'center',
-    marginTop: 8,
+    marginTop: 10,
   },
   accentBar: {
     width: 52,
     height: 5,
     borderRadius: 3,
     backgroundColor: CLAY.berry,
-    marginBottom: 14,
+    marginBottom: 12,
   },
   tagline: {
     fontFamily: FontFamily.body,
@@ -512,27 +535,28 @@ const styles = StyleSheet.create({
     lineHeight: 24,
     letterSpacing: 0.1,
     color: CLAY.textMuted,
+    textAlign: 'center',
   },
   loaderWrap: {
     position: 'absolute',
-    alignSelf: 'center',
+    left: 0,
+    right: 0,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   progressTrack: {
     width: BAR_TRACK_WIDTH,
     height: 14,
     borderRadius: 7,
     backgroundColor: CLAY.surface,
-    borderWidth: 1,
-    borderColor: 'rgba(174, 68, 90, 0.18)',
-    padding: 1,
+    padding: BAR_PAD,
     overflow: 'hidden',
     justifyContent: 'center',
   },
   progressFill: {
     width: BAR_INNER_WIDTH,
-    height: 8,
-    borderRadius: 4,
+    height: 10,
+    borderRadius: 5,
     backgroundColor: CLAY.berry,
     flexDirection: 'row',
     justifyContent: 'flex-end',
@@ -541,12 +565,13 @@ const styles = StyleSheet.create({
   },
   progressTip: {
     width: 26,
-    height: 8,
+    height: 10,
     backgroundColor: CLAY.apricot,
   },
   captionRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     marginTop: 16,
   },
   captionDot: {
@@ -562,5 +587,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     color: CLAY.textMuted,
+    textAlign: 'center',
   },
 });
