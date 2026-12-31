@@ -1,61 +1,42 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, AppState, Platform, StyleSheet, View } from 'react-native';
+import { Alert, AppState, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Icon } from '@/components/ui/icon';
-import {
-  Button,
-  Card,
-  Pill,
-  PressableScale,
-  PulseDot,
-  RadialProgress,
-  Screen,
-  ThemedText,
-  Toggle,
-} from '@/components/ui/primitives';
-import { Glass, Palette, Radius, Space } from '@/constants/design';
+import { ClayButton, ClayCard, ClayToggleRow } from '@/components/ClayUI';
+import { CLAY } from '@/theme/clay';
 import { BlockerEngine } from '@/modules/blocker-engine';
-import { formatClock, useAccent, useApp, useAppState } from '@/store/app-store';
-
-const Modes = ['Deep Study', 'DM-Only', 'Strict Lock'] as const;
-type Mode = (typeof Modes)[number];
-
-type QuickKey = 'reels' | 'shorts' | 'dmOnly';
+import { formatClock, formatDuration, useApp, useAppState } from '@/store/app-store';
 
 export default function HomeScreen() {
-  const { state } = useApp();
-  const accent = useAccent();
+  const { state, actions } = useApp();
   const [rules, setRules] = useAppState('rules');
-  const [, setPlatforms] = useAppState('platforms');
-  const [bannerDismissed, setBannerDismissed] = useState(false);
-  const [mode, setMode] = useState<Mode>('Deep Study');
-  const [a11yEnabled, setA11yEnabled] = useState(false);
+  const [protection, setProtection] = useAppState('protection');
+  const [strictLock, setStrictLock] = useAppState('strictLock');
+  const [a11yEnabled, setA11yEnabled] = useState<boolean | null>(null);
 
-  // Re-check whenever the app returns from Android Settings
+  const refreshA11y = () => {
+    if (Platform.OS !== 'android' || !BlockerEngine.isAvailable) return;
+    try {
+      setA11yEnabled(BlockerEngine.isAccessibilityEnabled());
+    } catch {
+      setA11yEnabled(null);
+    }
+  };
+
   useEffect(() => {
-    if (Platform.OS !== 'android') return;
-    const check = () => setA11yEnabled(BlockerEngine.isAccessibilityEnabled());
-    check();
+    const id = setTimeout(refreshA11y, 0);
     const sub = AppState.addEventListener('change', (next) => {
-      if (next === 'active') check();
+      if (next === 'active') refreshA11y();
     });
-    return () => sub.remove();
+    return () => {
+      clearTimeout(id);
+      sub.remove();
+    };
   }, []);
 
-  const quick = {
-    reels: rules.reelsTab,
-    shorts: rules.shorts,
-    dmOnly: rules.dmOnly,
-  } satisfies Record<QuickKey, boolean>;
+  const a11yOff = Platform.OS === 'android' && BlockerEngine.isAvailable && !a11yEnabled;
 
-  const activeCount = Object.values(quick).filter(Boolean).length;
-  const bannerVisible = !bannerDismissed && activeCount > 0;
-  const engineMissing = Platform.OS === 'android' && !BlockerEngine.isAvailable;
-  const a11yOff =
-    Platform.OS === 'android' && BlockerEngine.isAvailable && !a11yEnabled;
-
-  // Google Play requires a clear disclosure and consent before this permission
   const askForAccessibility = () =>
     Alert.alert(
       'Allow FocusShield to see your screen?',
@@ -66,362 +47,175 @@ export default function HomeScreen() {
       ],
     );
 
-  const toggleQuick = (key: QuickKey) => {
-    if (key === 'reels') {
-      const next = !rules.reelsTab;
-      setRules((prev) => ({ ...prev, reelsTab: next }));
-      if (next) setPlatforms((prev) => ({ ...prev, igReels: true }));
-      return;
-    }
-    if (key === 'shorts') {
-      const next = !rules.shorts;
-      setRules((prev) => ({ ...prev, shorts: next }));
-      if (next) setPlatforms((prev) => ({ ...prev, ytShorts: true }));
-      return;
-    }
-    setRules((prev) => ({ ...prev, dmOnly: !prev.dmOnly }));
-  };
-
-  const active = state.active;
-  const countdown = active ? formatClock(active.secondsLeft) : '45:00';
-  const progress =
-    active && active.totalSeconds > 0
-      ? active.timerMode === 'Stopwatch'
-        ? 1
-        : 1 - active.secondsLeft / active.totalSeconds
-      : 0;
-  const heroMode = active?.mode ?? mode;
+  const focusActive = !!state.active?.running;
+  const streakLabel = state.streakDays > 0 ? `${state.streakDays}-day streak` : 'Start your streak';
 
   return (
-    <Screen glowSize={300} glowTop={-60}>
-      {/* Top Bar */}
-      <View style={styles.header}>
-        <View style={styles.topBar}>
-          <ThemedText variant="labelMd" color={Palette.onSurfaceVariant}>
-            FocusShield
-          </ThemedText>
-          <View style={styles.topPills}>
-            <Pill icon="flame" iconColor={Palette.secondary}>
-              {state.streakDays} Days
-            </Pill>
-            <Pill tone="mint" icon="earned">
-              {state.earnedMinutes}m Earned
-            </Pill>
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
+        <View style={styles.header}>
+          <View>
+            <Text style={styles.brand}>FocusShield</Text>
+            <Text style={styles.brandSub}>{streakLabel} · {formatDuration(state.focusSeconds)} focused</Text>
+          </View>
+          <View style={[styles.statusPill, { backgroundColor: focusActive ? CLAY.emerald : '#CBD5E1' }]}>
+            <Text style={styles.statusPillText}>{focusActive ? 'ACTIVE' : 'PAUSED'}</Text>
           </View>
         </View>
-        <ThemedText variant="headlineLg">Ready to lock in?</ThemedText>
-      </View>
 
-      {/* Native engine health: blocks are dead until both checks pass */}
-      {engineMissing ? (
-        <Card style={styles.engineBanner}>
-          <View style={styles.bannerLeft}>
-            <Icon name="shieldSlash" size={18} color={Palette.error} />
-            <ThemedText variant="labelMd" color={Palette.onErrorContainer}>
-              Shield engine not installed — run npx expo run:android
-            </ThemedText>
-          </View>
-        </Card>
-      ) : null}
-      {a11yOff ? (
-        <PressableScale
-          accessibilityRole="button"
-          accessibilityLabel="Enable FocusShield accessibility service"
-          onPress={askForAccessibility}
-          style={styles.engineBanner}>
-          <View style={styles.bannerLeft}>
-            <Icon name="block" size={18} color={Palette.error} />
-            <ThemedText variant="labelMd" color={Palette.onErrorContainer}>
-              Accessibility service off — blocking is inactive
-            </ThemedText>
-          </View>
-          <ThemedText variant="labelSm" color={Palette.onErrorContainer}>
-            Enable →
-          </ThemedText>
-        </PressableScale>
-      ) : null}
+        {a11yOff ? (
+          <Pressable onPress={askForAccessibility} style={styles.banner}>
+            <Text style={styles.bannerTitle}>Accessibility service is off</Text>
+            <Text style={styles.bannerBody}>Tap to enable FocusShield so blocking works on Android.</Text>
+          </Pressable>
+        ) : null}
 
-      {/* Dismissible Shield Status Banner */}
-      {bannerVisible ? (
-        <Card style={styles.banner}>
-          <View style={styles.bannerLeft}>
-            <PulseDot color={Palette.secondary} />
-            <ThemedText variant="labelMd">{activeCount} Quick Shields Active</ThemedText>
-          </View>
-          <PressableScale
-            accessibilityRole="button"
-            accessibilityLabel="Dismiss shield banner"
-            onPress={() => setBannerDismissed(true)}
-            hitSlop={8}
-            style={styles.dismissButton}>
-            <Icon name="close" size={18} color={Palette.onSurfaceVariant} />
-          </PressableScale>
-        </Card>
-      ) : null}
-
-      {/* Hero Focus Card */}
-      <Card style={styles.hero}>
-        <RadialProgress size={176} stroke={10} progress={progress}>
-          <ThemedText variant="monoLg">{countdown}</ThemedText>
-          <View
-            style={[
-              styles.modeBadge,
-              { backgroundColor: accent.primaryContainer, borderColor: accent.primary },
-            ]}>
-            <ThemedText variant="labelSm" color={accent.onPrimaryContainer}>
-              {active ? (active.running ? 'Live · ' : 'Paused · ') : ''}{heroMode}
-            </ThemedText>
-          </View>
-        </RadialProgress>
-
-        <View style={styles.modeRow}>
-          {Modes.map((m) => {
-            const selected = mode === m;
-            return (
-              <PressableScale
-                key={m}
-                accessibilityRole="button"
-                accessibilityState={{ selected }}
-                onPress={() => setMode(m)}
-                style={[
-                  styles.modePill,
-                  {
-                    backgroundColor: selected
-                      ? accent.primaryContainer
-                      : Palette.surfaceHigh,
-                    borderColor: selected ? accent.primary : Palette.outlineVariant,
-                  },
-                ]}>
-                <ThemedText
-                  variant="labelMd"
-                  color={selected ? accent.onPrimaryContainer : Palette.onSurfaceVariant}>
-                  {m}
-                </ThemedText>
-              </PressableScale>
-            );
-          })}
-        </View>
-
-        <Button
-          label={active ? 'Resume Focus Session' : 'Start Focus Session'}
-          icon="play"
-          variant="primary"
-          onPress={() => router.push({ pathname: '/focus-timer', params: { mode } })}
-          style={styles.fullButton}
-        />
-      </Card>
-
-      {/* Quick Shields */}
-      <View style={styles.sectionHeader}>
-        <ThemedText variant="titleLg">Quick Shields</ThemedText>
-        <ThemedText variant="labelSm" color={Palette.onSurfaceVariant}>
-          {activeCount} protections active
-        </ThemedText>
-      </View>
-
-      <View style={styles.quickGrid}>
-        <QuickShieldCard
-          icon="movieOff"
-          iconColor={accent.primary}
-          title="Block IG Reels"
-          value={quick.reels}
-          onValueChange={() => toggleQuick('reels')}
-        />
-        <QuickShieldCard
-          icon="shorts"
-          iconColor={accent.primary}
-          title="Block YT Shorts"
-          value={quick.shorts}
-          onValueChange={() => toggleQuick('shorts')}
-        />
-        <QuickShieldCard
-          icon="chatBubble"
-          iconColor={Palette.secondary}
-          title="DM-Only Mode"
-          value={quick.dmOnly}
-          onValueChange={() => toggleQuick('dmOnly')}
-        />
-        <PressableScale
-          accessibilityRole="button"
-          accessibilityLabel="Open keyword filter rules"
-          onPress={() => router.push('/rules')}
-          style={styles.quickCardAsButton}>
-          <Card style={styles.quickCard}>
-            <View style={styles.quickCardTop}>
-              <Icon name="filter" size={24} color={accent.primary} />
-              <View style={[styles.countPill, { backgroundColor: Palette.surfaceHigh }]}>
-                <ThemedText variant="labelSm" color={Palette.onSurfaceVariant}>
-                  {state.keywords.length} active
-                </ThemedText>
-              </View>
-            </View>
-            <View style={styles.quickCardBottom}>
-              <ThemedText variant="titleMd">Keyword Filter</ThemedText>
-              <ThemedText variant="labelSm" color={Palette.onSurfaceVariant}>
-                YT &amp; Browser
-              </ThemedText>
-            </View>
-          </Card>
-        </PressableScale>
-      </View>
-    </Screen>
-  );
-}
-
-function QuickShieldCard({
-  icon,
-  iconColor,
-  title,
-  value,
-  onValueChange,
-}: {
-  icon: Parameters<typeof Icon>[0]['name'];
-  iconColor: string;
-  title: string;
-  value: boolean;
-  onValueChange: () => void;
-}) {
-  return (
-    <PressableScale
-      accessibilityRole="switch"
-      accessibilityLabel={`Toggle ${title}`}
-      accessibilityState={{ checked: value }}
-      onPress={onValueChange}
-      style={styles.quickCardPressable}>
-      <Card style={styles.quickCard}>
-        <View style={styles.quickCardTop}>
-          <Icon name={icon} size={24} color={iconColor} />
-          <View pointerEvents="none">
-            <Toggle
-              value={value}
-              onValueChange={onValueChange}
-              tone="mint"
-              accessibilityLabel={`Toggle ${title}`}
+        <ClayCard style={styles.heroCard}>
+          <Text style={styles.heroEyebrow}>FOCUS ENGINE</Text>
+          <Text style={styles.heroTitle}>
+            {state.active ? (state.active.running ? 'Distractions Blocked' : 'Session Paused') : 'Shield Ready'}
+          </Text>
+          <Text style={styles.heroSub}>
+            {state.active
+              ? `${state.active.mode} · ${formatClock(state.active.secondsLeft)} ${state.active.timerMode === 'Stopwatch' ? 'elapsed' : 'left'}`
+              : 'Start a focus session and your blocking rules will protect you.'}
+          </Text>
+          <View style={{ marginTop: 18, gap: 10 }}>
+            <ClayButton
+              label={state.active ? 'Open Focus Timer' : 'Start Focus Session'}
+              color={state.active ? CLAY.emerald : CLAY.indigo}
+              onPress={() => router.push('/focus-timer')}
             />
+            {!state.active ? (
+              <ClayButton
+                label="Quick 25 min session"
+                color={CLAY.emeraldDark}
+                onPress={() => {
+                  actions.startSession('Deep Study', 'Countdown');
+                  router.push('/focus-timer');
+                }}
+              />
+            ) : null}
           </View>
-        </View>
-        <View style={styles.quickCardBottom}>
-          <ThemedText variant="titleMd">{title}</ThemedText>
-          <ThemedText
-            variant="labelSm"
-            color={value ? Palette.secondary : Palette.onSurfaceVariant}>
-            {value ? 'ON' : 'OFF'}
-          </ThemedText>
-        </View>
-      </Card>
-    </PressableScale>
+        </ClayCard>
+
+        <Text style={styles.sectionTitle}>Short-Form Blockers</Text>
+        <ClayToggleRow
+          label="Instagram Reels"
+          subtitle="Redirect back out of Reels feed"
+          active={rules.reelsTab}
+          onToggle={() => setRules((prev) => ({ ...prev, reelsTab: !prev.reelsTab }))}
+        />
+        <ClayToggleRow
+          label="YouTube Shorts"
+          subtitle="Block Shorts tab & player"
+          active={rules.shorts}
+          onToggle={() => setRules((prev) => ({ ...prev, shorts: !prev.shorts }))}
+        />
+        <ClayToggleRow
+          label="DM-Only Mode"
+          subtitle="Allow messaging, block explore feeds"
+          active={rules.dmOnly}
+          accentColor={CLAY.indigo}
+          onToggle={() => setRules((prev) => ({ ...prev, dmOnly: !prev.dmOnly }))}
+        />
+        <ClayToggleRow
+          label="Block Explore"
+          subtitle="Keep Instagram explore/feed distractions away"
+          active={rules.exploreFeed}
+          accentColor={CLAY.indigo}
+          onToggle={() => setRules((prev) => ({ ...prev, exploreFeed: !prev.exploreFeed }))}
+        />
+
+        <Text style={styles.sectionTitle}>Protection</Text>
+        <ClayToggleRow
+          label="Strict Lock"
+          subtitle="Prevent disabling rules mid-session"
+          active={strictLock}
+          accentColor={CLAY.coral}
+          onToggle={() => setStrictLock((v) => !v)}
+        />
+        <ClayToggleRow
+          label="Lock Session"
+          subtitle="Keep an active focus session from being casually ended"
+          active={protection.lockSession}
+          accentColor={CLAY.coral}
+          onToggle={() => setProtection((prev) => ({ ...prev, lockSession: !prev.lockSession }))}
+        />
+
+        <Text style={styles.sectionTitle}>Insights</Text>
+        <ClayCard style={{ marginBottom: 12 }}>
+          <Text style={styles.heroEyebrow}>TODAY</Text>
+          <Text style={styles.statValue}>{formatDuration(state.focusSeconds)}</Text>
+          <Text style={styles.heroSub}>Total focused time · {state.sessionsCompleted} sessions completed</Text>
+          <View style={{ marginTop: 14 }}>
+            <ClayButton label="View Urge Heatmap" color={CLAY.indigo} onPress={() => router.push('/heatmap')} />
+          </View>
+        </ClayCard>
+
+        <View style={{ height: 24 }} />
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: CLAY.bg },
+  container: { padding: 20, paddingBottom: 40 },
   header: {
-    gap: Space.md,
-  },
-  topBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: Space.sm,
+    marginBottom: 18,
   },
-  topPills: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Space.sm,
+  brand: { fontSize: 28, fontWeight: '900', color: CLAY.text, letterSpacing: -0.6 },
+  brandSub: { fontSize: 12, color: CLAY.textMuted, marginTop: 4, fontWeight: '600' },
+  statusPill: {
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 16,
+    borderTopWidth: 1.5,
+    borderTopColor: 'rgba(255,255,255,0.45)',
+    borderBottomWidth: 3,
+    borderBottomColor: 'rgba(0,0,0,0.16)',
   },
+  statusPillText: { color: '#FFFFFF', fontSize: 12, fontWeight: '800', letterSpacing: 0.8 },
   banner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: Space.md,
-    paddingHorizontal: Space.lg,
+    backgroundColor: '#FEE2E2',
+    borderRadius: 20,
+    padding: 14,
+    marginBottom: 14,
+    borderTopWidth: 1.5,
+    borderLeftWidth: 1.5,
+    borderBottomWidth: 4,
+    borderRightWidth: 2,
+    borderTopColor: '#FFFFFF',
+    borderLeftColor: '#FFFFFF',
+    borderBottomColor: '#FCA5A5',
+    borderRightColor: '#FECACA',
   },
-  bannerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Space.lg,
+  bannerTitle: { color: '#991B1B', fontWeight: '800', fontSize: 14 },
+  bannerBody: { color: '#B91C1C', marginTop: 4, fontSize: 12, lineHeight: 17 },
+  heroCard: { marginBottom: 24 },
+  heroEyebrow: {
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 1.2,
+    color: CLAY.textMuted,
+    marginBottom: 6,
   },
-  engineBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: Space.md,
-    paddingHorizontal: Space.lg,
-    backgroundColor: Palette.errorContainer,
-    borderColor: Palette.error,
-    borderWidth: 1,
-    gap: Space.sm,
-  },
-  dismissButton: {
-    width: 28,
-    height: 28,
-    borderRadius: Radius.sm,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  hero: {
-    padding: Space.xl,
-    alignItems: 'center',
-    gap: Space.lg,
-  },
-  modeBadge: {
-    backgroundColor: Palette.primaryContainer,
-    borderWidth: 1,
-    paddingHorizontal: Space.md,
-    paddingVertical: Space.xs,
-    borderRadius: Radius.full,
-  },
-  modeRow: {
-    flexDirection: 'row',
-    gap: Space.sm,
-    width: '100%',
-  },
-  modePill: {
-    flex: 1,
-    paddingVertical: Space.sm,
-    paddingHorizontal: Space.md,
-    borderRadius: Radius.full,
-    borderWidth: 1,
-    alignItems: 'center',
-  },
-  fullButton: {
-    width: '100%',
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  quickGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Space.md,
-  },
-  quickCardPressable: {
-    width: '48%',
-    flexGrow: 1,
-  },
-  quickCard: {
-    flex: 1,
-    minHeight: 112,
-    justifyContent: 'space-between',
-    backgroundColor: Glass.card,
-  },
-  quickCardTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: Space.sm,
-  },
-  quickCardBottom: {
-    gap: Space.xs,
-  },
-  countPill: {
-    paddingHorizontal: Space.sm,
-    paddingVertical: Space.xs,
-    borderRadius: Radius.full,
-  },
-  quickCardAsButton: {
-    width: '48%',
-    flexGrow: 1,
+  heroTitle: { fontSize: 26, fontWeight: '900', color: CLAY.text, letterSpacing: -0.5 },
+  heroSub: { fontSize: 14, color: CLAY.textMuted, marginTop: 6, lineHeight: 20 },
+  statValue: { fontSize: 30, fontWeight: '900', color: CLAY.text, letterSpacing: -0.5 },
+  sectionTitle: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: CLAY.textMuted,
+    textTransform: 'uppercase',
+    letterSpacing: 0.8,
+    marginBottom: 12,
+    marginTop: 4,
+    marginLeft: 4,
   },
 });
+

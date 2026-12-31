@@ -4,7 +4,8 @@ import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Glass, Palette, Space } from '@/constants/design';
+import { CLAY } from '@/theme/clay';
+import { Space } from '@/constants/design';
 
 import { Icon, type IconName } from './ui/icon';
 import { ThemedText } from './ui/primitives';
@@ -38,7 +39,7 @@ type TabButtonProps = Omit<TabTriggerSlotProps, 'ref'> &
   };
 
 function TabButton({ isFocused, label, icon, activeIcon, ...props }: TabButtonProps) {
-  const color = isFocused ? Palette.onPrimaryContainer : Palette.onSurfaceVariant;
+  const color = isFocused ? CLAY.indigo : CLAY.textMuted;
   return (
     <Pressable
       {...props}
@@ -84,7 +85,7 @@ export default function AppTabs() {
 const styles = StyleSheet.create({
   tabs: {
     flex: 1,
-    backgroundColor: Palette.surface,
+    backgroundColor: CLAY.bg,
   },
   slot: {
     flex: 1,
@@ -96,9 +97,9 @@ const styles = StyleSheet.create({
     bottom: 0,
     alignSelf: 'center',
     maxWidth: 430,
-    backgroundColor: Glass.nav,
-    borderTopWidth: 1,
-    borderTopColor: Palette.outlineVariant,
+    backgroundColor: 'rgba(237, 242, 248, 0.96)',
+    borderTopWidth: 1.5,
+    borderTopColor: '#FFFFFF',
     paddingHorizontal: Space.lg,
     paddingTop: Space.sm,
     flexDirection: 'row',
@@ -115,3 +116,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 });
+
