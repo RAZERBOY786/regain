@@ -14,6 +14,7 @@ import {
   ThemedText,
 } from '@/components/ui/primitives';
 import { Palette, Radius, Space } from '@/constants/design';
+import { FOCUS_APP_PACKAGES, type FocusAppKey } from '@/constants/focus-apps';
 import { CLAY } from '@/theme/clay';
 import {
   formatClock,
@@ -117,7 +118,15 @@ export default function FocusTimerScreen() {
               ? pomodoro.shortBreakMin
               : pomodoro.longBreakMin) * 60);
 
-  const focusBlockedCount = Object.values(state.focusApps ?? {}).filter(Boolean).length;
+  const presetFocusPkgs = new Set<string>(
+    Object.entries(state.focusApps ?? {})
+      .filter(([, on]) => on)
+      .map(([k]) => FOCUS_APP_PACKAGES[k as FocusAppKey]),
+  );
+  const customFocusExtra = state.customApps.filter(
+    (a) => a.mode === 'focus' && !presetFocusPkgs.has(a.packageName),
+  ).length;
+  const focusBlockedCount = presetFocusPkgs.size + customFocusExtra;
   const shieldBadges = [
     state.rules.reelsTab && 'IG Reels',
     state.rules.shorts && 'YT Shorts',

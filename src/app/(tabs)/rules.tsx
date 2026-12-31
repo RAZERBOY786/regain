@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import {
   Alert,
@@ -32,6 +33,7 @@ const FOCUS_APP_ICONS: Record<FocusAppKey, IconName> = {
   snapchat: 'bolt',
   facebook: 'groups',
   messenger: 'chat',
+  whatsapp: 'chat',
   chrome: 'search',
   tiktok: 'shorts',
 };
@@ -42,6 +44,7 @@ export default function RulesScreen() {
   const [protection, setProtection] = useAppState('protection');
   const [focusAppShield, setFocusAppShield] = useAppState('focusAppShield');
   const [focusApps, setFocusApps] = useAppState('focusApps');
+  const [customApps] = useAppState('customApps');
   const [platforms, setPlatforms] = useAppState('platforms');
   const [domains, setDomains] = useAppState('domains');
   const [domainInput, setDomainInput] = useState('');
@@ -337,6 +340,20 @@ export default function RulesScreen() {
               }
             />
           ))}
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push('/app-picker')}
+            style={styles.customPickerRow}>
+            <View style={{ flex: 1, paddingRight: 12 }}>
+              <ThemedText variant="bodyMd" color={Palette.primary}>
+                + Choose any app or game ({customApps.length})
+              </ThemedText>
+              <ThemedText variant="bodySm" color={Palette.onSurfaceVariant}>
+                Pick from all installed apps &amp; games — block In Focus or Always (24/7)
+              </ThemedText>
+            </View>
+            <Icon name="chevronRight" size={20} color={Palette.primary} />
+          </Pressable>
         </Card>
       </View>
 
@@ -544,6 +561,15 @@ function CurrencySlider({
 }
 
 const styles = StyleSheet.create({
+  customPickerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: Space.sm,
+    paddingTop: Space.md,
+    borderTopWidth: 1,
+    borderTopColor: '#EFE8DC',
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

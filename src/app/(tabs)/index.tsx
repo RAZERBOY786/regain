@@ -24,6 +24,7 @@ export default function HomeScreen() {
   const [protection, setProtection] = useAppState('protection');
   const [strictLock, setStrictLock] = useAppState('strictLock');
   const [focusAppShield, setFocusAppShield] = useAppState('focusAppShield');
+  const [customApps] = useAppState('customApps');
   const [a11yEnabled, setA11yEnabled] = useState<boolean | null>(null);
   const [deviceAdminActive, setDeviceAdminActive] = useState(false);
 
@@ -259,7 +260,7 @@ export default function HomeScreen() {
           label="Block Apps in Focus"
           subtitle={
             focusAppShield
-              ? 'On - IG, YouTube & selected apps kick back to timer'
+              ? 'On - IG, YouTube, WhatsApp & selected apps kick back to timer'
               : 'Off - only Reels / Shorts / rule shields active'
           }
           active={focusAppShield}
@@ -274,6 +275,24 @@ export default function HomeScreen() {
             )
           }
         />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Choose any apps or games to block"
+          onPress={() => router.push('/app-picker')}
+          style={({ pressed }) => [
+            styles.pickAppsRow,
+            { opacity: pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] },
+          ]}>
+          <View style={{ flex: 1, paddingRight: 12 }}>
+            <Text style={styles.pickAppsTitle}>Choose Any App or Game</Text>
+            <Text style={styles.pickAppsSub}>
+              {customApps.length === 0
+                ? 'Pick installed apps & games to block in focus or 24/7'
+                : `${customApps.length} custom app(s) selected — focus-only or all day`}
+            </Text>
+          </View>
+          <Text style={styles.pickAppsChevron}>Choose ›</Text>
+        </Pressable>
         <ClayToggleRow
           label="Prevent Uninstall"
           subtitle={
@@ -295,6 +314,40 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
+  pickAppsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: CLAY.surface,
+    borderRadius: 22,
+    paddingVertical: 14,
+    paddingHorizontal: 18,
+    marginBottom: 12,
+    borderTopWidth: 1.5,
+    borderLeftWidth: 1.5,
+    borderBottomWidth: 4,
+    borderRightWidth: 2,
+    borderTopColor: '#FFFFFF',
+    borderLeftColor: '#FFFFFF',
+    borderBottomColor: '#DDD0C0',
+    borderRightColor: '#E7DDD0',
+    elevation: 3,
+  },
+  pickAppsTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: CLAY.indigo,
+  },
+  pickAppsSub: {
+    fontSize: 12,
+    color: CLAY.textMuted,
+    marginTop: 2,
+  },
+  pickAppsChevron: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: CLAY.indigo,
+  },
   safe: { flex: 1, backgroundColor: CLAY.bg },
   container: { padding: 20, paddingBottom: 40 },
   header: {

@@ -4,6 +4,7 @@ export const FOCUS_APP_PACKAGES = {
   snapchat: 'com.snapchat.android',
   facebook: 'com.facebook.katana',
   messenger: 'com.facebook.orca',
+  whatsapp: 'com.whatsapp',
   chrome: 'com.android.chrome',
   tiktok: 'com.zhiliaoapp.musically',
 } as const;
@@ -16,6 +17,7 @@ export const FOCUS_APP_LABELS: Record<FocusAppKey, string> = {
   snapchat: 'Snapchat',
   facebook: 'Facebook',
   messenger: 'Messenger',
+  whatsapp: 'WhatsApp',
   chrome: 'Chrome',
   tiktok: 'TikTok',
 };

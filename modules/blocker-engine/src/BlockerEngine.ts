@@ -16,6 +16,16 @@ export type SyncRulesPayload = {
   /** Blocks selected whole apps during an active focus session. */
   focusAppShield: boolean;
   focusBlockedPackages: string[];
+  /** Custom user-picked apps/games blocked all day (even outside sessions). */
+  alwaysBlockedPackages: string[];
+  /** Newline-separated "packageName|Label" lines for custom app names. */
+  customAppLabels: string;
+};
+
+export type InstalledAppInfo = {
+  packageName: string;
+  label: string;
+  isGame: boolean;
 };
 
 declare class BlockerEngineModule extends NativeModule<{}> {
@@ -25,6 +35,8 @@ declare class BlockerEngineModule extends NativeModule<{}> {
   requestDeviceAdmin(): void;
   removeDeviceAdmin(): void;
   syncRules(options: SyncRulesPayload): void;
+  getInstalledApps(): string;
+  getAppIcon(packageName: string): string;
   grantTempUnlock(minutes: number): void;
   consumePendingInterception(): string;
 }
@@ -103,6 +115,27 @@ export const BlockerEngine = {
       nativeModule?.syncRules(options);
     } catch (e) {
       console.warn('[FocusShield] syncRules failed', e);
+    }
+  },
+
+  /** Lists installed launchable apps & games (excludes FocusShield, launchers, system UI). */
+  getInstalledApps: (): InstalledAppInfo[] => {
+    try {
+      const raw = nativeModule?.getInstalledApps() ?? '[]';
+      const parsed = JSON.parse(raw) as InstalledAppInfo[];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      console.warn('[FocusShield] getInstalledApps failed', e);
+      return [];
+    }
+  },
+
+  /** Returns a base64 PNG data URI of the app's icon ('' on failure). */
+  getAppIcon: (packageName: string): string => {
+    try {
+      return nativeModule?.getAppIcon(packageName) ?? '';
+    } catch {
+      return '';
     }
   },
 

@@ -8,20 +8,35 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 
 /**
- * Watches only the packages listed in res/xml/blocker_service_config.xml, and
- * kicks the user out of Reels/Shorts/blocked content by performing a global
- * BACK, then bringing FocusShield to the foreground so the JS side can route
- * to /interception with the pending reason.
+ * Watches the base rule packages plus any extra apps/games the user selected to
+ * block (updated dynamically via AccessibilityServiceInfo.packageNames), and
+ * kicks the user out by pressing global BACK then bringing FocusShield forward.
+ * While a focus session runs, blocked whole apps bounce straight back to the
+ * running timer (FOCUS_APP: reason prefix consumed by BlockerSync).
  */
 class BlockerAccessibilityService : AccessibilityService() {
 
   private var lastBlockTime = 0L
   private var lastScanTime = 0L
   private var nonDmSince = 0L
+  private var lastWatchedKey = ""
+  private var cachedHomePackages: Set<String>? = null
+  private var prefsListener: android.content.SharedPreferences.OnSharedPreferenceChangeListener? = null
 
   companion object {
     private const val IG_PACKAGE = "com.instagram.android"
     private const val YT_PACKAGE = "com.google.android.youtube"
+
+    /** Packages that need content rules (Reels, Shorts, DM-only, Spotlight, domains). */
+    private val BASE_PACKAGES = setOf(
+      IG_PACKAGE,
+      YT_PACKAGE,
+      "com.snapchat.android",
+      "com.facebook.katana",
+      "com.facebook.orca",
+      "com.android.chrome",
+      "com.zhiliaoapp.musically"
+    )
 
     private val IG_REEL_IDS = listOf(
       "com.instagram.android:id/clips_viewer_view_pager",
@@ -54,9 +69,86 @@ class BlockerAccessibilityService : AccessibilityService() {
     )
   }
 
+  override fun onServiceConnected() {
+    super.onServiceConnected()
+    val prefs = getSharedPreferences("FocusShieldPrefs", Context.MODE_PRIVATE)
+    updateWatchedPackages(prefs)
+    if (prefsListener == null) {
+      val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { p, key ->
+        if (key == "focus_blocked_packages" || key == "always_blocked_packages") {
+          updateWatchedPackages(p)
+        }
+      }
+      prefs.registerOnSharedPreferenceChangeListener(listener)
+      prefsListener = listener
+    }
+  }
+
+  override fun onDestroy() {
+    prefsListener?.let {
+      try {
+        getSharedPreferences("FocusShieldPrefs", Context.MODE_PRIVATE)
+          .unregisterOnSharedPreferenceChangeListener(it)
+      } catch (_: Exception) {
+      }
+    }
+    prefsListener = null
+    super.onDestroy()
+  }
+
+  /**
+   * Expands the accessibility filter to cover every app/game the user chose to
+   * block (in-focus or always), on top of BASE_PACKAGES. Keeps the service asleep
+   * for unrelated apps so battery usage stays minimal.
+   */
+  private fun updateWatchedPackages(prefs: android.content.SharedPreferences) {
+    try {
+      val focusPkgs = (prefs.getString("focus_blocked_packages", "") ?: "")
+        .split(",").map { it.trim() }.filter { it.isNotEmpty() }
+      val alwaysPkgs = (prefs.getString("always_blocked_packages", "") ?: "")
+        .split(",").map { it.trim() }.filter { it.isNotEmpty() }
+      val ignored = hardIgnoredPackages()
+      val watched = (BASE_PACKAGES + focusPkgs + alwaysPkgs)
+        .filter { it.isNotEmpty() && it !in ignored }
+        .toSortedSet()
+      val key = watched.joinToString(",")
+      if (key == lastWatchedKey) return
+      val info = serviceInfo ?: return
+      info.packageNames = watched.toTypedArray()
+      setServiceInfo(info)
+      lastWatchedKey = key
+    } catch (_: Exception) {
+      // Keep existing packageNames if setServiceInfo fails on a specific OEM
+    }
+  }
+
+  /** Packages that must NEVER be blocked: self, system UI, settings and home launchers. */
+  private fun hardIgnoredPackages(): Set<String> {
+    val home = cachedHomePackages ?: run {
+      val found = try {
+        val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        @Suppress("DEPRECATION")
+        val infos = packageManager.queryIntentActivities(intent, 0)
+        infos.mapNotNull { it.activityInfo?.packageName }.toSet()
+      } catch (_: Exception) {
+        emptySet()
+      }
+      cachedHomePackages = found
+      found
+    }
+    return home + setOf(
+      packageName,
+      "android",
+      "com.android.systemui",
+      "com.android.settings",
+      "com.samsung.android.settings"
+    )
+  }
+
   override fun onAccessibilityEvent(event: AccessibilityEvent?) {
     event ?: return
     val pkg = event.packageName?.toString() ?: return
+    if (pkg in hardIgnoredPackages()) return
 
     val now = System.currentTimeMillis()
     // Debounce rapid scans and rapid re-blocks to keep CPU/battery low
@@ -76,6 +168,8 @@ class BlockerAccessibilityService : AccessibilityService() {
     val focusAppShield = prefs.getBoolean("focus_app_shield", true)
     val focusBlockedPackages = (prefs.getString("focus_blocked_packages", "") ?: "")
       .split(",").map { it.trim() }.filter { it.isNotEmpty() }
+    val alwaysBlockedPackages = (prefs.getString("always_blocked_packages", "") ?: "")
+      .split(",").map { it.trim() }.filter { it.isNotEmpty() }
     val blockReels = prefs.getBoolean("block_reels", true)
     val blockShorts = prefs.getBoolean("block_shorts", true)
     val dmOnly = prefs.getBoolean("dm_only", false)
@@ -87,10 +181,17 @@ class BlockerAccessibilityService : AccessibilityService() {
     val domains = (prefs.getString("domains", "") ?: "")
       .split(",").map { it.trim().lowercase() }.filter { it.isNotEmpty() }
 
-    // Focus App Shield needs only the package name — no readable view tree required,
-    // so apps get blocked even on splash screens and first-launch frames.
+    // 1. Focus App Shield: selected apps block the whole app during a focus session.
     if (focusActive && focusAppShield && focusBlockedPackages.contains(pkg)) {
-      blockAndReturn("FOCUS_APP:${labelForPackage(pkg)} (Focus Session)", now, prefs)
+      blockAndReturn("FOCUS_APP:${labelForPackage(pkg, prefs)} (Focus Session)", now, prefs)
+      return
+    }
+
+    // 2. Always-block custom apps/games: bounce to timer during a session, or open interception.
+    if (alwaysBlockedPackages.contains(pkg)) {
+      val label = labelForPackage(pkg, prefs)
+      val stored = if (focusActive) "FOCUS_APP:$label" else label
+      blockAndReturn(stored, now, prefs)
       return
     }
 
@@ -172,15 +273,41 @@ class BlockerAccessibilityService : AccessibilityService() {
     if (launchIntent != null) startActivity(launchIntent)
   }
 
-  private fun labelForPackage(pkg: String): String = when (pkg) {
-    "com.instagram.android" -> "Instagram"
-    "com.google.android.youtube" -> "YouTube"
-    "com.snapchat.android" -> "Snapchat"
-    "com.facebook.katana" -> "Facebook"
-    "com.facebook.orca" -> "Messenger"
-    "com.android.chrome" -> "Chrome"
-    "com.zhiliaoapp.musically" -> "TikTok"
-    else -> pkg
+  private fun labelForPackage(
+    pkg: String,
+    prefs: android.content.SharedPreferences? = null
+  ): String {
+    val builtIn = when (pkg) {
+      "com.instagram.android" -> "Instagram"
+      "com.google.android.youtube" -> "YouTube"
+      "com.snapchat.android" -> "Snapchat"
+      "com.facebook.katana" -> "Facebook"
+      "com.facebook.orca" -> "Messenger"
+      "com.whatsapp" -> "WhatsApp"
+      "com.android.chrome" -> "Chrome"
+      "com.zhiliaoapp.musically" -> "TikTok"
+      else -> null
+    }
+    if (builtIn != null) return builtIn
+
+    val customRaw = prefs?.getString("custom_app_labels", "") ?: ""
+    if (customRaw.isNotEmpty()) {
+      for (line in customRaw.split("\n")) {
+        val idx = line.indexOf('|')
+        if (idx > 0 && line.substring(0, idx) == pkg) {
+          val label = line.substring(idx + 1).trim()
+          if (label.isNotEmpty()) return label
+        }
+      }
+    }
+    // Last resort: ask Android PackageManager for the app's real label
+    return try {
+      packageManager.getApplicationLabel(
+        packageManager.getApplicationInfo(pkg, 0)
+      ).toString()
+    } catch (_: Exception) {
+      pkg
+    }
   }
 
   private fun isInstagramReel(root: AccessibilityNodeInfo): Boolean {

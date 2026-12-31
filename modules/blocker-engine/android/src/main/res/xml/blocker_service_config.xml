@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Package-filtered so the service only wakes up for the apps it can block.
-  Keep in sync with FOCUS_APP_PACKAGES in src/constants/focus-apps.ts.
+  Initial package filter. BlockerAccessibilityService dynamically expands
+  AccessibilityServiceInfo.packageNames at runtime via setServiceInfo() to cover
+  any extra apps/games the user selects (plus WhatsApp/custom focus apps).
 -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged"
@@ -10,4 +11,4 @@
     android:accessibilityFlags="flagRetrieveInteractiveWindows|flagReportViewIds"
     android:canRetrieveWindowContent="true"
     android:notificationTimeout="150"
-    android:packageNames="com.instagram.android,com.google.android.youtube,com.snapchat.android,com.facebook.katana,com.facebook.orca,com.android.chrome,com.zhiliaoapp.musically" />
+    android:packageNames="com.instagram.android,com.google.android.youtube,com.snapchat.android,com.facebook.katana,com.facebook.orca,com.whatsapp,com.android.chrome,com.zhiliaoapp.musically" />

@@ -75,6 +75,10 @@ export default function RootLayout() {
         }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="focus-timer" options={{ animation: 'fade' }} />
+        <Stack.Screen
+          name="app-picker"
+          options={{ presentation: 'modal', animation: 'slide_from_bottom', headerShown: false }}
+        />
         <Stack.Screen name="interception" options={{ animation: 'fade' }} />
         <Stack.Screen name="planner" />
         <Stack.Screen name="rooms" />

@@ -47,7 +47,18 @@ export function BlockerSync() {
       keywords: state.keywords,
       domains: state.domains,
       focusAppShield: state.focusAppShield,
-      focusBlockedPackages: selectedFocusPackages(state.focusApps),
+      focusBlockedPackages: Array.from(
+        new Set([
+          ...selectedFocusPackages(state.focusApps),
+          ...state.customApps.filter((a) => a.mode === 'focus').map((a) => a.packageName),
+        ]),
+      ).filter((p) => p && p !== 'com.sadadffwe.regain'),
+      alwaysBlockedPackages: Array.from(
+        new Set(state.customApps.filter((a) => a.mode === 'always').map((a) => a.packageName)),
+      ).filter((p) => p && p !== 'com.sadadffwe.regain'),
+      customAppLabels: state.customApps
+        .map((a) => `${a.packageName}|${a.label.replace(/[|\n\r]/g, ' ')}`)
+        .join('\n'),
     });
   }, [
     state.active?.running,
@@ -60,6 +71,7 @@ export function BlockerSync() {
     state.domains,
     state.focusAppShield,
     state.focusApps,
+    state.customApps,
   ]);
 
   /* 2. Open Focus Timer / /interception whenever Kotlin intercepts a blocked app */
@@ -81,7 +93,13 @@ export function BlockerSync() {
           }
         } else if (pathnameRef.current !== '/interception') {
           pathnameRef.current = '/interception';
-          router.push({ pathname: '/interception', params: { reason } });
+          // Defer slightly so FocusShield is resumed and any residual Back action
+          // from the blocked app has already been delivered before we push.
+          setTimeout(() => {
+            if (AppState.currentState === 'active') {
+              router.push({ pathname: '/interception', params: { reason } });
+            }
+          }, 250);
         }
       } catch (e) {
         console.warn('[FocusShield] interception check failed', e);

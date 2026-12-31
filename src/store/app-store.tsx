@@ -101,6 +101,14 @@ export type FocusRoom = {
   icon: IconName;
 };
 
+export type CustomAppMode = 'focus' | 'always';
+
+export type CustomBlockedApp = {
+  packageName: string;
+  label: string;
+  mode: CustomAppMode;
+};
+
 export type AppState = {
   /* shields */
   strictLock: boolean;
@@ -126,9 +134,12 @@ export type AppState = {
     snapchat: boolean;
     facebook: boolean;
     messenger: boolean;
+    whatsapp: boolean;
     chrome: boolean;
     tiktok: boolean;
   };
+  /** User-chosen apps & games from the installed-app picker (focus-only or all day). */
+  customApps: CustomBlockedApp[];
   ytStudyMode: boolean;
   browserStudyMode: boolean;
   blockedCategories: string[];
@@ -212,9 +223,11 @@ export const initialState: AppState = {
     snapchat: true,
     facebook: true,
     messenger: false,
+    whatsapp: true,
     chrome: false,
     tiktok: true,
   },
+  customApps: [],
   ytStudyMode: true,
   browserStudyMode: false,
   blockedCategories: ['Distracting', 'Adult'],
@@ -314,6 +327,20 @@ function mergeSaved(saved: Partial<AppState>): AppState {
     protection: { ...initialState.protection, ...(saved.protection ?? {}) },
     platforms: { ...initialState.platforms, ...(saved.platforms ?? {}) },
     focusApps: { ...initialState.focusApps, ...(saved.focusApps ?? {}) },
+    customApps: Array.isArray(saved.customApps)
+      ? saved.customApps.filter(
+          (item): item is CustomBlockedApp =>
+            !!item &&
+            typeof item.packageName === 'string' &&
+            item.packageName.length > 0 &&
+            item.packageName !== 'com.sadadffwe.regain' &&
+            (item.mode === 'focus' || item.mode === 'always'),
+        ).map((item) => ({
+          packageName: item.packageName,
+          label: typeof item.label === 'string' && item.label ? item.label : item.packageName,
+          mode: item.mode,
+        }))
+      : [],
     limits: { ...initialState.limits, ...(saved.limits ?? {}) },
     triggerCounts: { ...initialState.triggerCounts, ...(saved.triggerCounts ?? {}) },
     dailyFocus:

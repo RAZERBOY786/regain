@@ -4,11 +4,21 @@ import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.drawable.Drawable
+import android.os.Build
 import android.provider.Settings
+import android.util.Base64
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.records.Field
 import expo.modules.kotlin.records.Record
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 
 /**
  * Everything React Native wants to tell the background service, delivered as a
@@ -28,11 +38,40 @@ class SyncRulesOptions : Record {
   @Field var domains: List<String> = emptyList()
   @Field var focusAppShield: Boolean = true
   @Field var focusBlockedPackages: List<String> = emptyList()
+  @Field var alwaysBlockedPackages: List<String> = emptyList()
+  @Field var customAppLabels: String = ""
 }
 
 class BlockerEngineModule : Module() {
+  private val iconCache = object : LinkedHashMap<String, String>(32, 0.75f, true) {}
+  private val iconCacheLock = Any()
+
   private fun prefs() = appContext.reactContext
     ?.getSharedPreferences("FocusShieldPrefs", Context.MODE_PRIVATE)
+
+  @Suppress("DEPRECATION")
+  private fun homePackages(pm: PackageManager): Set<String> {
+    val homeIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+    return try {
+      pm.queryIntentActivities(homeIntent, 0)
+        .mapNotNull { it.activityInfo?.packageName }
+        .toSet()
+    } catch (_: Exception) {
+      emptySet()
+    }
+  }
+
+  private fun drawableToBase64(drawable: Drawable): String {
+    val size = 96
+    val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+    drawable.setBounds(0, 0, size, size)
+    drawable.draw(canvas)
+    val stream = ByteArrayOutputStream()
+    bitmap.compress(Bitmap.CompressFormat.PNG, 85, stream)
+    bitmap.recycle()
+    return "data:image/png;base64," + Base64.encodeToString(stream.toByteArray(), Base64.NO_WRAP)
+  }
 
   override fun definition() = ModuleDefinition {
     Name("BlockerEngine")
@@ -123,8 +162,95 @@ class BlockerEngineModule : Module() {
         .putString("domains", options.domains.joinToString(","))
         .putBoolean("focus_app_shield", options.focusAppShield)
         .putString("focus_blocked_packages", options.focusBlockedPackages.joinToString(","))
+        .putString("always_blocked_packages", options.alwaysBlockedPackages.joinToString(","))
+        .putString("custom_app_labels", options.customAppLabels)
         .apply()
       Unit
+    }
+
+    /**
+     * Lists every installed app / game with a launcher icon as JSON:
+     * [{"packageName":"...","label":"...","isGame":true|false}, ...]
+     * Excludes FocusShield itself, home launchers and core system UI so the user
+     * cannot accidentally lock themselves out of their phone.
+     */
+    Function("getInstalledApps") {
+      val ctx = appContext.reactContext ?: return@Function "[]"
+      val pm = ctx.packageManager ?: return@Function "[]"
+      val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+      val ignoredPackages = homePackages(pm) + setOf(
+        ctx.packageName,
+        "android",
+        "com.android.systemui",
+        "com.android.settings",
+        "com.samsung.android.settings"
+      )
+
+      val seen = HashSet<String>()
+      val entries = mutableListOf<Triple<String, String, Boolean>>()
+      @Suppress("DEPRECATION")
+      val resolved = try {
+        pm.queryIntentActivities(intent, 0)
+      } catch (_: Exception) {
+        emptyList()
+      }
+
+      for (ri in resolved) {
+        val pkg = ri.activityInfo?.packageName ?: continue
+        if (pkg.isBlank() || pkg in ignoredPackages || !seen.add(pkg)) continue
+        val label = try {
+          ri.loadLabel(pm)?.toString()?.trim().takeUnless { it.isNullOrEmpty() } ?: pkg
+        } catch (_: Exception) {
+          pkg
+        }
+        val isGame = try {
+          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            pm.getApplicationInfo(pkg, 0).category == ApplicationInfo.CATEGORY_GAME
+          } else {
+            false
+          }
+        } catch (_: Exception) {
+          false
+        }
+        entries.add(Triple(pkg, label, isGame))
+      }
+
+      val sorted = entries.sortedBy { it.second.lowercase() }
+      val array = JSONArray()
+      for ((pkg, label, isGame) in sorted) {
+        array.put(
+          JSONObject()
+            .put("packageName", pkg)
+            .put("label", label)
+            .put("isGame", isGame)
+        )
+      }
+      array.toString()
+    }
+
+    /** Returns a base64 PNG data URI for an app's icon (cached in memory). */
+    Function("getAppIcon") { packageName: String ->
+      if (packageName.isBlank()) return@Function ""
+      synchronized(iconCacheLock) {
+        iconCache[packageName]?.let { return@Function it }
+      }
+      val ctx = appContext.reactContext ?: return@Function ""
+      val encoded = try {
+        val drawable = ctx.packageManager.getApplicationIcon(packageName)
+        drawableToBase64(drawable)
+      } catch (_: Exception) {
+        ""
+      }
+      if (encoded.isNotEmpty()) {
+        synchronized(iconCacheLock) {
+          iconCache[packageName] = encoded
+          while (iconCache.size > 150) {
+            val eldest = iconCache.keys.firstOrNull() ?: break
+            iconCache.remove(eldest)
+          }
+        }
+      }
+      encoded
     }
 
     Function("grantTempUnlock") { minutes: Int ->

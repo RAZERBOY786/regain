@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/ui/icon';
@@ -49,6 +49,17 @@ export default function InterceptionScreen() {
   const [questions, setQuestions] = useState(createMathQuestions);
   const [questionIndex, setQuestionIndex] = useState(0);
   const [feedback, setFeedback] = useState('');
+  const backGraceUntilRef = useRef(0);
+
+  // Swallow residual Back presses right after a block so the interception screen
+  // cannot be popped straight back to Home by the kick-back gesture itself.
+  useEffect(() => {
+    backGraceUntilRef.current = Date.now() + 1500;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      return Date.now() < backGraceUntilRef.current;
+    });
+    return () => sub.remove();
+  }, []);
 
   const exitToApp = () => {
     // Never kick a running session back to Home — return to the timer screen
