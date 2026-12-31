@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Icon } from '@/components/ui/icon';
 import {
   Button,
   Card,
@@ -9,10 +8,9 @@ import {
   ProgressBar,
   Screen,
   SectionHeading,
-  SettingRow,
   ThemedText,
 } from '@/components/ui/primitives';
-import { Glass, Palette, Radius, Space } from '@/constants/design';
+import { Palette, Radius, Space } from '@/constants/design';
 import { TRIGGER_LABELS, useAppState, type TriggerKey } from '@/store/app-store';
 
 const Days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -35,7 +33,6 @@ function intensityStyle(count: number) {
 export default function HeatmapScreen() {
   const [grid, setGrid] = useAppState('urgeGrid');
   const [counts, setCounts] = useAppState('triggerCounts');
-  const [autoStrict, setAutoStrict] = useAppState('autoStrict');
   const [selected, setSelected] = useState({ day: 3, block: 3 });
 
   const totalUrges = grid.flat().reduce((sum, count) => sum + count, 0);
@@ -177,29 +174,6 @@ export default function HeatmapScreen() {
         </View>
       </Card>
 
-      {/* Auto-suggested strict blocks */}
-      <Card style={styles.card} highlighted={autoStrict}>
-        <View style={styles.suggestionHeader}>
-          <Icon name="sparkles" size={20} color={Palette.onPrimaryContainer} />
-          <ThemedText variant="titleMd">Auto-suggested strict hours</ThemedText>
-        </View>
-        <ThemedText variant="bodySm" color={Palette.onSurfaceVariant}>
-          Log urges to reveal your peak temptation hours, then enable Strict Blocks
-          automatically during those windows.
-        </ThemedText>
-        <SettingRow
-          icon="shieldLock"
-          label="9:00 PM – 11:00 PM strict block"
-          value={autoStrict}
-          onValueChange={setAutoStrict}
-          tone="error"
-        />
-        <View style={[styles.footNote, { backgroundColor: Glass.mintHighlight }]}>
-          <ThemedText variant="labelSm" color={Palette.onSecondaryContainer}>
-            Logging the trigger takes one tap inside any interception overlay.
-          </ThemedText>
-        </View>
-      </Card>
     </Screen>
   );
 }

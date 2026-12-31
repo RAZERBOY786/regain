@@ -124,7 +124,7 @@ export default function FocusTimerScreen() {
           {formatClock(timer.secondsLeft)}
         </ThemedText>
         <ThemedText variant="bodySm" color={Palette.onSurfaceVariant} style={styles.subtitle}>
-          Stay locked in. DMs &amp; study channels remain open.
+          Stay locked in.
         </ThemedText>
 
         {timerMode === 'Pomodoro' ? (
@@ -196,14 +196,6 @@ export default function FocusTimerScreen() {
             </ThemedText>
           </View>
           <ProgressBar progress={Math.max(0, Math.min(1, progress))} color={Palette.secondary} />
-          <View style={styles.autoMuteRow}>
-            <Icon name="bolt" size={14} color={Palette.secondary} />
-            <ThemedText variant="labelSm" color={Palette.onSurfaceVariant}>
-              {state.autoMute
-                ? 'Auto-mute on · notifications batched until session ends'
-                : 'Auto-mute off · enable in Study Planner'}
-            </ThemedText>
-          </View>
         </Card>
 
         <View style={styles.controls}>

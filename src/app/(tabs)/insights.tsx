@@ -14,7 +14,6 @@ import { Glass, Palette, Radius, Space } from '@/constants/design';
 import {
   formatDuration,
   useApp,
-  useAppState,
   type TriggerKey,
 } from '@/store/app-store';
 
@@ -39,7 +38,6 @@ function currentWeekLabel(): string {
 
 export default function InsightsScreen() {
   const { state } = useApp();
-  const [autoDmEnabled, setAutoDmEnabled] = useAppState('autoDm');
   const weekLabel = useMemo(() => currentWeekLabel(), []);
 
   const totalUrges = state.urgeGrid.flat().reduce((sum, n) => sum + n, 0);
@@ -170,7 +168,7 @@ export default function InsightsScreen() {
           <View style={styles.heatmapText}>
             <ThemedText variant="titleMd">Urge Trigger Heatmap</ThemedText>
             <ThemedText variant="bodySm" color={Palette.onSurfaceVariant}>
-              See when impulses peak & auto-suggest strict blocks
+              See when impulses peak
             </ThemedText>
           </View>
         </View>
@@ -197,45 +195,9 @@ export default function InsightsScreen() {
           <Pill tone="mint" icon="flame" iconColor={Palette.onSecondaryContainer}>
             {state.streakDays}-Day Study Streak
           </Pill>
-          <ThemedText variant="labelSm" color={Palette.onSurfaceVariant}>
-            Home widget ready
-          </ThemedText>
         </View>
       </Card>
 
-      {/* Action Insight */}
-      <Card style={styles.insightCard}>
-        <View style={styles.insightRow}>
-          <Icon
-            name="sparkles"
-            size={20}
-            color={Palette.onPrimaryContainer}
-            style={styles.insightIcon}
-          />
-          <ThemedText variant="bodySm" style={styles.insightText}>
-            {totalTriggers > 1
-              ? `Your top trigger is ${triggers.reduce((best, t) => (t.percent > best.percent ? t : best)).label}. Keep DM-Only enabled during peak hours?`
-              : 'Complete a focus session and log urges to discover your peak distraction window. Auto enable DM-Only at 9 PM?'}
-          </ThemedText>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setAutoDmEnabled((v) => !v)}
-            style={[
-              styles.enableButton,
-              {
-                backgroundColor: autoDmEnabled
-                  ? Palette.secondary
-                  : Palette.primary,
-              },
-            ]}>
-            <ThemedText
-              variant="labelMd"
-              color={autoDmEnabled ? Palette.onSecondary : Palette.onPrimary}>
-              {autoDmEnabled ? 'Enabled' : 'Enable'}
-            </ThemedText>
-          </Pressable>
-        </View>
-      </Card>
     </Screen>
   );
 }

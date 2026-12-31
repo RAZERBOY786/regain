@@ -3,16 +3,13 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
 import {
-  Button,
   Card,
-  Pill,
   Screen,
   SectionHeading,
-  SettingRow,
   ThemedText,
 } from '@/components/ui/primitives';
 import { Glass, Palette, Radius, Space } from '@/constants/design';
-import { formatClock, useApp, useAppState, type ThemeName } from '@/store/app-store';
+import { useAppState, type ThemeName } from '@/store/app-store';
 
 const Nudges = [
   'One focus block at a time. Reels can wait.',
@@ -21,28 +18,16 @@ const Nudges = [
   'You showed up. That is what matters today.',
 ];
 
-const StampDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const Themes = [
   { name: 'Obsidian', color: Palette.primary },
   { name: 'Mint', color: Palette.secondary },
   { name: 'Crimson', color: Palette.error },
 ];
-const Sounds = ['Rain', 'Lo-fi', 'Brown Noise', 'Silence'];
 
 export default function RewardsScreen() {
-  const { state, actions } = useApp();
   const [nudgeIndex, setNudgeIndex] = useState(0);
-  const [stamped, setStamped] = useAppState('stamps');
   const [theme, setTheme] = useAppState('theme');
-  const [sound, setSound] = useAppState('sound');
-  const [pcSync, setPcSync] = useAppState('pcSync');
-  const [syncRules, setSyncRules] = useAppState('syncRules');
 
-  const snapDesk = () => {
-    const firstUnstamped = stamped.findIndex((s) => !s);
-    if (firstUnstamped === -1) return;
-    setStamped((prev) => prev.map((s, i) => (i === firstUnstamped ? true : s)));
-  };
 
   return (
     <Screen glow="violet" glowSize={280} glowTop={-70}>
@@ -51,9 +36,8 @@ export default function RewardsScreen() {
           <ThemedText variant="labelSm" color={Palette.onSurfaceVariant}>
             Motivation &amp; Pro
           </ThemedText>
-          <ThemedText variant="headlineMd">Rega &amp; Rewards</ThemedText>
+          <ThemedText variant="headlineMd">Rega &amp; Themes</ThemedText>
         </View>
-        <Pill tone="violet" icon="sparkles">Pro</Pill>
       </View>
 
       {/* Rega Companion */}
@@ -82,54 +66,6 @@ export default function RewardsScreen() {
           </ThemedText>
         </View>
       </Card>
-
-      {/* Study Stamp Book */}
-      <View style={styles.section}>
-        <SectionHeading
-          title="Stamp Book"
-          subtitle="Snap your desk after a completed session"
-          right={
-            <Pill tone="mint" icon="flame" iconColor={Palette.onSecondaryContainer}>
-              {stamped.filter(Boolean).length}/7 days
-            </Pill>
-          }
-        />
-        <Card style={styles.card}>
-          <View style={styles.stampRow}>
-            {StampDays.map((day, index) => (
-              <View key={day} style={styles.stampColumn}>
-                <View
-                  style={[
-                    styles.stampCircle,
-                    {
-                      backgroundColor: stamped[index]
-                        ? Palette.secondaryContainer
-                        : Palette.surfaceHigh,
-                      borderColor: stamped[index]
-                        ? Palette.secondary
-                        : Palette.outlineVariant,
-                    },
-                  ]}>
-                  <Icon
-                    name={stamped[index] ? 'check' : 'photo'}
-                    size={18}
-                    color={stamped[index] ? Palette.onSecondaryContainer : Palette.onSurfaceVariant}
-                  />
-                </View>
-                <ThemedText variant="labelSm" color={Palette.onSurfaceVariant}>
-                  {day.slice(0, 2)}
-                </ThemedText>
-              </View>
-            ))}
-          </View>
-          <Button
-            label="Snap your desk · Add stamp"
-            variant="mint"
-            icon="photo"
-            onPress={snapDesk}
-          />
-        </Card>
-      </View>
 
       {/* Themes */}
       <View style={styles.section}>
@@ -160,94 +96,6 @@ export default function RewardsScreen() {
         </Card>
       </View>
 
-      {/* Focus Music */}
-      <View style={styles.section}>
-        <SectionHeading
-          title="Focus Music"
-          subtitle="Ambient sounds that keep you in flow"
-          right={<Pill icon="music" textVariant="labelSm">{sound}</Pill>}
-        />
-        <Card style={styles.card}>
-          <View style={styles.soundRow}>
-            {Sounds.map((item) => {
-              const active = sound === item;
-              return (
-                <Pressable
-                  key={item}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: active }}
-                  onPress={() => setSound(item)}
-                  style={[
-                    styles.soundChip,
-                    {
-                      backgroundColor: active ? Palette.primaryContainer : Palette.surfaceHigh,
-                      borderColor: active ? Palette.primary : Palette.outlineVariant,
-                    },
-                  ]}>
-                  <ThemedText
-                    variant="labelMd"
-                    color={active ? Palette.onPrimaryContainer : Palette.onSurfaceVariant}>
-                    {item}
-                  </ThemedText>
-                </Pressable>
-              );
-            })}
-          </View>
-        </Card>
-      </View>
-
-      {/* PC Timer Sync */}
-      <View style={styles.section}>
-        <SectionHeading
-          title="PC Timer Sync"
-          subtitle="Mirror your phone session on Mac, Windows & Linux"
-        />
-        <Card style={styles.card}>
-          <SettingRow
-            icon="monitor"
-            iconColor={Palette.secondary}
-            label="Desktop companion linked"
-            subtitle="Mirrors your active timer · one-tap start"
-            value={pcSync}
-            onValueChange={setPcSync}
-            tone="mint"
-          />
-          <SettingRow
-            icon="shieldLock"
-            label="One-tap cross-device blocking"
-            subtitle="App & site rules sync instantly to laptop"
-            value={syncRules}
-            onValueChange={setSyncRules}
-            tone="mint"
-          />
-          <View style={styles.platformRow}>
-            {['Mac', 'Windows', 'Linux'].map((os) => (
-              <Pill key={os} tone="mint" icon="check" textVariant="labelSm">
-                {os}
-              </Pill>
-            ))}
-          </View>
-          {pcSync ? (
-            <Card style={styles.mirrorBox}>
-              <ThemedText variant="labelSm" color={Palette.onSurfaceVariant}>
-                Live desktop mirror
-              </ThemedText>
-              <ThemedText variant="bodyMd">
-                {state.active
-                  ? `${state.active.mode} · ${state.active.running ? 'Running' : 'Paused'} · ${formatClock(state.active.secondsLeft)}`
-                  : 'No active session to mirror'}
-              </ThemedText>
-              {state.completion ? (
-                <Button
-                  label="Dismiss completion"
-                  variant="tertiary"
-                  onPress={actions.dismissCompletion}
-                />
-              ) : null}
-            </Card>
-          ) : null}
-        </Card>
-      </View>
     </Screen>
   );
 }

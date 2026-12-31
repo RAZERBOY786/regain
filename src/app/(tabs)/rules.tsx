@@ -22,31 +22,16 @@ import { Glass, Palette, Radius, Space } from '@/constants/design';
 import { BlockerEngine } from '@/modules/blocker-engine';
 import { useAccent, useAppState, type RuleKey } from '@/store/app-store';
 
-const AppLimits = [
-  { name: 'Instagram', icon: 'camera' as const },
-  { name: 'YouTube', icon: 'shorts' as const },
-  { name: 'Snapchat', icon: 'chat' as const },
-  { name: 'Facebook', icon: 'chatBubble' as const },
-];
-
 export default function RulesScreen() {
   const [strictLock, setStrictLock] = useAppState('strictLock');
   const [rules, setRules] = useAppState('rules');
   const [protection, setProtection] = useAppState('protection');
   const [platforms, setPlatforms] = useAppState('platforms');
-  const [ytStudyMode, setYtStudyMode] = useAppState('ytStudyMode');
-  const [browserStudyMode, setBrowserStudyMode] = useAppState('browserStudyMode');
-  const [blockedCategories, setBlockedCategories] = useAppState('blockedCategories');
-  const [studyChannels, setStudyChannels] = useAppState('studyChannels');
-  const [channelInput, setChannelInput] = useState('');
   const [domains, setDomains] = useAppState('domains');
   const [domainInput, setDomainInput] = useState('');
-  const [limits, setLimits] = useAppState('limits');
   const [keywords, setKeywords] = useAppState('keywords');
   const [keywordInput, setKeywordInput] = useState('');
   const [rewardMinutes, setRewardMinutes] = useAppState('rewardMinutes');
-  const [batteryLight, setBatteryLight] = useAppState('batteryLight');
-  const [offlineFirst, setOfflineFirst] = useAppState('offlineFirst');
 
   const setRule = (key: RuleKey) =>
     setRules((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -81,17 +66,9 @@ export default function RulesScreen() {
     setDomainInput('');
   };
 
-  const addChannel = () => {
-    const clean = channelInput.trim();
-    if (clean && !studyChannels.includes(clean)) {
-      setStudyChannels((prev) => [...prev, clean]);
-    }
-    setChannelInput('');
-  };
-
   const instagramProtected =
-    rules.reelsTab || rules.exploreFeed || rules.dmOnly || rules.reelLinks;
-  const youtubeProtected = rules.shorts || rules.homeFeed || ytStudyMode;
+    rules.reelsTab || rules.dmOnly;
+  const youtubeProtected = rules.shorts;
 
   return (
     <Screen>
@@ -145,7 +122,7 @@ export default function RulesScreen() {
               <View style={styles.appNames}>
                 <ThemedText variant="titleLg">Instagram</ThemedText>
                 <ThemedText variant="bodySm" color={Palette.onSurfaceVariant}>
-                  4 granular shields
+                  Reels and DM-only
                 </ThemedText>
               </View>
             </View>
@@ -175,11 +152,6 @@ export default function RulesScreen() {
               value={rules.reelsTab}
               onValueChange={() => setRule('reelsTab')}
             />
-            <RuleRow
-              label="Block Explore & Feed"
-              value={rules.exploreFeed}
-              onValueChange={() => setRule('exploreFeed')}
-            />
             <View style={styles.highlightRow}>
               <View style={styles.highlightLabel}>
                 <Icon name="chat" size={18} color={Palette.onSecondaryContainer} />
@@ -194,11 +166,6 @@ export default function RulesScreen() {
                 accessibilityLabel="Allow DMs Only"
               />
             </View>
-            <RuleRow
-              label="Block Reel Links in Chats"
-              value={rules.reelLinks}
-              onValueChange={() => setRule('reelLinks')}
-            />
           </View>
         </Card>
 
@@ -212,7 +179,7 @@ export default function RulesScreen() {
               <View style={styles.appNames}>
                 <ThemedText variant="titleLg">YouTube</ThemedText>
                 <ThemedText variant="bodySm" color={Palette.onSurfaceVariant}>
-                  Study channels allowed
+                  Shorts blocker
                 </ThemedText>
               </View>
             </View>
@@ -242,52 +209,6 @@ export default function RulesScreen() {
               value={rules.shorts}
               onValueChange={() => setRule('shorts')}
             />
-            <RuleRow
-              label="Block Home Feed"
-              value={rules.homeFeed}
-              onValueChange={() => setRule('homeFeed')}
-            />
-            <View style={styles.ruleRow}>
-              <ThemedText variant="bodyMd">Whitelist Study Channels</ThemedText>
-              <Pill
-                tone={studyChannels.length > 0 ? 'mint' : 'default'}
-                icon="school"
-                style={styles.channelPill}>
-                {studyChannels.length} Channels
-              </Pill>
-            </View>
-            <View style={styles.searchBox}>
-              <Icon name="school" size={20} color={Palette.onSurfaceVariant} style={styles.searchIcon} />
-              <TextInput
-                value={channelInput}
-                onChangeText={setChannelInput}
-                onSubmitEditing={addChannel}
-                returnKeyType="done"
-                placeholder="Add study channel..."
-                placeholderTextColor={Palette.onSurfaceVariant}
-                accessibilityLabel="Add study channel"
-                style={styles.searchInput}
-              />
-            </View>
-            {studyChannels.length > 0 ? (
-              <View style={styles.chipContainer}>
-                {studyChannels.map((channel) => (
-                  <View key={channel} style={styles.chip}>
-                    <ThemedText variant="labelMd">{channel}</ThemedText>
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={`Remove ${channel}`}
-                      hitSlop={6}
-                      onPress={() =>
-                        setStudyChannels((prev) => prev.filter((c) => c !== channel))
-                      }
-                      style={styles.chipRemove}>
-                      <Icon name="close" size={16} color={Palette.onSurfaceVariant} />
-                    </Pressable>
-                  </View>
-                ))}
-              </View>
-            ) : null}
           </View>
         </Card>
       </View>
@@ -299,9 +220,9 @@ export default function RulesScreen() {
           subtitle="Locks sessions so you cannot quit early"
           right={
             <Pill
-              tone={Object.values(protection).some(Boolean) ? 'crimson' : 'default'}
+              tone={(protection.lockSession || protection.preventUninstall) ? 'crimson' : 'default'}
               icon="shieldLock">
-              {Object.values(protection).filter(Boolean).length} active
+              {[protection.lockSession, protection.preventUninstall].filter(Boolean).length} active
             </Pill>
           }
         />
@@ -316,35 +237,13 @@ export default function RulesScreen() {
             tone="error"
           />
           <SettingRow
-            icon="home"
-            iconColor={Palette.primary}
-            label="Hide home screen"
-            subtitle="Keep distractions off the launcher during deep focus"
-            value={protection.hideHome}
-            onValueChange={() => setProtectionKey('hideHome')}
-          />
-          <SettingRow
             icon="shieldLock"
             iconColor={Palette.error}
             label="Prevent uninstall"
-            subtitle="Blocks removing Regain while a session is active"
+            subtitle="Android asks you to deactivate this before uninstalling"
             value={protection.preventUninstall}
             onValueChange={() => setProtectionKey('preventUninstall')}
             tone="error"
-          />
-          <SettingRow
-            icon="filter"
-            iconColor={Palette.primary}
-            label="Block split-screen"
-            value={protection.blockSplitScreen}
-            onValueChange={() => setProtectionKey('blockSplitScreen')}
-          />
-          <SettingRow
-            icon="block"
-            iconColor={Palette.primary}
-            label="Block floating windows"
-            value={protection.blockFloatingWindows}
-            onValueChange={() => setProtectionKey('blockFloatingWindows')}
           />
         </Card>
       </View>
@@ -383,74 +282,13 @@ export default function RulesScreen() {
         </Card>
       </View>
 
-      {/* YouTube Study Mode */}
-      <View style={styles.section}>
-        <SectionHeading title="YouTube Study Mode" subtitle="Whitelisted channels only" />
-        <Card style={styles.innerCard}>
-          <SettingRow
-            icon="school"
-            iconColor={Palette.secondary}
-            label="Study channels only"
-            subtitle="Blocks all other videos, recommendations & Shorts"
-            value={ytStudyMode}
-            onValueChange={setYtStudyMode}
-            tone="mint"
-          />
-          {studyChannels.length > 0 ? (
-            <View style={styles.chipContainer}>
-              {studyChannels.map((channel) => (
-                <Pill key={channel} tone="mint" icon="check">
-                  {channel}
-                </Pill>
-              ))}
-            </View>
-          ) : (
-            <ThemedText variant="bodySm" color={Palette.onSurfaceVariant}>
-              No study channels added yet. Add one under App Granularity above.
-            </ThemedText>
-          )}
-        </Card>
-      </View>
-
       {/* Browser Study Mode & Website Blocker */}
       <View style={styles.section}>
         <SectionHeading
-          title="Browser Study Mode"
-          subtitle="Allowlist-only or block distracting sites"
+          title="Website Blocker"
+          subtitle="Blocks these sites in Chrome"
         />
         <Card style={styles.innerCard}>
-          <SettingRow
-            icon="search"
-            iconColor={Palette.secondary}
-            label="Allowlist-only mode"
-            subtitle="Only educational sites load while active"
-            value={browserStudyMode}
-            onValueChange={setBrowserStudyMode}
-            tone="mint"
-          />
-          <View style={styles.chipContainer}>
-            {blockedCategories.map((category) => (
-              <Pill
-                key={category}
-                tone="crimson"
-                icon="close"
-                style={styles.tappableChip}>
-                {category}
-              </Pill>
-            ))}
-            <Pressable
-              accessibilityRole="button"
-              onPress={() =>
-                setBlockedCategories((prev) =>
-                  prev.includes('Social') ? prev : [...prev, 'Social'],
-                )
-              }
-              style={styles.addCategory}>
-              <ThemedText variant="labelMd" color={Palette.onSurfaceVariant}>
-                + Social
-              </ThemedText>
-            </Pressable>
-          </View>
           <View style={styles.searchBox}>
             <Icon name="search" size={20} color={Palette.onSurfaceVariant} style={styles.searchIcon} />
             <TextInput
@@ -478,58 +316,6 @@ export default function RulesScreen() {
               </View>
             ))}
           </View>
-        </Card>
-      </View>
-
-      {/* Daily App Limits */}
-      <View style={styles.section}>
-        <SectionHeading
-          title="Daily App Limits"
-          subtitle="Budgets lock once Strict Mode is enabled"
-          right={<Pill icon="timer">Strict</Pill>}
-        />
-        <Card style={styles.innerCard}>
-          {AppLimits.map((app) => (
-            <View key={app.name} style={styles.limitRow}>
-              <View style={styles.limitIdentity}>
-                <Icon name={app.icon} size={18} color={Palette.primary} />
-                <ThemedText variant="bodyMd">{app.name}</ThemedText>
-              </View>
-              <View style={styles.stepper}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`Decrease ${app.name} limit`}
-                  onPress={() =>
-                    setLimits((prev) => ({
-                      ...prev,
-                      [app.name]: Math.max(0, prev[app.name] - 5),
-                    }))
-                  }
-                  style={styles.stepperButton}>
-                  <ThemedText variant="labelLg" color={Palette.onPrimaryContainer}>
-                    −
-                  </ThemedText>
-                </Pressable>
-                <ThemedText variant="monoMd" color={Palette.secondary}>
-                  {limits[app.name] === 0 ? 'Off' : `${limits[app.name]}m`}
-                </ThemedText>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`Increase ${app.name} limit`}
-                  onPress={() =>
-                    setLimits((prev) => ({
-                      ...prev,
-                      [app.name]: Math.min(180, prev[app.name] + 5),
-                    }))
-                  }
-                  style={styles.stepperButton}>
-                  <ThemedText variant="labelLg" color={Palette.onPrimaryContainer}>
-                    +
-                  </ThemedText>
-                </Pressable>
-              </View>
-            </View>
-          ))}
         </Card>
       </View>
 
@@ -594,34 +380,6 @@ export default function RulesScreen() {
         </Card>
       </View>
 
-      {/* Battery-Light & Offline-First */}
-      <View style={styles.section}>
-        <SectionHeading
-          title="Battery-Light Shield"
-          subtitle="Offline-first rules with tight package filtering"
-          right={<Pill tone="mint" icon="bolt">Low drain</Pill>}
-        />
-        <Card style={styles.innerCard}>
-          <SettingRow
-            icon="filter"
-            iconColor={Palette.secondary}
-            label="Package-filtered Accessibility"
-            subtitle="Only watches target packages, not every screen"
-            value={batteryLight}
-            onValueChange={setBatteryLight}
-            tone="mint"
-          />
-          <SettingRow
-            icon="shieldLock"
-            iconColor={Palette.secondary}
-            label="Offline-first rule engine"
-            subtitle="No constant background network polling"
-            value={offlineFirst}
-            onValueChange={setOfflineFirst}
-            tone="mint"
-          />
-        </Card>
-      </View>
     </Screen>
   );
 }

@@ -37,35 +37,11 @@ const Features: {
     href: '/focus-timer',
   },
   {
-    title: 'Study Planner',
-    subtitle: 'Schedule, exams & task-linked rules',
-    icon: 'calendar',
-    badge: 'New',
-    tone: 'mint',
-    href: '/planner',
-  },
-  {
-    title: 'Focus Rooms',
-    subtitle: 'Multiplayer, leaderboard & stakes',
-    icon: 'groups',
-    badge: 'New',
-    tone: 'violet',
-    href: '/rooms',
-  },
-  {
-    title: 'Rega & Rewards',
-    subtitle: 'Stamps, themes, music & PC sync',
+    title: 'Rega & Themes',
+    subtitle: 'Nudges and colour themes',
     icon: 'sparkles',
     tone: 'default',
     href: '/rewards',
-  },
-  {
-    title: 'Gradual Detox',
-    subtitle: '7-day taper, pause & friction',
-    icon: 'taper',
-    badge: 'New',
-    tone: 'mint',
-    href: '/detox',
   },
   {
     title: 'Trigger Heatmap',
@@ -178,7 +154,7 @@ export default function ProfileScreen() {
       {/* Regain feature suite */}
       <SectionHeading
         title="All Features"
-        subtitle="Timer modes, planner, rooms, detox & rewards"
+        subtitle="Timer, themes and urge tracking"
       />
       <View style={styles.featureGrid}>
         {Features.map((feature) => (
