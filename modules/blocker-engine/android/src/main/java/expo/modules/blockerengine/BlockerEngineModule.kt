@@ -40,6 +40,9 @@ class SyncRulesOptions : Record {
   @Field var focusBlockedPackages: List<String> = emptyList()
   @Field var alwaysBlockedPackages: List<String> = emptyList()
   @Field var customAppLabels: String = ""
+  @Field var notifBlockEnabled: Boolean = true
+  @Field var notifFocusPackages: List<String> = emptyList()
+  @Field var notifAlwaysPackages: List<String> = emptyList()
 }
 
 class BlockerEngineModule : Module() {
@@ -164,7 +167,40 @@ class BlockerEngineModule : Module() {
         .putString("focus_blocked_packages", options.focusBlockedPackages.joinToString(","))
         .putString("always_blocked_packages", options.alwaysBlockedPackages.joinToString(","))
         .putString("custom_app_labels", options.customAppLabels)
+        .putBoolean("notif_block_enabled", options.notifBlockEnabled)
+        .putString("notif_focus_packages", options.notifFocusPackages.joinToString(","))
+        .putString("notif_always_packages", options.notifAlwaysPackages.joinToString(","))
         .apply()
+      Unit
+    }
+
+    Function("isNotificationAccessEnabled") {
+      val ctx = appContext.reactContext ?: return@Function false
+      val enabled = Settings.Secure.getString(
+        ctx.contentResolver,
+        "enabled_notification_listeners"
+      ) ?: return@Function false
+      enabled.split(':').any { entry ->
+        entry.substringBefore('/').trim() == ctx.packageName
+      }
+    }
+
+    Function("openNotificationAccessSettings") {
+      val ctx = appContext.reactContext ?: return@Function Unit
+      try {
+        val intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).apply {
+          addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        ctx.startActivity(intent)
+      } catch (_: Exception) {
+        try {
+          val fallback = Intent(Settings.ACTION_SETTINGS).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+          }
+          ctx.startActivity(fallback)
+        } catch (_: Exception) {
+        }
+      }
       Unit
     }
 
