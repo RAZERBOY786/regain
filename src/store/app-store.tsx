@@ -415,7 +415,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setTimerMode(mode) {
       setState((prev) => {
         const current = prev.active;
-        if (current && prev.strictLock && prev.protection.lockSession) {
+        if (current && prev.protection.lockSession) {
           const done =
             current.timerMode === 'Stopwatch'
               ? current.secondsLeft
@@ -461,14 +461,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
       });
     },
     toggleRunning() {
-      setState((prev) =>
-        prev.active
+      setState((prev) => {
+        // Lock Session blocks pausing a running focus session (resume is always allowed)
+        if (prev.active?.running && prev.protection.lockSession) return prev;
+        return prev.active
           ? {
               ...prev,
               active: { ...prev.active, running: !prev.active.running, lastTick: Date.now() },
             }
-          : prev,
-      );
+          : prev;
+      });
     },
     finishSession() {
       setState((prev) => {

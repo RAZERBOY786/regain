@@ -18,7 +18,9 @@ export type SyncRulesPayload = {
 declare class BlockerEngineModule extends NativeModule<{}> {
   isAccessibilityEnabled(): boolean;
   openAccessibilitySettings(): void;
+  isDeviceAdminActive(): boolean;
   requestDeviceAdmin(): void;
+  removeDeviceAdmin(): void;
   syncRules(options: SyncRulesPayload): void;
   grantTempUnlock(minutes: number): void;
   consumePendingInterception(): string;
@@ -64,12 +66,31 @@ export const BlockerEngine = {
     }
   },
 
-  /** Opens the Android device-admin prompt used by Strict Mode uninstall protection. */
+  /** True when Android Device Admin is currently active for FocusShield. */
+  isDeviceAdminActive: (): boolean => {
+    try {
+      return nativeModule?.isDeviceAdminActive() ?? false;
+    } catch (e) {
+      console.warn('[FocusShield] isDeviceAdminActive failed', e);
+      return false;
+    }
+  },
+
+  /** Opens the Android device-admin prompt used by uninstall protection. */
   requestDeviceAdmin: (): void => {
     try {
       nativeModule?.requestDeviceAdmin();
     } catch (e) {
       console.warn('[FocusShield] requestDeviceAdmin failed', e);
+    }
+  },
+
+  /** Deactivates FocusShield's own device admin when the user turns the toggle off. */
+  removeDeviceAdmin: (): void => {
+    try {
+      nativeModule?.removeDeviceAdmin();
+    } catch (e) {
+      console.warn('[FocusShield] removeDeviceAdmin failed', e);
     }
   },
 

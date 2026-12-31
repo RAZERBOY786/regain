@@ -41,7 +41,8 @@ export default function FocusTimerScreen() {
     pomodoro: { focusMin: 25, shortBreakMin: 5, longBreakMin: 15 },
   };
   const pomodoro = timer.pomodoro;
-  const strictPaused = state.strictLock && state.protection.lockSession;
+  // Lock Session protection controls pausing / early finish during a session
+  const strictPaused = state.protection.lockSession;
 
   // start a session automatically if the timer is opened with none running
   useEffect(() => {
@@ -203,7 +204,7 @@ export default function FocusTimerScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityState={{ disabled: true }}
-              accessibilityLabel="Pause locked in Strict Mode"
+              accessibilityLabel="Pause locked by Lock Session"
               disabled
               style={styles.lockedPause}>
               <Icon name="lock" size={20} color={Palette.onSurfaceVariant} />

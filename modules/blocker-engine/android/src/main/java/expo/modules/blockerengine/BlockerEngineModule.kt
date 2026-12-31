@@ -12,20 +12,20 @@ import expo.modules.kotlin.records.Record
 
 /**
  * Everything React Native wants to tell the background service, delivered as a
- * single object. (Sync `Function`s are limited to 8 arguments, and a Record
- * also keeps the JS call site readable.)
+ * single object. Fields are `var` so Expo's Record converter (reflection or
+ * introspection) can always write them.
  */
 class SyncRulesOptions : Record {
-  @Field val focusActive: Boolean = false
-  @Field val strictLock: Boolean = false
-  @Field val blockReels: Boolean = true
-  @Field val blockShorts: Boolean = true
-  @Field val dmOnly: Boolean = false
-  @Field val snapSpotlight: Boolean = false
-  @Field val fbReels: Boolean = false
-  @Field val preventUninstall: Boolean = false
-  @Field val keywords: List<String> = emptyList()
-  @Field val domains: List<String> = emptyList()
+  @Field var focusActive: Boolean = false
+  @Field var strictLock: Boolean = false
+  @Field var blockReels: Boolean = true
+  @Field var blockShorts: Boolean = true
+  @Field var dmOnly: Boolean = false
+  @Field var snapSpotlight: Boolean = false
+  @Field var fbReels: Boolean = false
+  @Field var preventUninstall: Boolean = false
+  @Field var keywords: List<String> = emptyList()
+  @Field var domains: List<String> = emptyList()
 }
 
 class BlockerEngineModule : Module() {
@@ -41,37 +41,73 @@ class BlockerEngineModule : Module() {
         ctx.contentResolver,
         Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
       ) ?: return@Function false
-      // Compare full component prefixes so "com.foo" never matches "com.foo.bar"
+      // Compare the package component before '/' so "com.foo" never matches "com.foo.bar"
       enabled.split(':').any { entry ->
-        entry.substringBefore('/') == ctx.packageName
+        entry.substringBefore('/').trim() == ctx.packageName
       }
     }
 
     Function("openAccessibilitySettings") {
-      val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
-        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      val ctx = appContext.reactContext ?: return@Function Unit
+      try {
+        val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
+          addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        ctx.startActivity(intent)
+      } catch (_: Exception) {
+        // Swallow launch failures; JS surface checks isAccessibilityEnabled afterwards
       }
-      appContext.reactContext?.startActivity(intent)
-      return@Function null
+      Unit
+    }
+
+    Function("isDeviceAdminActive") {
+      val ctx = appContext.reactContext ?: return@Function false
+      val dpm = ctx.getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager
+        ?: return@Function false
+      val comp = ComponentName(ctx, FocusDeviceAdmin::class.java)
+      dpm.isAdminActive(comp)
     }
 
     Function("requestDeviceAdmin") {
-      val ctx = appContext.reactContext ?: return@Function null
-      val comp = ComponentName(ctx, FocusDeviceAdmin::class.java)
-      val intent = Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).apply {
-        putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, comp)
-        putExtra(
-          DevicePolicyManager.EXTRA_ADD_EXPLANATION,
-          "Prevents uninstalling FocusShield during Strict Mode."
-        )
-        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      val ctx = appContext.reactContext ?: return@Function Unit
+      try {
+        val comp = ComponentName(ctx, FocusDeviceAdmin::class.java)
+        val intent = Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).apply {
+          putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, comp)
+          putExtra(
+            DevicePolicyManager.EXTRA_ADD_EXPLANATION,
+            "Prevents uninstalling FocusShield while uninstall protection is enabled."
+          )
+          addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        ctx.startActivity(intent)
+      } catch (_: Exception) {
+        // Some devices open the generic security settings instead
+        try {
+          val fallback = Intent(Settings.ACTION_SECURITY_SETTINGS).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+          }
+          ctx.startActivity(fallback)
+        } catch (_: Exception) {
+        }
       }
-      ctx.startActivity(intent)
-      null
+      Unit
+    }
+
+    Function("removeDeviceAdmin") {
+      val ctx = appContext.reactContext ?: return@Function Unit
+      val dpm = ctx.getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager
+        ?: return@Function Unit
+      val comp = ComponentName(ctx, FocusDeviceAdmin::class.java)
+      if (dpm.isAdminActive(comp)) {
+        // Apps may remove their own active admin directly
+        dpm.removeActiveAdmin(comp)
+      }
+      Unit
     }
 
     Function("syncRules") { options: SyncRulesOptions ->
-      val editor = prefs()?.edit() ?: return@Function null
+      val editor = prefs()?.edit() ?: return@Function Unit
       editor
         .putBoolean("focus_active", options.focusActive)
         .putBoolean("strict_lock", options.strictLock)
@@ -84,13 +120,15 @@ class BlockerEngineModule : Module() {
         .putString("keywords", options.keywords.joinToString(","))
         .putString("domains", options.domains.joinToString(","))
         .apply()
-      null
+      Unit
     }
 
     Function("grantTempUnlock") { minutes: Int ->
-      val until = System.currentTimeMillis() + (minutes * 60_000L)
-      prefs()?.edit()?.putLong("temp_allow_until", until)?.apply()
-      null
+      val p = prefs() ?: return@Function Unit
+      val clampedMinutes = minutes.coerceIn(1, 120)
+      val until = System.currentTimeMillis() + (clampedMinutes * 60_000L)
+      p.edit().putLong("temp_allow_until", until).apply()
+      Unit
     }
 
     Function("consumePendingInterception") {

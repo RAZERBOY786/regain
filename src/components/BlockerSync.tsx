@@ -30,9 +30,9 @@ export function BlockerSync() {
     BlockerEngine.syncRules({
       focusActive: Boolean(state.active?.running),
       strictLock: state.strictLock,
-      // The granular rule and the per-platform master switch must both be on
-      blockReels: state.rules.reelsTab && state.platforms.igReels,
-      blockShorts: state.rules.shorts && state.platforms.ytShorts,
+      // Single source of truth for each switch so Home and Rules never disagree
+      blockReels: state.rules.reelsTab,
+      blockShorts: state.rules.shorts,
       dmOnly: state.rules.dmOnly,
       snapSpotlight: state.platforms.snapSpotlight,
       fbReels: state.platforms.fbReels,
@@ -44,7 +44,8 @@ export function BlockerSync() {
     state.active?.running,
     state.strictLock,
     state.rules,
-    state.platforms,
+    state.platforms.snapSpotlight,
+    state.platforms.fbReels,
     state.protection.preventUninstall,
     state.keywords,
     state.domains,

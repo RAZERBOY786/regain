@@ -7,6 +7,7 @@ import { ClayButton, ClayCard, ClayToggleRow } from '@/components/ClayUI';
 import { CLAY } from '@/theme/clay';
 import { BlockerEngine } from '@/modules/blocker-engine';
 import { formatClock, formatDuration, useApp, useAppState } from '@/store/app-store';
+import { guardRuleDisable } from '@/utils/strict-lock';
 
 function StatPill({ label, value }: { label: string; value: string }) {
   return (
@@ -23,11 +24,17 @@ export default function HomeScreen() {
   const [protection, setProtection] = useAppState('protection');
   const [strictLock, setStrictLock] = useAppState('strictLock');
   const [a11yEnabled, setA11yEnabled] = useState<boolean | null>(null);
+  const [deviceAdminActive, setDeviceAdminActive] = useState(false);
 
   const refreshA11y = () => {
-    if (Platform.OS !== 'android' || !BlockerEngine.isAvailable) return;
+    if (Platform.OS !== 'android' || !BlockerEngine.isAvailable) {
+      setA11yEnabled(null);
+      setDeviceAdminActive(false);
+      return;
+    }
     try {
       setA11yEnabled(BlockerEngine.isAccessibilityEnabled());
+      setDeviceAdminActive(BlockerEngine.isDeviceAdminActive());
     } catch {
       setA11yEnabled(null);
     }
@@ -44,6 +51,7 @@ export default function HomeScreen() {
     };
   }, []);
 
+  const engineMissing = Platform.OS === 'android' && !BlockerEngine.isAvailable;
   const a11yOff = Platform.OS === 'android' && BlockerEngine.isAvailable && !a11yEnabled;
 
   const askForAccessibility = () =>
@@ -56,7 +64,39 @@ export default function HomeScreen() {
       ],
     );
 
+  const togglePreventUninstall = (next: boolean) => {
+    if (!next) {
+      BlockerEngine.removeDeviceAdmin();
+      setProtection((prev) => ({ ...prev, preventUninstall: false }));
+      setDeviceAdminActive(false);
+      return;
+    }
+    if (engineMissing) {
+      Alert.alert(
+        'Rebuild needed',
+        'Uninstall protection uses Android Device Admin, which needs the native build. Run "npx expo run:android" to install the FocusShield app.',
+      );
+      return;
+    }
+    setProtection((prev) => ({ ...prev, preventUninstall: true }));
+    BlockerEngine.requestDeviceAdmin();
+  };
+
+  const disableStrictLock = () => setStrictLock(false);
+
   const focusActive = !!state.active?.running;
+  const shieldsOn = rules.reelsTab || rules.shorts || rules.dmOnly;
+  const statusLabel = engineMissing
+    ? 'NO ENGINE'
+    : a11yOff
+      ? 'A11Y OFF'
+      : focusActive
+        ? 'ACTIVE'
+        : shieldsOn
+          ? 'SHIELD ON'
+          : 'READY';
+  const statusColor =
+    engineMissing || a11yOff ? CLAY.coral : focusActive || shieldsOn ? CLAY.emerald : '#DDD0C0';
   const streakLabel = state.streakDays > 0 ? `${state.streakDays} day streak` : 'No streak yet';
 
   return (
@@ -68,16 +108,28 @@ export default function HomeScreen() {
             <Text style={styles.brand}>Your focus,{`\n`}protected.</Text>
             <Text style={styles.brandSub}>{streakLabel}</Text>
           </View>
-          <View style={[styles.statusPill, { backgroundColor: focusActive ? CLAY.emerald : '#DDD0C0' }]}>
-            <View style={[styles.statusDot, { backgroundColor: focusActive ? '#ECFDF5' : '#F8FAFC' }]} />
-            <Text style={styles.statusPillText}>{focusActive ? 'ACTIVE' : 'READY'}</Text>
+          <View style={[styles.statusPill, { backgroundColor: statusColor }]}>
+            <View style={[styles.statusDot, { backgroundColor: '#F8FAFC' }]} />
+            <Text style={styles.statusPillText}>{statusLabel}</Text>
           </View>
         </View>
+
+        {engineMissing ? (
+          <View style={styles.banner}>
+            <Text style={styles.bannerTitle}>Blocking engine is not in this app build</Text>
+            <Text style={styles.bannerBody}>
+              Switches cannot block Instagram or YouTube until you rebuild and install the native app. Run
+              &quot;npx expo run:android&quot; and open the FocusShield app (not Expo Go).
+            </Text>
+          </View>
+        ) : null}
 
         {a11yOff ? (
           <Pressable onPress={askForAccessibility} style={styles.banner}>
             <Text style={styles.bannerTitle}>Accessibility service is off</Text>
-            <Text style={styles.bannerBody}>Tap to enable FocusShield so blocking works on Android.</Text>
+            <Text style={styles.bannerBody}>
+              Tap here to turn on &quot;FocusShield Blocker&quot; in Android Accessibility so Reels, Shorts and DM-only blocking works.
+            </Text>
           </Pressable>
         ) : null}
 
@@ -129,38 +181,91 @@ export default function HomeScreen() {
         <Text style={styles.sectionTitle}>Short-Form Blockers</Text>
         <ClayToggleRow
           label="Instagram Reels"
-          subtitle="Redirect back out of Reels"
+          subtitle={
+            !rules.reelsTab
+              ? 'Off — Reels are allowed'
+              : engineMissing || a11yOff
+                ? 'On — enable the engine & accessibility to block'
+                : 'Active — Reels screens press Back'
+          }
           active={rules.reelsTab}
-          onToggle={() => setRules((prev) => ({ ...prev, reelsTab: !prev.reelsTab }))}
+          onToggle={() =>
+            guardRuleDisable(
+              'Instagram Reels',
+              rules.reelsTab,
+              strictLock,
+              () => setRules((prev) => ({ ...prev, reelsTab: !prev.reelsTab })),
+              disableStrictLock,
+            )
+          }
         />
         <ClayToggleRow
           label="YouTube Shorts"
-          subtitle="Block Shorts tab and player"
+          subtitle={
+            !rules.shorts
+              ? 'Off — Shorts are allowed'
+              : engineMissing || a11yOff
+                ? 'On — enable the engine & accessibility to block'
+                : 'Active — Shorts tab & player press Back'
+          }
           active={rules.shorts}
-          onToggle={() => setRules((prev) => ({ ...prev, shorts: !prev.shorts }))}
+          onToggle={() =>
+            guardRuleDisable('YouTube Shorts', rules.shorts, strictLock, () => {
+              setRules((prev) => ({ ...prev, shorts: !prev.shorts }));
+            }, disableStrictLock)
+          }
         />
         <ClayToggleRow
           label="DM-Only Mode"
-          subtitle="Allow messages, block feed distractions"
+          subtitle={
+            rules.dmOnly
+              ? 'Active — Instagram DMs only, other tabs blocked'
+              : 'Off — allow Instagram feed & Reels (if not blocked above)'
+          }
           active={rules.dmOnly}
           accentColor={CLAY.indigo}
-          onToggle={() => setRules((prev) => ({ ...prev, dmOnly: !prev.dmOnly }))}
+          onToggle={() =>
+            guardRuleDisable('DM-Only Mode', rules.dmOnly, strictLock, () => {
+              setRules((prev) => ({ ...prev, dmOnly: !prev.dmOnly }));
+            }, disableStrictLock)
+          }
         />
 
         <Text style={styles.sectionTitle}>Protection</Text>
         <ClayToggleRow
           label="Strict Lock"
-          subtitle="Prevent disabling rules mid-session"
+          subtitle={
+            strictLock
+              ? 'On — blocker switches cannot be turned off'
+              : 'Off — blocker switches can be changed freely'
+          }
           active={strictLock}
           accentColor={CLAY.coral}
           onToggle={() => setStrictLock((v) => !v)}
         />
         <ClayToggleRow
           label="Lock Session"
-          subtitle="Keep active sessions from ending casually"
+          subtitle={
+            protection.lockSession
+              ? 'On — pause & early finish locked in focus timer'
+              : 'Off — you can pause or finish a session anytime'
+          }
           active={protection.lockSession}
           accentColor={CLAY.coral}
           onToggle={() => setProtection((prev) => ({ ...prev, lockSession: !prev.lockSession }))}
+        />
+        <ClayToggleRow
+          label="Prevent Uninstall"
+          subtitle={
+            deviceAdminActive
+              ? 'Android Device Admin is active (blocks uninstall)'
+              : protection.preventUninstall
+                ? 'Requested — approve Device Admin in Android prompt'
+                : 'Require Device Admin deactivation before uninstall'
+          }
+          active={protection.preventUninstall}
+          accentColor={CLAY.coral}
+          onToggle={() => togglePreventUninstall(!protection.preventUninstall)}
         />
 
         <View style={{ height: 28 }} />

@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import {
+  Alert,
   PanResponder,
   Pressable,
   StyleSheet,
@@ -21,6 +22,7 @@ import {
 import { Glass, Palette, Radius, Space } from '@/constants/design';
 import { BlockerEngine } from '@/modules/blocker-engine';
 import { useAccent, useAppState, type RuleKey } from '@/store/app-store';
+import { guardRuleDisable } from '@/utils/strict-lock';
 
 export default function RulesScreen() {
   const [strictLock, setStrictLock] = useAppState('strictLock');
@@ -33,17 +35,44 @@ export default function RulesScreen() {
   const [keywordInput, setKeywordInput] = useState('');
   const [rewardMinutes, setRewardMinutes] = useAppState('rewardMinutes');
 
-  const setRule = (key: RuleKey) =>
-    setRules((prev) => ({ ...prev, [key]: !prev[key] }));
+  const disableStrictLock = () => setStrictLock(false);
+  const setRule = (key: RuleKey, label: string) =>
+    guardRuleDisable(
+      label,
+      rules[key],
+      strictLock,
+      () => setRules((prev) => ({ ...prev, [key]: !prev[key] })),
+      disableStrictLock,
+    );
   const setProtectionKey = (key: keyof typeof protection) => {
-    const enablingUninstallGuard =
-      key === 'preventUninstall' && !protection.preventUninstall;
+    if (key === 'preventUninstall') {
+      const next = !protection.preventUninstall;
+      if (next) {
+        if (!BlockerEngine.isAvailable) {
+          Alert.alert(
+            'Rebuild needed',
+            'Prevent uninstall uses Android Device Admin, which needs the native build. Run "npx expo run:android" and open FocusShield (not Expo Go).',
+          );
+          return;
+        }
+        setProtection((prev) => ({ ...prev, preventUninstall: true }));
+        BlockerEngine.requestDeviceAdmin();
+      } else {
+        BlockerEngine.removeDeviceAdmin();
+        setProtection((prev) => ({ ...prev, preventUninstall: false }));
+      }
+      return;
+    }
     setProtection((prev) => ({ ...prev, [key]: !prev[key] }));
-    // Ask Android for device-admin rights the first time uninstall protection is armed
-    if (enablingUninstallGuard) BlockerEngine.requestDeviceAdmin();
   };
-  const setPlatformKey = (key: keyof typeof platforms) =>
-    setPlatforms((prev) => ({ ...prev, [key]: !prev[key] }));
+  const setPlatformKey = (key: 'snapSpotlight' | 'fbReels', label: string) =>
+    guardRuleDisable(
+      label,
+      platforms[key],
+      strictLock,
+      () => setPlatforms((prev) => ({ ...prev, [key]: !prev[key] })),
+      disableStrictLock,
+    );
 
   const addKeyword = () => {
     const clean = keywordInput.trim().toLowerCase();
@@ -150,7 +179,7 @@ export default function RulesScreen() {
             <RuleRow
               label="Block Reels Tab"
               value={rules.reelsTab}
-              onValueChange={() => setRule('reelsTab')}
+              onValueChange={() => setRule('reelsTab', 'Instagram Reels')}
             />
             <View style={styles.highlightRow}>
               <View style={styles.highlightLabel}>
@@ -161,7 +190,7 @@ export default function RulesScreen() {
               </View>
               <Toggle
                 value={rules.dmOnly}
-                onValueChange={() => setRule('dmOnly')}
+                onValueChange={() => setRule('dmOnly', 'DM-Only Mode')}
                 tone="mint"
                 accessibilityLabel="Allow DMs Only"
               />
@@ -207,7 +236,7 @@ export default function RulesScreen() {
             <RuleRow
               label="Block Shorts"
               value={rules.shorts}
-              onValueChange={() => setRule('shorts')}
+              onValueChange={() => setRule('shorts', 'YouTube Shorts')}
             />
           </View>
         </Card>
@@ -248,36 +277,24 @@ export default function RulesScreen() {
         </Card>
       </View>
 
-      {/* Reels & Shorts Blocker across platforms */}
+      {/* Short-Form Blocker across other platforms */}
       <View style={styles.section}>
         <SectionHeading
-          title="Reels & Shorts Blocker"
-          subtitle="Rest of each app stays usable"
+          title="Other Short-Form Apps"
+          subtitle="Snapchat and Facebook — Instagram & YouTube switches are above"
         />
         <Card style={styles.innerCard}>
-          <SettingRow
-            icon="movieOff"
-            label="Instagram Reels"
-            value={platforms.igReels}
-            onValueChange={() => setPlatformKey('igReels')}
-          />
-          <SettingRow
-            icon="shorts"
-            label="YouTube Shorts"
-            value={platforms.ytShorts}
-            onValueChange={() => setPlatformKey('ytShorts')}
-          />
           <SettingRow
             icon="bolt"
             label="Snapchat Spotlight"
             value={platforms.snapSpotlight}
-            onValueChange={() => setPlatformKey('snapSpotlight')}
+            onValueChange={() => setPlatformKey('snapSpotlight', 'Snapchat Spotlight')}
           />
           <SettingRow
             icon="movieOff"
             label="Facebook Reels"
             value={platforms.fbReels}
-            onValueChange={() => setPlatformKey('fbReels')}
+            onValueChange={() => setPlatformKey('fbReels', 'Facebook Reels')}
           />
         </Card>
       </View>

@@ -1,0 +1,8 @@
+{
+  "name": "blocker-engine",
+  "version": "0.1.0",
+  "description": "FocusShield native Android blocking engine (accessibility shields, temp unlock, device admin)",
+  "main": "index.ts",
+  "types": "index.ts",
+  "license": "MIT"
+}
