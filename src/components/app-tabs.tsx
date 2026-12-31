@@ -65,7 +65,7 @@ export default function AppTabs() {
         <View
           style={StyleSheet.flatten([
             styles.nav,
-            { paddingBottom: insets.bottom + Space.sm },
+            { marginBottom: Math.max(insets.bottom, 10), paddingBottom: Space.sm },
           ])}>
           {TabsConfig.map((tab) => (
             <TabTrigger key={tab.name} name={tab.name} href={tab.href} asChild>
@@ -92,18 +92,30 @@ const styles = StyleSheet.create({
   },
   nav: {
     position: 'absolute',
-    left: 0,
-    right: 0,
+    left: 16,
+    right: 16,
     bottom: 0,
     alignSelf: 'center',
-    maxWidth: 430,
+    maxWidth: 398,
     backgroundColor: 'rgba(250, 245, 238, 0.96)',
+    borderRadius: 999,
     borderTopWidth: 1.5,
+    borderLeftWidth: 1.5,
+    borderBottomWidth: 4,
+    borderRightWidth: 2,
     borderTopColor: '#FFFFFF',
+    borderLeftColor: '#FFFFFF',
+    borderBottomColor: 'rgba(214,202,187,0.78)',
+    borderRightColor: 'rgba(214,202,187,0.52)',
     paddingHorizontal: Space.lg,
     paddingTop: Space.sm,
     flexDirection: 'row',
     alignItems: 'center',
+    shadowColor: '#D6CABB',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.28,
+    shadowRadius: 14,
+    elevation: 8,
   },
   tabButton: {
     flex: 1,
@@ -116,5 +128,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 });
+
 
 
