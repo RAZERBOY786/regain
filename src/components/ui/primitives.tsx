@@ -412,8 +412,8 @@ export function Toggle({
         {
           width: trackWidth,
           height: trackHeight,
-          backgroundColor: value ? onTrack : '#D8E1EC',
-          borderColor: value ? onTrack : '#C7D3E2',
+          backgroundColor: value ? onTrack : '#EBE1D3',
+          borderColor: value ? onTrack : '#D8CABB',
         },
       ]}>
       <Animated.View
@@ -497,8 +497,8 @@ export function Button({
         styles.button,
         {
           backgroundColor: colors.bg,
-          borderBottomColor: isTertiary ? 'rgba(180,194,214,0.6)' : 'rgba(0,0,0,0.18)',
-          borderRightColor: isTertiary ? 'rgba(180,194,214,0.4)' : 'rgba(0,0,0,0.10)',
+          borderBottomColor: isTertiary ? 'rgba(214,202,187,0.62)' : 'rgba(0,0,0,0.18)',
+          borderRightColor: isTertiary ? 'rgba(214,202,187,0.40)' : 'rgba(0,0,0,0.10)',
           borderTopColor: isTertiary ? '#FFFFFF' : 'rgba(255,255,255,0.45)',
           borderLeftColor: isTertiary ? '#FFFFFF' : 'rgba(255,255,255,0.30)',
           paddingVertical: isTertiary ? Space.sm : Space.lg,
@@ -829,8 +829,8 @@ const styles = StyleSheet.create({
     borderRightWidth: 3,
     borderTopColor: 'rgba(255,255,255,0.95)',
     borderLeftColor: 'rgba(255,255,255,0.85)',
-    borderBottomColor: 'rgba(180,194,214,0.75)',
-    borderRightColor: 'rgba(180,194,214,0.5)',
+    borderBottomColor: 'rgba(214,202,187,0.78)',
+    borderRightColor: 'rgba(214,202,187,0.52)',
     shadowColor: CLAY.shadowDark,
     shadowOffset: { width: 4, height: 8 },
     shadowOpacity: 0.35,
@@ -850,8 +850,8 @@ const styles = StyleSheet.create({
     borderRightWidth: 2,
     borderTopColor: 'rgba(255,255,255,0.9)',
     borderLeftColor: 'rgba(255,255,255,0.8)',
-    borderBottomColor: 'rgba(180,194,214,0.7)',
-    borderRightColor: 'rgba(180,194,214,0.45)',
+    borderBottomColor: 'rgba(214,202,187,0.72)',
+    borderRightColor: 'rgba(214,202,187,0.45)',
     alignSelf: 'flex-start',
   },
   toggleTrack: {
@@ -891,7 +891,7 @@ const styles = StyleSheet.create({
   progressTrack: {
     width: '100%',
     borderRadius: Radius.full,
-    backgroundColor: '#D7E2EE',
+    backgroundColor: '#E8DDD0',
     overflow: 'hidden',
   },
   progressFill: {
@@ -971,6 +971,7 @@ const styles = StyleSheet.create({
     gap: Space.xs,
   },
 });
+
 
 
 

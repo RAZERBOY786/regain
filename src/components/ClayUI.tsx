@@ -65,7 +65,7 @@ export function ClayToggleRow({
         <View
           style={[
             styles.switchTrack,
-            { backgroundColor: active ? accentColor : '#D8E1EC' },
+            { backgroundColor: active ? accentColor : '#EBE1D3' },
           ]}>
           {/* Puffy Switch Knob */}
           <View
@@ -129,8 +129,8 @@ const styles = StyleSheet.create({
     borderRightWidth: 3,
     borderTopColor: 'rgba(255, 255, 255, 0.95)',
     borderLeftColor: 'rgba(255, 255, 255, 0.85)',
-    borderBottomColor: 'rgba(180, 194, 214, 0.75)',
-    borderRightColor: 'rgba(180, 194, 214, 0.5)',
+    borderBottomColor: 'rgba(214,202,187,0.78)',
+    borderRightColor: 'rgba(214,202,187,0.52)',
     // Android drop shadow
     elevation: 6,
     shadowColor: CLAY.shadowDark,
@@ -153,8 +153,8 @@ const styles = StyleSheet.create({
     borderRightWidth: 2,
     borderTopColor: '#FFFFFF',
     borderLeftColor: '#FFFFFF',
-    borderBottomColor: '#CBD5E1',
-    borderRightColor: '#D5DFEB',
+    borderBottomColor: '#DDD0C0',
+    borderRightColor: '#E7DDD0',
     elevation: 3,
   },
   rowTitle: {
@@ -205,4 +205,5 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
 });
+
 

@@ -68,7 +68,7 @@ export default function HomeScreen() {
             <Text style={styles.brand}>Your focus,{`\n`}protected.</Text>
             <Text style={styles.brandSub}>{streakLabel}</Text>
           </View>
-          <View style={[styles.statusPill, { backgroundColor: focusActive ? CLAY.emerald : '#CBD5E1' }]}>
+          <View style={[styles.statusPill, { backgroundColor: focusActive ? CLAY.emerald : '#DDD0C0' }]}>
             <View style={[styles.statusDot, { backgroundColor: focusActive ? '#ECFDF5' : '#F8FAFC' }]} />
             <Text style={styles.statusPillText}>{focusActive ? 'ACTIVE' : 'READY'}</Text>
           </View>
@@ -242,8 +242,8 @@ const styles = StyleSheet.create({
     borderRightWidth: 2,
     borderTopColor: '#FFFFFF',
     borderLeftColor: '#FFFFFF',
-    borderBottomColor: '#CBD5E1',
-    borderRightColor: '#D5DFEB',
+    borderBottomColor: '#DDD0C0',
+    borderRightColor: '#E7DDD0',
   },
   secondaryActionText: { color: CLAY.text, fontWeight: '800', fontSize: 14 },
   statsRow: { flexDirection: 'row', gap: 10, marginBottom: 22 },
@@ -260,8 +260,8 @@ const styles = StyleSheet.create({
     borderRightWidth: 2,
     borderTopColor: '#FFFFFF',
     borderLeftColor: '#FFFFFF',
-    borderBottomColor: '#CBD5E1',
-    borderRightColor: '#D5DFEB',
+    borderBottomColor: '#DDD0C0',
+    borderRightColor: '#E7DDD0',
   },
   statPillValue: { fontSize: 18, fontWeight: '900', color: CLAY.text, letterSpacing: -0.3 },
   statPillLabel: { fontSize: 11, fontWeight: '700', color: CLAY.textMuted, marginTop: 4, textTransform: 'uppercase', letterSpacing: 0.5 },
@@ -276,3 +276,4 @@ const styles = StyleSheet.create({
     marginLeft: 4,
   },
 });
+

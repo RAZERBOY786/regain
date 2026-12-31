@@ -1,14 +1,16 @@
 export const CLAY = {
-  // Light matte canvas (makes puffy 3D clay shadows pop)
-  bg: '#E8EEF5',
-  surface: '#EDF2F8',
-  surfacePressed: '#E2E9F2',
+  // Warm almond matte canvas (makes puffy 3D clay shadows pop)
+  bg: '#F3EDE3',
+  surface: '#FAF5EE',
+  surfacePressed: '#EEE5D8',
 
   // High-contrast ink
-  text: '#1E293B',
-  textMuted: '#64748B',
+  text: '#2C241C',
+  textMuted: '#7A6E62',
 
   // Signature accents (60-30-10 rule)
+  almond: '#E7D7C3',
+  almondDeep: '#D8C4A8',
   emerald: '#10B981',     // Active Shield
   emeraldLight: '#6EE7B7',
   emeraldDark: '#059669',
@@ -16,6 +18,6 @@ export const CLAY = {
   indigo: '#6366F1',      // Focus Mode / Timer
 
   // Shadows
-  shadowDark: '#C2CEDE',
+  shadowDark: '#D6CABB',
   shadowLight: '#FFFFFF',
 } as const;

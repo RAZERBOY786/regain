@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     alignSelf: 'center',
     maxWidth: 430,
-    backgroundColor: 'rgba(237, 242, 248, 0.96)',
+    backgroundColor: 'rgba(250, 245, 238, 0.96)',
     borderTopWidth: 1.5,
     borderTopColor: '#FFFFFF',
     paddingHorizontal: Space.lg,
@@ -116,4 +116,5 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 });
+
 
