@@ -62,11 +62,7 @@ export default function AppTabs() {
     <Tabs style={styles.tabs}>
       <TabSlot style={styles.slot} />
       <TabList asChild>
-        <View
-          style={StyleSheet.flatten([
-            styles.nav,
-            { bottom: Math.max(insets.bottom, 10) },
-          ])}>
+        <View style={[styles.nav, { bottom: Math.max(insets.bottom, 12) }]}>
           {TabsConfig.map((tab) => (
             <TabTrigger key={tab.name} name={tab.name} href={tab.href} asChild>
               <TabButton
@@ -94,32 +90,24 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 16,
     right: 16,
-    bottom: 0,
-    alignSelf: 'center',
-    maxWidth: 398,
+    bottom: 12,
+    zIndex: 100,
+    elevation: 20,
     backgroundColor: '#FBF6EF',
-    borderRadius: 999,
-    borderTopWidth: 2,
-    borderLeftWidth: 2,
-    borderBottomWidth: 5,
-    borderRightWidth: 3,
-    borderTopColor: '#FFFFFF',
-    borderLeftColor: '#FFFFFF',
-    borderBottomColor: '#B9A58E',
-    borderRightColor: '#C9B8A2',
-    paddingHorizontal: 20,
-    paddingTop: 8,
-    paddingBottom: 8,
-    minHeight: 64,
+    borderRadius: 32,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
     flexDirection: 'row',
     alignItems: 'center',
-    shadowColor: '#8C7A66',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 12,
-    elevation: 12,
-  },
-  tabButton: {
+    borderTopWidth: 2,
+    borderLeftWidth: 2,
+    borderBottomWidth: 4,
+    borderRightWidth: 2,
+    borderTopColor: '#FFFFFF',
+    borderLeftColor: '#FFFFFF',
+    borderBottomColor: '#C9B8A2',
+    borderRightColor: '#D8CABB',
+  },  tabButton: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -130,6 +118,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 });
+
 
 
 
