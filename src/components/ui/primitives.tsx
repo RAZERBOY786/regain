@@ -140,10 +140,12 @@ export function PressableScale({
       disabled={disabled}
       onPress={onPress}
       onPressIn={(e) => {
+        // eslint-disable-next-line react-hooks/immutability -- Reanimated SharedValue is intentionally mutable
         scale.value = withSpring(scaleTo, { damping: 18, stiffness: 320, mass: 0.7 });
         onPressIn?.(e);
       }}
       onPressOut={(e) => {
+        // eslint-disable-next-line react-hooks/immutability -- Reanimated SharedValue is intentionally mutable
         scale.value = withSpring(1, { damping: 16, stiffness: 260, mass: 0.7 });
         onPressOut?.(e);
       }}

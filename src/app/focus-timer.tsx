@@ -244,7 +244,7 @@ export default function FocusTimerScreen() {
             </ThemedText>
           </View>
         </View>
-        {active && !strictPaused ? (
+        {active ? (
           <Button
             label="Finish & Claim Reward"
             variant="mint"

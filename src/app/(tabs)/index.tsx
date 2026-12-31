@@ -27,6 +27,7 @@ export default function HomeScreen() {
   const { state } = useApp();
   const accent = useAccent();
   const [rules, setRules] = useAppState('rules');
+  const [, setPlatforms] = useAppState('platforms');
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const [mode, setMode] = useState<Mode>('Deep Study');
   const [a11yEnabled, setA11yEnabled] = useState(false);
@@ -55,9 +56,19 @@ export default function HomeScreen() {
     Platform.OS === 'android' && BlockerEngine.isAvailable && !a11yEnabled;
 
   const toggleQuick = (key: QuickKey) => {
-    const ruleKey: keyof typeof rules =
-      key === 'reels' ? 'reelsTab' : key === 'shorts' ? 'shorts' : 'dmOnly';
-    setRules((prev) => ({ ...prev, [ruleKey]: !prev[ruleKey] }));
+    if (key === 'reels') {
+      const next = !rules.reelsTab;
+      setRules((prev) => ({ ...prev, reelsTab: next }));
+      if (next) setPlatforms((prev) => ({ ...prev, igReels: true }));
+      return;
+    }
+    if (key === 'shorts') {
+      const next = !rules.shorts;
+      setRules((prev) => ({ ...prev, shorts: next }));
+      if (next) setPlatforms((prev) => ({ ...prev, ytShorts: true }));
+      return;
+    }
+    setRules((prev) => ({ ...prev, dmOnly: !prev.dmOnly }));
   };
 
   const active = state.active;

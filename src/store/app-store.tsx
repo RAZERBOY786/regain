@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   createContext,
   useContext,
@@ -8,6 +9,7 @@ import {
   type ReactNode,
   type SetStateAction,
 } from 'react';
+import { Platform } from 'react-native';
 
 import type { IconName } from '@/components/ui/icon';
 
@@ -222,22 +224,30 @@ export const initialState: AppState = {
 
 const STORAGE_KEY = 'focusshield.state.v1';
 
-function loadSaved(): Partial<AppState> | null {
-  if (typeof window === 'undefined') return null;
+async function loadSaved(): Promise<Partial<AppState> | null> {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw =
+      Platform.OS === 'web'
+        ? typeof window !== 'undefined'
+          ? window.localStorage.getItem(STORAGE_KEY)
+          : null
+        : await AsyncStorage.getItem(STORAGE_KEY);
     return raw ? (JSON.parse(raw) as Partial<AppState>) : null;
   } catch {
     return null;
   }
 }
 
-function persist(state: AppState) {
-  if (typeof window === 'undefined') return;
+async function persist(state: AppState): Promise<void> {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const raw = JSON.stringify(state);
+    if (Platform.OS === 'web') {
+      if (typeof window !== 'undefined') window.localStorage.setItem(STORAGE_KEY, raw);
+    } else {
+      await AsyncStorage.setItem(STORAGE_KEY, raw);
+    }
   } catch {
-    /* storage full or unavailable — state stays in memory */
+    /* storage full or unavailable - state stays in memory */
   }
 }
 
@@ -250,6 +260,10 @@ function mergeSaved(saved: Partial<AppState>): AppState {
     Array.isArray(saved.stamps) && saved.stamps.length === 7
       ? saved.stamps
       : initialState.stamps;
+  const active =
+    saved.active && typeof saved.active === 'object'
+      ? { ...saved.active, running: false } // never auto-resume a timer after restart
+      : null;
   return {
     ...initialState,
     ...saved,
@@ -258,8 +272,14 @@ function mergeSaved(saved: Partial<AppState>): AppState {
     platforms: { ...initialState.platforms, ...(saved.platforms ?? {}) },
     limits: { ...initialState.limits, ...(saved.limits ?? {}) },
     triggerCounts: { ...initialState.triggerCounts, ...(saved.triggerCounts ?? {}) },
+    dailyFocus:
+      saved.dailyFocus && typeof saved.dailyFocus === 'object' && !Array.isArray(saved.dailyFocus)
+        ? (saved.dailyFocus as Record<string, number>)
+        : initialState.dailyFocus,
     urgeGrid: grid,
     stamps,
+    active,
+    completion: saved.completion ?? null,
   };
 }
 
@@ -279,20 +299,7 @@ export function blockIndex(d = new Date()): number {
   return 3;
 }
 
-export function formatClock(totalSeconds: number): string {
-  const abs = Math.max(0, Math.floor(totalSeconds));
-  const mins = Math.floor(abs / 60);
-  const secs = abs % 60;
-  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-}
-
-export function formatDuration(seconds: number): string {
-  const mins = Math.round(seconds / 60);
-  if (mins < 60) return `${mins}m`;
-  const h = Math.floor(mins / 60);
-  const m = mins % 60;
-  return m === 0 ? `${h}h` : `${h}h ${m}m`;
-}
+export { formatClock, formatDuration } from '@/utils/time';
 
 /* -------------------------------------------------------------------------- */
 /* Session logic                                                               */
@@ -429,16 +436,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   // hydrate after mount so server-rendered markup matches the first client frame
   useEffect(() => {
-    const timer = setTimeout(() => {
-      const saved = loadSaved();
+    let cancelled = false;
+    (async () => {
+      const saved = await loadSaved();
+      if (cancelled) return;
       if (saved) setState(mergeSaved(saved));
       hydrated.current = true;
-    }, 0);
-    return () => clearTimeout(timer);
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
-    if (hydrated.current) persist(state);
+    if (hydrated.current) {
+      void persist(state);
+    }
   }, [state]);
 
   // global 1s ticker keeps the timer alive on every screen

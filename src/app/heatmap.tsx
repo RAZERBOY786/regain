@@ -34,7 +34,7 @@ function intensityStyle(count: number) {
 
 export default function HeatmapScreen() {
   const [grid, setGrid] = useAppState('urgeGrid');
-  const [counts] = useAppState('triggerCounts');
+  const [counts, setCounts] = useAppState('triggerCounts');
   const [autoStrict, setAutoStrict] = useAppState('autoStrict');
   const [selected, setSelected] = useState({ day: 3, block: 3 });
 
@@ -56,6 +56,8 @@ export default function HeatmapScreen() {
           : row,
       ),
     );
+    // Keep trigger totals consistent with manual logs (default: habit).
+    setCounts((prev) => ({ ...prev, habit: (prev.habit ?? 0) + 1 }));
   };
 
   const selectedCount = grid[selected.day][selected.block];

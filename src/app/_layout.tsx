@@ -5,6 +5,10 @@ import * as SplashScreen from 'expo-splash-screen';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
 
+import { BlockerSync } from '@/components/BlockerSync';
+import { FontFamily, Palette } from '@/constants/design';
+import { AppProvider } from '@/store/app-store';
+
 // Surface the real message behind "null. null" JS logger errors in Metro.
 const ErrorUtilsAny = (globalThis as any).ErrorUtils;
 if (ErrorUtilsAny?.setGlobalHandler) {
@@ -14,10 +18,6 @@ if (ErrorUtilsAny?.setGlobalHandler) {
     if (prev) prev(error, isFatal);
   });
 }
-
-import { BlockerSync } from '@/components/BlockerSync';
-import { FontFamily, Palette } from '@/constants/design';
-import { AppProvider } from '@/store/app-store';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 

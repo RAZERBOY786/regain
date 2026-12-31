@@ -51,7 +51,7 @@ export default function InterceptionScreen() {
 
   const exitToApp = () => {
     if (router.canGoBack()) {
-      exitToApp();
+      router.back();
     } else {
       router.replace('/');
     }
