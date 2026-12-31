@@ -79,6 +79,10 @@ export default function RootLayout() {
           name="app-picker"
           options={{ presentation: 'modal', animation: 'slide_from_bottom', headerShown: false }}
         />
+        <Stack.Screen
+          name="notif-picker"
+          options={{ presentation: 'modal', animation: 'slide_from_bottom', headerShown: false }}
+        />
         <Stack.Screen name="interception" options={{ animation: 'fade' }} />
         <Stack.Screen name="planner" />
         <Stack.Screen name="rooms" />

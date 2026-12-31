@@ -5,9 +5,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ClayButton, ClayCard, ClayToggleRow } from '@/components/ClayUI';
 import { CLAY } from '@/theme/clay';
+import { FOCUS_APP_PACKAGES } from '@/constants/focus-apps';
 import { BlockerEngine } from '@/modules/blocker-engine';
 import { formatClock, formatDuration, useApp, useAppState } from '@/store/app-store';
 import { guardRuleDisable } from '@/utils/strict-lock';
+import { useNotificationAccess } from '@/utils/use-notification-access';
 
 function StatPill({ label, value }: { label: string; value: string }) {
   return (
@@ -25,6 +27,31 @@ export default function HomeScreen() {
   const [strictLock, setStrictLock] = useAppState('strictLock');
   const [focusAppShield, setFocusAppShield] = useAppState('focusAppShield');
   const [customApps] = useAppState('customApps');
+  const [notifBlockEnabled, setNotifBlockEnabled] = useAppState('notifBlockEnabled');
+  const [notifApps, setNotifApps] = useAppState('notifApps');
+  const { granted: notifAccess, openSettings: openNotifAccessSettings } = useNotificationAccess();
+
+  const toggleQuickFocusNotif = (pkg: string, label: string) => {
+    if (!notifAccess) {
+      openNotifAccessSettings();
+      return;
+    }
+    const existing = notifApps.find((a) => a.packageName === pkg);
+    if (existing?.mode === 'focus') {
+      guardRuleDisable(
+        `${label} focus notifications`,
+        true,
+        strictLock,
+        () => setNotifApps((prev) => prev.filter((a) => a.packageName !== pkg)),
+        () => setStrictLock(false),
+      );
+      return;
+    }
+    setNotifApps((prev) => [
+      ...prev.filter((a) => a.packageName !== pkg),
+      { packageName: pkg, label, mode: 'focus' as const },
+    ]);
+  };
   const [a11yEnabled, setA11yEnabled] = useState<boolean | null>(null);
   const [deviceAdminActive, setDeviceAdminActive] = useState(false);
 
@@ -307,6 +334,97 @@ export default function HomeScreen() {
           onToggle={() => togglePreventUninstall(!protection.preventUninstall)}
         />
 
+        <Text style={styles.sectionTitle}>Notification Blocker</Text>
+        {!notifAccess ? (
+          <View style={styles.notifPermCard}>
+            <Text style={styles.notifPermTitle}>Notification Access permission needed</Text>
+            <Text style={styles.notifPermSub}>
+              Android requires Notification Access before FocusShield can block app notifications.
+              Once you allow FocusShield in Settings, this section activates automatically.
+            </Text>
+            <ClayButton
+              label="Enable Notification Access"
+              color={CLAY.indigo}
+              onPress={openNotifAccessSettings}
+            />
+          </View>
+        ) : null}
+        <ClayToggleRow
+          label="Block Notifications"
+          subtitle={
+            !notifAccess
+              ? 'Permission needed — tap to open Android Notification Access settings'
+              : notifBlockEnabled
+                ? `On — cancelling notifications for ${notifApps.length} chosen app(s)`
+                : 'Off — app notifications are not blocked'
+          }
+          active={notifBlockEnabled && notifAccess}
+          accentColor={CLAY.indigo}
+          onToggle={() => {
+            if (!notifAccess) {
+              openNotifAccessSettings();
+              return;
+            }
+            guardRuleDisable(
+              'Block Notifications',
+              notifBlockEnabled,
+              strictLock,
+              () => setNotifBlockEnabled((v) => !v),
+              disableStrictLock,
+            );
+          }}
+        />
+        <View style={styles.quickNotifWrap}>
+          <Text style={styles.quickNotifLabel}>Quick silence in focus sessions:</Text>
+          <View style={styles.quickChipRow}>
+            {(
+              [
+                [FOCUS_APP_PACKAGES.whatsapp, 'WhatsApp'],
+                [FOCUS_APP_PACKAGES.instagram, 'Instagram'],
+                [FOCUS_APP_PACKAGES.youtube, 'YouTube'],
+              ] as const
+            ).map(([pkg, label]) => {
+              const active = notifApps.some((a) => a.packageName === pkg && a.mode === 'focus');
+              return (
+                <Pressable
+                  key={pkg}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  onPress={() => toggleQuickFocusNotif(pkg, label)}
+                  style={[
+                    styles.quickChip,
+                    {
+                      backgroundColor: active ? CLAY.indigo : CLAY.surface,
+                      borderColor: active ? CLAY.indigo : CLAY.almondDeep,
+                    },
+                  ]}>
+                  <Text style={[styles.quickChipText, { color: active ? '#FFFFFF' : CLAY.text }]}>
+                    {label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Choose app notifications to block"
+          onPress={() => router.push('/notif-picker')}
+          style={({ pressed }) => [
+            styles.pickAppsRow,
+            { opacity: pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] },
+          ]}>
+          <View style={{ flex: 1, paddingRight: 12 }}>
+            <Text style={styles.pickAppsTitle}>Choose App Notifications</Text>
+            <Text style={styles.pickAppsSub}>
+              {notifApps.length === 0
+                ? 'Pick any app to silence In Focus or Always (24/7)'
+                : `${notifApps.length} app(s): ${notifApps.filter((a) => a.mode === 'focus').length} in focus, ${notifApps.filter((a) => a.mode === 'always').length} all day`}
+            </Text>
+          </View>
+          <Text style={styles.pickAppsChevron}>Choose ›</Text>
+        </Pressable>
+
         <View style={{ height: 28 }} />
       </ScrollView>
     </SafeAreaView>
@@ -314,6 +432,51 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
+  notifPermCard: {
+    backgroundColor: CLAY.surface,
+    borderRadius: 22,
+    padding: 18,
+    marginBottom: 12,
+    borderWidth: 1.5,
+    borderColor: CLAY.almondDeep,
+    gap: 8,
+  },
+  notifPermTitle: {
+    fontSize: 15,
+    fontWeight: '800',
+    color: CLAY.coral,
+  },
+  notifPermSub: {
+    fontSize: 12,
+    color: CLAY.textMuted,
+    lineHeight: 17,
+    marginBottom: 4,
+  },
+  quickNotifWrap: {
+    marginBottom: 12,
+  },
+  quickNotifLabel: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: CLAY.textMuted,
+    marginBottom: 8,
+    marginLeft: 4,
+  },
+  quickChipRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  quickChip: {
+    flex: 1,
+    paddingVertical: 11,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    alignItems: 'center',
+  },
+  quickChipText: {
+    fontSize: 13,
+    fontWeight: '800',
+  },
   pickAppsRow: {
     flexDirection: 'row',
     alignItems: 'center',

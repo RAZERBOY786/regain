@@ -59,6 +59,13 @@ export function BlockerSync() {
       customAppLabels: state.customApps
         .map((a) => `${a.packageName}|${a.label.replace(/[|\n\r]/g, ' ')}`)
         .join('\n'),
+      notifBlockEnabled: state.notifBlockEnabled,
+      notifFocusPackages: Array.from(
+        new Set(state.notifApps.filter((a) => a.mode === 'focus').map((a) => a.packageName)),
+      ).filter((p) => p && p !== 'com.sadadffwe.regain'),
+      notifAlwaysPackages: Array.from(
+        new Set(state.notifApps.filter((a) => a.mode === 'always').map((a) => a.packageName)),
+      ).filter((p) => p && p !== 'com.sadadffwe.regain'),
     });
   }, [
     state.active?.running,
@@ -72,6 +79,8 @@ export function BlockerSync() {
     state.focusAppShield,
     state.focusApps,
     state.customApps,
+    state.notifBlockEnabled,
+    state.notifApps,
   ]);
 
   /* 2. Open Focus Timer / /interception whenever Kotlin intercepts a blocked app */

@@ -140,6 +140,10 @@ export type AppState = {
   };
   /** User-chosen apps & games from the installed-app picker (focus-only or all day). */
   customApps: CustomBlockedApp[];
+  /** Master switch for notification blocking (requires Notification Access). */
+  notifBlockEnabled: boolean;
+  /** Per-app notification blocking: 'focus' during sessions, 'always' 24/7. */
+  notifApps: CustomBlockedApp[];
   ytStudyMode: boolean;
   browserStudyMode: boolean;
   blockedCategories: string[];
@@ -228,6 +232,8 @@ export const initialState: AppState = {
     tiktok: true,
   },
   customApps: [],
+  notifBlockEnabled: true,
+  notifApps: [],
   ytStudyMode: true,
   browserStudyMode: false,
   blockedCategories: ['Distracting', 'Adult'],
@@ -307,6 +313,25 @@ async function persist(state: AppState): Promise<void> {
   }
 }
 
+function sanitizeAppList(raw: unknown): CustomBlockedApp[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter(
+      (item): item is CustomBlockedApp =>
+        !!item &&
+        typeof (item as CustomBlockedApp).packageName === 'string' &&
+        (item as CustomBlockedApp).packageName.length > 0 &&
+        (item as CustomBlockedApp).packageName !== 'com.sadadffwe.regain' &&
+        ((item as CustomBlockedApp).mode === 'focus' ||
+          (item as CustomBlockedApp).mode === 'always'),
+    )
+    .map((item) => ({
+      packageName: item.packageName,
+      label: typeof item.label === 'string' && item.label ? item.label : item.packageName,
+      mode: item.mode,
+    }));
+}
+
 function mergeSaved(saved: Partial<AppState>): AppState {
   const grid =
     Array.isArray(saved.urgeGrid) && saved.urgeGrid.length === 7
@@ -327,20 +352,12 @@ function mergeSaved(saved: Partial<AppState>): AppState {
     protection: { ...initialState.protection, ...(saved.protection ?? {}) },
     platforms: { ...initialState.platforms, ...(saved.platforms ?? {}) },
     focusApps: { ...initialState.focusApps, ...(saved.focusApps ?? {}) },
-    customApps: Array.isArray(saved.customApps)
-      ? saved.customApps.filter(
-          (item): item is CustomBlockedApp =>
-            !!item &&
-            typeof item.packageName === 'string' &&
-            item.packageName.length > 0 &&
-            item.packageName !== 'com.sadadffwe.regain' &&
-            (item.mode === 'focus' || item.mode === 'always'),
-        ).map((item) => ({
-          packageName: item.packageName,
-          label: typeof item.label === 'string' && item.label ? item.label : item.packageName,
-          mode: item.mode,
-        }))
-      : [],
+    customApps: sanitizeAppList(saved.customApps),
+    notifBlockEnabled:
+      typeof saved.notifBlockEnabled === 'boolean'
+        ? saved.notifBlockEnabled
+        : initialState.notifBlockEnabled,
+    notifApps: sanitizeAppList(saved.notifApps),
     limits: { ...initialState.limits, ...(saved.limits ?? {}) },
     triggerCounts: { ...initialState.triggerCounts, ...(saved.triggerCounts ?? {}) },
     dailyFocus:

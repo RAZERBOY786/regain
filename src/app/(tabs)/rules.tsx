@@ -25,6 +25,7 @@ import { Glass, Palette, Radius, Space } from '@/constants/design';
 import { BlockerEngine } from '@/modules/blocker-engine';
 import { useAccent, useAppState, type RuleKey } from '@/store/app-store';
 import { guardRuleDisable } from '@/utils/strict-lock';
+import { useNotificationAccess } from '@/utils/use-notification-access';
 import type { IconName } from '@/components/ui/icon';
 
 const FOCUS_APP_ICONS: Record<FocusAppKey, IconName> = {
@@ -45,6 +46,9 @@ export default function RulesScreen() {
   const [focusAppShield, setFocusAppShield] = useAppState('focusAppShield');
   const [focusApps, setFocusApps] = useAppState('focusApps');
   const [customApps] = useAppState('customApps');
+  const [notifBlockEnabled, setNotifBlockEnabled] = useAppState('notifBlockEnabled');
+  const [notifApps] = useAppState('notifApps');
+  const { granted: notifAccess, openSettings: openNotifAccessSettings } = useNotificationAccess();
   const [platforms, setPlatforms] = useAppState('platforms');
   const [domains, setDomains] = useAppState('domains');
   const [domainInput, setDomainInput] = useState('');
@@ -291,6 +295,66 @@ export default function RulesScreen() {
             onValueChange={() => setProtectionKey('preventUninstall')}
             tone="error"
           />
+        </Card>
+      </View>
+
+      {/* Notification Blocker */}
+      <View style={styles.section}>
+        <SectionHeading
+          title="Notification Blocker"
+          subtitle="Silence notifications from chosen apps — during focus sessions or all day"
+        />
+        <Card style={styles.innerCard}>
+          <SettingRow
+            icon="bellOff"
+            label="Block App Notifications"
+            subtitle={
+              !notifAccess
+                ? 'Notification Access permission required'
+                : notifBlockEnabled
+                  ? 'On — cancelling notifications for chosen apps'
+                  : 'Off — app notifications are allowed'
+            }
+            value={notifBlockEnabled && notifAccess}
+            onValueChange={() => {
+              if (!notifAccess) {
+                openNotifAccessSettings();
+                return;
+              }
+              guardRuleDisable(
+                'Block App Notifications',
+                notifBlockEnabled,
+                strictLock,
+                () => setNotifBlockEnabled((v) => !v),
+                disableStrictLock,
+              );
+            }}
+          />
+          {!notifAccess ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={openNotifAccessSettings}
+              style={styles.customPickerRow}>
+              <ThemedText variant="bodyMd" color={Palette.primary}>
+                Enable Notification Access in Android Settings
+              </ThemedText>
+              <Icon name="chevronRight" size={20} color={Palette.primary} />
+            </Pressable>
+          ) : null}
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push('/notif-picker')}
+            style={styles.customPickerRow}>
+            <View style={{ flex: 1, paddingRight: 12 }}>
+              <ThemedText variant="bodyMd" color={Palette.primary}>
+                Choose app notifications ({notifApps.length})
+              </ThemedText>
+              <ThemedText variant="bodySm" color={Palette.onSurfaceVariant}>
+                In Focus or Always (24/7). Active calls, alarms & music stay allowed.
+              </ThemedText>
+            </View>
+            <Icon name="chevronRight" size={20} color={Palette.primary} />
+          </Pressable>
         </Card>
       </View>
 

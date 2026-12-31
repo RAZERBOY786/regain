@@ -20,6 +20,12 @@ export type SyncRulesPayload = {
   alwaysBlockedPackages: string[];
   /** Newline-separated "packageName|Label" lines for custom app names. */
   customAppLabels: string;
+  /** Master switch for NotificationListenerService cancellation. */
+  notifBlockEnabled: boolean;
+  /** Packages whose notifications are cancelled during focus sessions. */
+  notifFocusPackages: string[];
+  /** Packages whose notifications are cancelled all day. */
+  notifAlwaysPackages: string[];
 };
 
 export type InstalledAppInfo = {
@@ -37,6 +43,8 @@ declare class BlockerEngineModule extends NativeModule<{}> {
   syncRules(options: SyncRulesPayload): void;
   getInstalledApps(): string;
   getAppIcon(packageName: string): string;
+  isNotificationAccessEnabled(): boolean;
+  openNotificationAccessSettings(): void;
   grantTempUnlock(minutes: number): void;
   consumePendingInterception(): string;
 }
@@ -136,6 +144,24 @@ export const BlockerEngine = {
       return nativeModule?.getAppIcon(packageName) ?? '';
     } catch {
       return '';
+    }
+  },
+
+  /** True only when Notification Access is granted to FocusShield in system settings. */
+  isNotificationAccessEnabled: (): boolean => {
+    try {
+      return nativeModule?.isNotificationAccessEnabled() ?? false;
+    } catch {
+      return false;
+    }
+  },
+
+  /** Opens Android's Notification Access settings page. */
+  openNotificationAccessSettings: (): void => {
+    try {
+      nativeModule?.openNotificationAccessSettings();
+    } catch (e) {
+      console.warn('[FocusShield] openNotificationAccessSettings failed', e);
     }
   },
 
