@@ -62,7 +62,11 @@ export default function AppTabs() {
     <Tabs style={styles.tabs}>
       <TabSlot style={styles.slot} />
       <TabList asChild>
-        <View style={[styles.nav, { bottom: Math.max(insets.bottom, 12) }]}>
+        <View
+          style={StyleSheet.flatten([
+            styles.nav,
+            { bottom: Math.max(insets.bottom, 12) },
+          ])}>
           {TabsConfig.map((tab) => (
             <TabTrigger key={tab.name} name={tab.name} href={tab.href} asChild>
               <TabButton
@@ -118,6 +122,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 });
+
 
 
 
