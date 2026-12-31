@@ -13,6 +13,9 @@ export type SyncRulesPayload = {
   preventUninstall: boolean;
   keywords: string[];
   domains: string[];
+  /** Blocks selected whole apps during an active focus session. */
+  focusAppShield: boolean;
+  focusBlockedPackages: string[];
 };
 
 declare class BlockerEngineModule extends NativeModule<{}> {

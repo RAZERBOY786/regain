@@ -72,6 +72,10 @@ class BlockerAccessibilityService : AccessibilityService() {
       return
     }
 
+    val focusActive = prefs.getBoolean("focus_active", false)
+    val focusAppShield = prefs.getBoolean("focus_app_shield", true)
+    val focusBlockedPackages = (prefs.getString("focus_blocked_packages", "") ?: "")
+      .split(",").map { it.trim() }.filter { it.isNotEmpty() }
     val blockReels = prefs.getBoolean("block_reels", true)
     val blockShorts = prefs.getBoolean("block_shorts", true)
     val dmOnly = prefs.getBoolean("dm_only", false)
@@ -82,6 +86,13 @@ class BlockerAccessibilityService : AccessibilityService() {
       .split(",").map { it.trim().lowercase() }.filter { it.isNotEmpty() }
     val domains = (prefs.getString("domains", "") ?: "")
       .split(",").map { it.trim().lowercase() }.filter { it.isNotEmpty() }
+
+    // Focus App Shield needs only the package name — no readable view tree required,
+    // so apps get blocked even on splash screens and first-launch frames.
+    if (focusActive && focusAppShield && focusBlockedPackages.contains(pkg)) {
+      blockAndReturn("FOCUS_APP:${labelForPackage(pkg)} (Focus Session)", now, prefs)
+      return
+    }
 
     val root = rootInActiveWindow ?: return
     var reason: String? = null
@@ -139,22 +150,37 @@ class BlockerAccessibilityService : AccessibilityService() {
     }
 
     if (reason != null) {
-      lastBlockTime = now
-      nonDmSince = 0L
-      prefs.edit()
-        .putString("pending_interception_reason", reason)
-        .putLong("last_block_time", now)
-        .apply()
-
-      // Kick the user back out of the blocked screen
-      performGlobalAction(GLOBAL_ACTION_BACK)
-
-      // Bring FocusShield to the front so BlockerSync opens /interception
-      val launchIntent = packageManager.getLaunchIntentForPackage(packageName)?.apply {
-        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-      }
-      if (launchIntent != null) startActivity(launchIntent)
+      blockAndReturn(reason, now, prefs)
     }
+  }
+
+  private fun blockAndReturn(storedReason: String, now: Long, prefs: android.content.SharedPreferences) {
+    lastBlockTime = now
+    nonDmSince = 0L
+    prefs.edit()
+      .putString("pending_interception_reason", storedReason)
+      .putLong("last_block_time", now)
+      .apply()
+
+    // Kick the user back out of the blocked screen
+    performGlobalAction(GLOBAL_ACTION_BACK)
+
+    // Bring FocusShield to the front so BlockerSync routes to timer / interception
+    val launchIntent = packageManager.getLaunchIntentForPackage(packageName)?.apply {
+      addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+    }
+    if (launchIntent != null) startActivity(launchIntent)
+  }
+
+  private fun labelForPackage(pkg: String): String = when (pkg) {
+    "com.instagram.android" -> "Instagram"
+    "com.google.android.youtube" -> "YouTube"
+    "com.snapchat.android" -> "Snapchat"
+    "com.facebook.katana" -> "Facebook"
+    "com.facebook.orca" -> "Messenger"
+    "com.android.chrome" -> "Chrome"
+    "com.zhiliaoapp.musically" -> "TikTok"
+    else -> pkg
   }
 
   private fun isInstagramReel(root: AccessibilityNodeInfo): Boolean {

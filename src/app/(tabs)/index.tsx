@@ -23,6 +23,7 @@ export default function HomeScreen() {
   const [rules, setRules] = useAppState('rules');
   const [protection, setProtection] = useAppState('protection');
   const [strictLock, setStrictLock] = useAppState('strictLock');
+  const [focusAppShield, setFocusAppShield] = useAppState('focusAppShield');
   const [a11yEnabled, setA11yEnabled] = useState<boolean | null>(null);
   const [deviceAdminActive, setDeviceAdminActive] = useState(false);
 
@@ -247,12 +248,31 @@ export default function HomeScreen() {
           label="Lock Session"
           subtitle={
             protection.lockSession
-              ? 'On — pause & early finish locked in focus timer'
-              : 'Off — you can pause or finish a session anytime'
+              ? 'On - Back button, pause & early finish locked in sessions'
+              : 'Off - you can leave, pause or finish a session anytime'
           }
           active={protection.lockSession}
           accentColor={CLAY.coral}
           onToggle={() => setProtection((prev) => ({ ...prev, lockSession: !prev.lockSession }))}
+        />
+        <ClayToggleRow
+          label="Block Apps in Focus"
+          subtitle={
+            focusAppShield
+              ? 'On - IG, YouTube & selected apps kick back to timer'
+              : 'Off - only Reels / Shorts / rule shields active'
+          }
+          active={focusAppShield}
+          accentColor={CLAY.emerald}
+          onToggle={() =>
+            guardRuleDisable(
+              'Block Apps in Focus',
+              focusAppShield,
+              strictLock,
+              () => setFocusAppShield((v) => !v),
+              disableStrictLock,
+            )
+          }
         />
         <ClayToggleRow
           label="Prevent Uninstall"

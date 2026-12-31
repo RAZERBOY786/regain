@@ -19,15 +19,29 @@ import {
   ThemedText,
   Toggle,
 } from '@/components/ui/primitives';
+import { FOCUS_APP_LABELS, type FocusAppKey } from '@/constants/focus-apps';
 import { Glass, Palette, Radius, Space } from '@/constants/design';
 import { BlockerEngine } from '@/modules/blocker-engine';
 import { useAccent, useAppState, type RuleKey } from '@/store/app-store';
 import { guardRuleDisable } from '@/utils/strict-lock';
+import type { IconName } from '@/components/ui/icon';
+
+const FOCUS_APP_ICONS: Record<FocusAppKey, IconName> = {
+  instagram: 'camera',
+  youtube: 'shorts',
+  snapchat: 'bolt',
+  facebook: 'groups',
+  messenger: 'chat',
+  chrome: 'search',
+  tiktok: 'shorts',
+};
 
 export default function RulesScreen() {
   const [strictLock, setStrictLock] = useAppState('strictLock');
   const [rules, setRules] = useAppState('rules');
   const [protection, setProtection] = useAppState('protection');
+  const [focusAppShield, setFocusAppShield] = useAppState('focusAppShield');
+  const [focusApps, setFocusApps] = useAppState('focusApps');
   const [platforms, setPlatforms] = useAppState('platforms');
   const [domains, setDomains] = useAppState('domains');
   const [domainInput, setDomainInput] = useState('');
@@ -260,7 +274,7 @@ export default function RulesScreen() {
             icon="lock"
             iconColor={Palette.error}
             label="Cannot quit early"
-            subtitle="Session stays locked until the timer ends"
+            subtitle="Back button, pause and early finish stay locked until the timer ends"
             value={protection.lockSession}
             onValueChange={() => setProtectionKey('lockSession')}
             tone="error"
@@ -274,6 +288,55 @@ export default function RulesScreen() {
             onValueChange={() => setProtectionKey('preventUninstall')}
             tone="error"
           />
+        </Card>
+      </View>
+
+      {/* Focus Mode Whole-App Blocker */}
+      <View style={styles.section}>
+        <SectionHeading
+          title="Focus Mode App Blocker"
+          subtitle="While a focus session is running, selected apps bounce straight back to your timer"
+        />
+        <Card style={styles.innerCard}>
+          <SettingRow
+            icon="shieldLock"
+            iconColor={Palette.secondary}
+            label="Block apps during focus"
+            subtitle={
+              focusAppShield
+                ? `${Object.values(focusApps).filter(Boolean).length} app(s) selected - opening one kicks back to the timer`
+                : 'Off - only Reels, Shorts and content rules are blocked'
+            }
+            value={focusAppShield}
+            onValueChange={() =>
+              guardRuleDisable(
+                'Block Apps in Focus',
+                focusAppShield,
+                strictLock,
+                () => setFocusAppShield((v) => !v),
+                disableStrictLock,
+              )
+            }
+            tone="mint"
+          />
+          {(Object.keys(FOCUS_APP_LABELS) as FocusAppKey[]).map((key) => (
+            <SettingRow
+              key={key}
+              icon={FOCUS_APP_ICONS[key]}
+              label={FOCUS_APP_LABELS[key]}
+              subtitle={focusApps[key] ? 'Blocked for the whole focus session' : 'Allowed during focus sessions'}
+              value={Boolean(focusApps[key])}
+              onValueChange={() =>
+                guardRuleDisable(
+                  `${FOCUS_APP_LABELS[key]} Focus Block`,
+                  Boolean(focusApps[key]),
+                  strictLock,
+                  () => setFocusApps((prev) => ({ ...prev, [key]: !prev[key] })),
+                  disableStrictLock,
+                )
+              }
+            />
+          ))}
         </Card>
       </View>
 

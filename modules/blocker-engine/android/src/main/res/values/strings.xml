@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="blocker_service_description">Reads on-screen content in Instagram, YouTube, Snapchat, Facebook and Chrome to detect content you chose to block, then presses Back. Nothing is stored or sent off your phone.</string>
+  <string name="blocker_service_description">Reads on-screen content in Instagram, YouTube, Snapchat, Facebook, Messenger, Chrome and TikTok to detect content you chose to block, and to bounce you back to FocusShield when you open blocked apps during a focus session, then presses Back. Nothing is stored or sent off your phone.</string>
 </resources>

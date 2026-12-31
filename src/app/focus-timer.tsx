@@ -1,6 +1,6 @@
-import { useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams, usePreventRemove } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/ui/icon';
@@ -14,6 +14,7 @@ import {
   ThemedText,
 } from '@/components/ui/primitives';
 import { Palette, Radius, Space } from '@/constants/design';
+import { CLAY } from '@/theme/clay';
 import {
   formatClock,
   useAccent,
@@ -28,6 +29,7 @@ export default function FocusTimerScreen() {
   const accent = useAccent();
   const [holdLabel, setHoldLabel] = useState('Hold to Emergency Unlock');
   const [unlocked, setUnlocked] = useState(false);
+  const [exitHint, setExitHint] = useState(false);
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const sessionLabel = params.mode || state.active?.mode || 'Deep Study';
@@ -41,8 +43,30 @@ export default function FocusTimerScreen() {
     pomodoro: { focusMin: 25, shortBreakMin: 5, longBreakMin: 15 },
   };
   const pomodoro = timer.pomodoro;
-  // Lock Session protection controls pausing / early finish during a session
+  // Lock Session protection controls leaving / pausing / early finish during a session
   const strictPaused = state.protection.lockSession;
+  const lockSessionActive = Boolean(active) && state.protection.lockSession;
+
+  // Prevent Back navigation and swipe-to-dismiss from closing the focus screen
+  usePreventRemove(lockSessionActive, () => {
+    setExitHint(true);
+  });
+
+  useEffect(() => {
+    if (!exitHint) return;
+    const timeout = setTimeout(() => setExitHint(false), 3500);
+    return () => clearTimeout(timeout);
+  }, [exitHint]);
+
+  // Extra guard for Android hardware back button while session is locked
+  useEffect(() => {
+    if (!lockSessionActive) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      setExitHint(true);
+      return true;
+    });
+    return () => sub.remove();
+  }, [lockSessionActive]);
 
   // start a session automatically if the timer is opened with none running
   useEffect(() => {
@@ -93,19 +117,27 @@ export default function FocusTimerScreen() {
               ? pomodoro.shortBreakMin
               : pomodoro.longBreakMin) * 60);
 
+  const focusBlockedCount = Object.values(state.focusApps ?? {}).filter(Boolean).length;
+  const shieldBadges = [
+    state.rules.reelsTab && 'IG Reels',
+    state.rules.shorts && 'YT Shorts',
+    state.rules.dmOnly && 'DM-Only',
+    state.focusAppShield && `App Shield (${focusBlockedCount})`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
   return (
-    <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+    <>
+      <Stack.Screen options={{ animation: 'fade', gestureEnabled: !lockSessionActive }} />
+      <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <Glow tone={accent.glow} size={300} top={140} opacity={0.9} />
 
       {/* Top Shield Status Badge + Timer Mode Selector */}
       <View style={styles.header}>
         <View style={styles.shieldBadge}>
           <Icon name="shieldLock" size={16} color={Palette.secondary} />
-          <ThemedText variant="labelSm">
-            {[state.rules.reelsTab && 'IG Reels', state.rules.shorts && 'YT Shorts', state.rules.dmOnly && 'DM-Only']
-              .filter(Boolean)
-              .join(' · ') || 'No active shields'}
-          </ThemedText>
+          <ThemedText variant="labelSm">{shieldBadges || 'No active shields'}</ThemedText>
         </View>
         <Segmented<TimerMode>
           options={['Countdown', 'Stopwatch', 'Pomodoro']}
@@ -125,8 +157,22 @@ export default function FocusTimerScreen() {
           {formatClock(timer.secondsLeft)}
         </ThemedText>
         <ThemedText variant="bodySm" color={Palette.onSurfaceVariant} style={styles.subtitle}>
-          Stay locked in.
+          {lockSessionActive
+            ? state.focusAppShield
+              ? 'Session locked · selected apps kick back here'
+              : 'Session locked · Back & pause disabled'
+            : !active && state.completion
+              ? 'Session ended'
+              : 'Stay locked in.'}
         </ThemedText>
+        {exitHint ? (
+          <View style={styles.exitHintPill}>
+            <Icon name="lock" size={14} color={Palette.error} />
+            <ThemedText variant="labelSm" color={Palette.error} style={styles.exitHintText}>
+              Session is locked — finish timer or hold Emergency Unlock to exit
+            </ThemedText>
+          </View>
+        ) : null}
 
         {timerMode === 'Pomodoro' ? (
           <View style={styles.pomodoroSettings}>
@@ -263,14 +309,15 @@ export default function FocusTimerScreen() {
           />
         ) : null}
       </View>
-    </View>
+      </View>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: Palette.surface,
+    backgroundColor: CLAY.bg,
     paddingHorizontal: Space.page,
     paddingVertical: Space.xl,
     overflow: 'hidden',
@@ -313,6 +360,22 @@ const styles = StyleSheet.create({
   subtitle: {
     textAlign: 'center',
     maxWidth: 290,
+  },
+  exitHintText: {
+    textAlign: 'left',
+    flexShrink: 1,
+  },
+  exitHintPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Space.xs,
+    backgroundColor: Palette.errorContainer,
+    borderWidth: 1,
+    borderColor: Palette.error,
+    borderRadius: Radius.md,
+    paddingHorizontal: Space.md,
+    paddingVertical: Space.sm,
+    maxWidth: 320,
   },
   pomodoroSettings: {
     alignItems: 'center',

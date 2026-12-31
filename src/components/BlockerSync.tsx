@@ -2,6 +2,7 @@ import { router, usePathname } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { AppState, Platform } from 'react-native';
 
+import { selectedFocusPackages } from '@/constants/focus-apps';
 import { BlockerEngine } from '@/modules/blocker-engine';
 import { useApp } from '@/store/app-store';
 
@@ -11,7 +12,8 @@ import { useApp } from '@/store/app-store';
  *  1. mirrors every shield rule into the Kotlin service's SharedPreferences
  *     (so blocking keeps working while the UI is closed), and
  *  2. watches for a pending interception from the service and routes the
- *     user straight to /interception.
+ *     user straight back to the running timer (for focus-session app blocks)
+ *     or to /interception (for content rule blocks).
  *
  * Mount once, inside <AppProvider>, in the root layout.
  */
@@ -19,10 +21,15 @@ export function BlockerSync() {
   const { state } = useApp();
   const pathname = usePathname();
   const pathnameRef = useRef(pathname);
+  const activeRunningRef = useRef(Boolean(state.active?.running));
 
   useEffect(() => {
     pathnameRef.current = pathname;
   }, [pathname]);
+
+  useEffect(() => {
+    activeRunningRef.current = Boolean(state.active?.running);
+  }, [state.active?.running]);
 
   /* 1. Push every UI rule change to Android SharedPreferences */
   useEffect(() => {
@@ -39,6 +46,8 @@ export function BlockerSync() {
       preventUninstall: state.protection.preventUninstall,
       keywords: state.keywords,
       domains: state.domains,
+      focusAppShield: state.focusAppShield,
+      focusBlockedPackages: selectedFocusPackages(state.focusApps),
     });
   }, [
     state.active?.running,
@@ -49,16 +58,29 @@ export function BlockerSync() {
     state.protection.preventUninstall,
     state.keywords,
     state.domains,
+    state.focusAppShield,
+    state.focusApps,
   ]);
 
-  /* 2. Open /interception whenever Kotlin intercepts a blocked app */
+  /* 2. Open Focus Timer / /interception whenever Kotlin intercepts a blocked app */
   useEffect(() => {
     if (Platform.OS !== 'android' || !BlockerEngine.isAvailable) return;
 
     const check = () => {
       try {
-        const reason = BlockerEngine.consumePendingInterception();
-        if (reason && pathnameRef.current !== '/interception') {
+        const raw = BlockerEngine.consumePendingInterception();
+        if (!raw) return;
+        const isFocusAppBlock = raw.startsWith('FOCUS_APP:');
+        const reason = isFocusAppBlock ? raw.slice('FOCUS_APP:'.length) : raw;
+
+        if (isFocusAppBlock && activeRunningRef.current) {
+          // Keep the focus session screen open — return straight to the timer
+          if (pathnameRef.current !== '/focus-timer') {
+            pathnameRef.current = '/focus-timer';
+            router.replace('/focus-timer');
+          }
+        } else if (pathnameRef.current !== '/interception') {
+          pathnameRef.current = '/interception';
           router.push({ pathname: '/interception', params: { reason } });
         }
       } catch (e) {
@@ -74,7 +96,7 @@ export function BlockerSync() {
     // may not trigger an AppState change.
     const interval = setInterval(() => {
       if (AppState.currentState === 'active') check();
-    }, 2000);
+    }, 800);
     return () => {
       sub.remove();
       clearInterval(interval);

@@ -26,6 +26,8 @@ class SyncRulesOptions : Record {
   @Field var preventUninstall: Boolean = false
   @Field var keywords: List<String> = emptyList()
   @Field var domains: List<String> = emptyList()
+  @Field var focusAppShield: Boolean = true
+  @Field var focusBlockedPackages: List<String> = emptyList()
 }
 
 class BlockerEngineModule : Module() {
@@ -119,6 +121,8 @@ class BlockerEngineModule : Module() {
         .putBoolean("prevent_uninstall", options.preventUninstall)
         .putString("keywords", options.keywords.joinToString(","))
         .putString("domains", options.domains.joinToString(","))
+        .putBoolean("focus_app_shield", options.focusAppShield)
+        .putString("focus_blocked_packages", options.focusBlockedPackages.joinToString(","))
         .apply()
       Unit
     }

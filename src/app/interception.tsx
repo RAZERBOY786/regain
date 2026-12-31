@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '@/components/ui/icon';
 import { Button, Card, Glow, Pill, ProgressBar, ThemedText } from '@/components/ui/primitives';
 import { Glass, Palette, Radius, Space } from '@/constants/design';
+import { CLAY } from '@/theme/clay';
 import { BlockerEngine } from '@/modules/blocker-engine';
 import {
   TRIGGER_LABELS,
@@ -50,7 +51,10 @@ export default function InterceptionScreen() {
   const [feedback, setFeedback] = useState('');
 
   const exitToApp = () => {
-    if (router.canGoBack()) {
+    // Never kick a running session back to Home — return to the timer screen
+    if (state.active?.running) {
+      router.replace('/focus-timer');
+    } else if (router.canGoBack()) {
       router.back();
     } else {
       router.replace('/');
@@ -190,7 +194,7 @@ export default function InterceptionScreen() {
       {/* Bottom Actions */}
       <View style={styles.footer}>
         <Button
-          label="Return to Focus"
+          label={state.active?.running ? 'Return to Running Session' : 'Return to Focus'}
           variant="mint"
           icon="arrowBack"
           onPress={() => {
@@ -272,7 +276,7 @@ export default function InterceptionScreen() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: Glass.overlay,
+    backgroundColor: CLAY.bg,
     paddingHorizontal: Space.page,
     paddingVertical: Space.xl,
     overflow: 'hidden',

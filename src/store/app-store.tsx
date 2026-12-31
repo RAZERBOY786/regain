@@ -118,6 +118,17 @@ export type AppState = {
     snapSpotlight: boolean;
     fbReels: boolean;
   };
+  /* whole-app blocking while a focus session is running */
+  focusAppShield: boolean;
+  focusApps: {
+    instagram: boolean;
+    youtube: boolean;
+    snapchat: boolean;
+    facebook: boolean;
+    messenger: boolean;
+    chrome: boolean;
+    tiktok: boolean;
+  };
   ytStudyMode: boolean;
   browserStudyMode: boolean;
   blockedCategories: string[];
@@ -194,6 +205,16 @@ export const initialState: AppState = {
     blockFloatingWindows: true,
   },
   platforms: { igReels: true, ytShorts: true, snapSpotlight: true, fbReels: true },
+  focusAppShield: true,
+  focusApps: {
+    instagram: true,
+    youtube: true,
+    snapchat: true,
+    facebook: true,
+    messenger: false,
+    chrome: false,
+    tiktok: true,
+  },
   ytStudyMode: true,
   browserStudyMode: false,
   blockedCategories: ['Distracting', 'Adult'],
@@ -292,6 +313,7 @@ function mergeSaved(saved: Partial<AppState>): AppState {
     rules: { ...initialState.rules, ...(saved.rules ?? {}) },
     protection: { ...initialState.protection, ...(saved.protection ?? {}) },
     platforms: { ...initialState.platforms, ...(saved.platforms ?? {}) },
+    focusApps: { ...initialState.focusApps, ...(saved.focusApps ?? {}) },
     limits: { ...initialState.limits, ...(saved.limits ?? {}) },
     triggerCounts: { ...initialState.triggerCounts, ...(saved.triggerCounts ?? {}) },
     dailyFocus:
