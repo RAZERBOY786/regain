@@ -56,6 +56,12 @@ export default function FocusTimerScreen() {
     if (holdTimer.current) clearTimeout(holdTimer.current);
   }, []);
 
+  const startNew = () => {
+    setUnlocked(false);
+    setHoldLabel('Hold to Emergency Unlock');
+    actions.startSession(sessionLabel, 'Countdown');
+  };
+
   const startHold = () => {
     if (unlocked) return;
     setHoldLabel('Keep holding (2s)...');
@@ -201,7 +207,7 @@ export default function FocusTimerScreen() {
         </Card>
 
         <View style={styles.controls}>
-          {strictPaused ? (
+          {strictPaused && active ? (
             <Pressable
               accessibilityRole="button"
               accessibilityState={{ disabled: true }}
@@ -214,7 +220,7 @@ export default function FocusTimerScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={active?.running ? 'Pause session' : 'Resume session'}
-              onPress={actions.toggleRunning}
+              onPress={active ? actions.toggleRunning : startNew}
               style={[styles.lockedPause, { opacity: 1, backgroundColor: accent.primaryContainer }]}>
               <Icon name={active?.running ? 'pause' : 'play'} size={20} color={accent.primary} />
             </Pressable>
@@ -225,6 +231,16 @@ export default function FocusTimerScreen() {
               label="Dismiss summary"
               variant="tertiary"
               onPress={actions.dismissCompletion}
+              style={styles.fullButton}
+            />
+          ) : null}
+
+          {!active ? (
+            <Button
+              label="Start new session"
+              variant="primary"
+              icon="play"
+              onPress={startNew}
               style={styles.fullButton}
             />
           ) : null}
@@ -244,7 +260,7 @@ export default function FocusTimerScreen() {
             </ThemedText>
           </View>
         </View>
-        {active ? (
+        {active && (!strictPaused || timerMode === 'Stopwatch') ? (
           <Button
             label="Finish & Claim Reward"
             variant="mint"

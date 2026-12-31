@@ -72,7 +72,7 @@ class BlockerAccessibilityService : AccessibilityService() {
         }
       }
       "com.android.chrome" -> {
-        if (domains.isNotEmpty() && containsAny(root, domains)) {
+        if (domains.isNotEmpty() && isBlockedSite(root, domains)) {
           reason = "Blocked Website"
         } else if (keywords.isNotEmpty() && containsAny(root, keywords)) {
           reason = "Blocked Keyword (Browser)"
@@ -121,6 +121,18 @@ class BlockerAccessibilityService : AccessibilityService() {
       "com.google.android.youtube:id/reel_player_page_container"
     )
     return ids.any { root.findAccessibilityNodeInfosByViewId(it).isNotEmpty() }
+  }
+
+  /** Matches the address bar only, so "x.com" does not block "netflix.com". */
+  private fun isBlockedSite(root: AccessibilityNodeInfo, domains: List<String>): Boolean {
+    val bar = root.findAccessibilityNodeInfosByViewId("com.android.chrome:id/url_bar")
+      .firstOrNull() ?: return false
+    if (bar.isFocused) return false // the user is still typing
+    val host = bar.text?.toString()?.lowercase()?.trim()
+      ?.substringAfter("://")
+      ?.substringBefore('/')?.substringBefore('?')?.substringBefore(':')
+      ?: return false
+    return domains.any { host == it || host.endsWith(".$it") }
   }
 
   private fun containsAny(node: AccessibilityNodeInfo?, terms: List<String>): Boolean {

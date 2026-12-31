@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="blocker_service_description">Reads on-screen content in Instagram, YouTube, Snapchat, Facebook and Chrome to detect content you chose to block, then presses Back. Nothing is stored or sent off your phone.</string>
+</resources>

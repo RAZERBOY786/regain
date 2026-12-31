@@ -42,7 +42,7 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test src/utils/time.test.ts"
+    "test": "node --experimental-strip-types --test src/utils/time.test.ts src/store/session-logic.test.ts"
   },
   "private": true
 }

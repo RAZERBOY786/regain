@@ -69,7 +69,12 @@ export default function RulesScreen() {
   };
 
   const addDomain = () => {
-    const clean = domainInput.trim().toLowerCase();
+    const clean = domainInput
+      .trim()
+      .toLowerCase()
+      .replace(/^[a-z]+:\/\//, '')
+      .replace(/^www\./, '')
+      .split(/[/?#:]/)[0];
     if (clean && !domains.includes(clean)) {
       setDomains((prev) => [...prev, clean]);
     }

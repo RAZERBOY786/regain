@@ -10,6 +10,13 @@ import {
 } from 'react';
 import { Platform } from 'react-native';
 
+import type { IconName } from '@/components/ui/icon';
+import {
+  completeSession,
+  focusedSeconds,
+  tickElapsed,
+} from '@/store/session-logic';
+
 type AsyncStorageLike = {
   getItem(key: string): Promise<string | null>;
   setItem(key: string, value: string): Promise<void>;
@@ -23,8 +30,6 @@ try {
 } catch {
   AsyncStorage = null;
 }
-
-import type { IconName } from '@/components/ui/icon';
 
 /* -------------------------------------------------------------------------- */
 /* Types                                                                       */
@@ -60,6 +65,8 @@ export type FocusSession = {
   running: boolean;
   phase: Phase;
   cycle: number;
+  /** Wall-clock time (ms) up to which the timer has been counted. */
+  lastTick: number;
   pomodoro: { focusMin: number; shortBreakMin: number; longBreakMin: number };
 };
 
@@ -174,7 +181,7 @@ export const initialState: AppState = {
   rules: {
     reelsTab: true,
     exploreFeed: true,
-    dmOnly: true,
+    dmOnly: false,
     reelLinks: true,
     shorts: true,
     homeFeed: false,
@@ -182,7 +189,7 @@ export const initialState: AppState = {
   protection: {
     lockSession: true,
     hideHome: true,
-    preventUninstall: true,
+    preventUninstall: false,
     blockSplitScreen: true,
     blockFloatingWindows: true,
   },
@@ -317,112 +324,6 @@ export function blockIndex(d = new Date()): number {
 export { formatClock, formatDuration } from '@/utils/time';
 
 /* -------------------------------------------------------------------------- */
-/* Session logic                                                               */
-/* -------------------------------------------------------------------------- */
-
-function nextStreak(state: AppState): number {
-  const today = new Date().toDateString();
-  const yesterday = new Date(Date.now() - 86_400_000).toDateString();
-  if (state.lastCompletion === today) return state.streakDays;
-  if (state.lastCompletion === yesterday) return state.streakDays + 1;
-  return 1;
-}
-
-function awardFocus(state: AppState, focusSeconds: number): AppState {
-  if (focusSeconds <= 0) return state;
-  const minutes = Math.round(focusSeconds / 60);
-  const earned = Math.max(1, Math.round((minutes * state.rewardMinutes) / 45));
-  const key = new Date().toDateString();
-  return {
-    ...state,
-    focusSeconds: state.focusSeconds + focusSeconds,
-    sessionsCompleted: state.sessionsCompleted + 1,
-    earnedMinutes: state.earnedMinutes + earned,
-    streakDays: nextStreak(state),
-    lastCompletion: key,
-    dailyFocus: { ...state.dailyFocus, [key]: (state.dailyFocus[key] ?? 0) + focusSeconds },
-  };
-}
-
-function completeSession(state: AppState, focusSeconds: number): AppState {
-  const awarded = awardFocus(state, focusSeconds);
-  return {
-    ...awarded,
-    active: state.active ? { ...state.active, running: false } : null,
-    completion: {
-      kind: 'complete',
-      focusMinutes: Math.round(focusSeconds / 60),
-      earned: Math.round(
-        (Math.round(focusSeconds / 60) * awarded.rewardMinutes) / 45,
-      ),
-      title: state.active?.mode ?? 'Focus Session',
-    },
-  };
-}
-
-function tickSession(state: AppState): AppState {
-  const a = state.active;
-  if (!a || !a.running) return state;
-
-  if (a.timerMode === 'Stopwatch') {
-    return { ...state, active: { ...a, secondsLeft: a.secondsLeft + 1 } };
-  }
-  if (a.secondsLeft > 1) {
-    return { ...state, active: { ...a, secondsLeft: a.secondsLeft - 1 } };
-  }
-
-  // time is up
-  if (a.timerMode === 'Countdown') {
-    return completeSession(state, a.totalSeconds);
-  }
-
-  // Pomodoro: focus phase end awards a block, then a break starts
-  if (a.phase === 'Focus') {
-    const awarded = awardFocus(state, a.pomodoro.focusMin * 60);
-    const nextPhase: Phase = a.cycle % 4 === 0 ? 'Long Break' : 'Short Break';
-    const mins =
-      nextPhase === 'Long Break' ? a.pomodoro.longBreakMin : a.pomodoro.shortBreakMin;
-    return {
-      ...awarded,
-      active: { ...a, phase: nextPhase, secondsLeft: mins * 60, totalSeconds: mins * 60 },
-      completion: {
-        kind: 'complete',
-        focusMinutes: a.pomodoro.focusMin,
-        earned: Math.max(
-          1,
-          Math.round((a.pomodoro.focusMin * awarded.rewardMinutes) / 45),
-        ),
-        title: `${a.mode} · Focus block complete`,
-      },
-    };
-  }
-  if (a.phase === 'Short Break') {
-    return {
-      ...state,
-      active: {
-        ...a,
-        phase: 'Focus',
-        cycle: a.cycle + 1,
-        secondsLeft: a.pomodoro.focusMin * 60,
-        totalSeconds: a.pomodoro.focusMin * 60,
-      },
-      completion: null,
-    };
-  }
-  // long break finished -> whole session done
-  return {
-    ...state,
-    active: { ...a, running: false },
-    completion: {
-      kind: 'complete',
-      focusMinutes: 0,
-      earned: 0,
-      title: `${a.mode} · Pomodoro cycle finished`,
-    },
-  };
-}
-
-/* -------------------------------------------------------------------------- */
 /* Context                                                                     */
 /* -------------------------------------------------------------------------- */
 
@@ -472,7 +373,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // global 1s ticker keeps the timer alive on every screen
   useEffect(() => {
     if (!state.active?.running) return;
-    const id = setInterval(() => setState(tickSession), 1000);
+    const id = setInterval(() => setState((prev) => tickElapsed(prev, Date.now())), 500);
     return () => clearInterval(id);
   }, [state.active?.running]);
 
@@ -485,6 +386,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           running: true,
           phase: 'Focus' as Phase,
           cycle: 1,
+          lastTick: Date.now(),
           pomodoro: prev.active?.pomodoro ?? POMODORO_DEFAULT,
         };
         if (timerMode === 'Stopwatch') {
@@ -512,6 +414,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     },
     setTimerMode(mode) {
       setState((prev) => {
+        const current = prev.active;
+        if (current && prev.strictLock && prev.protection.lockSession) {
+          const done =
+            current.timerMode === 'Stopwatch'
+              ? current.secondsLeft
+              : current.totalSeconds - current.secondsLeft;
+          if (done >= 60 || current.cycle > 1 || current.phase !== 'Focus') return prev;
+        }
         const pomo = prev.active?.pomodoro ?? POMODORO_DEFAULT;
         const base = {
           mode: prev.active?.mode ?? 'Focus Session',
@@ -519,6 +429,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           running: true,
           phase: 'Focus' as Phase,
           cycle: 1,
+          lastTick: Date.now(),
           pomodoro: pomo,
         };
         if (mode === 'Stopwatch') {
@@ -551,20 +462,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
     },
     toggleRunning() {
       setState((prev) =>
-        prev.active ? { ...prev, active: { ...prev.active, running: !prev.active.running } } : prev,
+        prev.active
+          ? {
+              ...prev,
+              active: { ...prev.active, running: !prev.active.running, lastTick: Date.now() },
+            }
+          : prev,
       );
     },
     finishSession() {
       setState((prev) => {
         if (!prev.active) return prev;
-        const a = prev.active;
-        const focusSeconds =
-          a.timerMode === 'Stopwatch'
-            ? a.secondsLeft
-            : a.timerMode === 'Countdown'
-              ? a.totalSeconds - a.secondsLeft
-              : a.pomodoro.focusMin * 60;
-        return completeSession(prev, focusSeconds);
+        const now = tickElapsed(prev, Date.now());
+        // the timer may have completed on that last tick
+        return now.active ? completeSession(now, focusedSeconds(now.active)) : now;
       });
     },
     abandonSession() {

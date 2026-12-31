@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { AppState, Platform, StyleSheet, View } from 'react-native';
+import { Alert, AppState, Platform, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
 import {
@@ -54,6 +54,17 @@ export default function HomeScreen() {
   const engineMissing = Platform.OS === 'android' && !BlockerEngine.isAvailable;
   const a11yOff =
     Platform.OS === 'android' && BlockerEngine.isAvailable && !a11yEnabled;
+
+  // Google Play requires a clear disclosure and consent before this permission
+  const askForAccessibility = () =>
+    Alert.alert(
+      'Allow FocusShield to see your screen?',
+      'FocusShield uses the Android Accessibility API to read what is on screen in Instagram, YouTube, Snapchat, Facebook and Chrome, so it can detect blocked content and press Back. This is checked on your phone and is not stored or sent anywhere.',
+      [
+        { text: 'Not now', style: 'cancel' },
+        { text: 'Agree', onPress: () => BlockerEngine.openAccessibilitySettings() },
+      ],
+    );
 
   const toggleQuick = (key: QuickKey) => {
     if (key === 'reels') {
@@ -116,7 +127,7 @@ export default function HomeScreen() {
         <PressableScale
           accessibilityRole="button"
           accessibilityLabel="Enable FocusShield accessibility service"
-          onPress={() => BlockerEngine.openAccessibilitySettings()}
+          onPress={askForAccessibility}
           style={styles.engineBanner}>
           <View style={styles.bannerLeft}>
             <Icon name="block" size={18} color={Palette.error} />
