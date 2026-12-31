@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   createContext,
   useContext,
@@ -10,6 +9,20 @@ import {
   type SetStateAction,
 } from 'react';
 import { Platform } from 'react-native';
+
+type AsyncStorageLike = {
+  getItem(key: string): Promise<string | null>;
+  setItem(key: string, value: string): Promise<void>;
+};
+
+let AsyncStorage: AsyncStorageLike | null = null;
+try {
+  // Optional native dep: falls back to memory when not in the dev build yet.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  AsyncStorage = require('@react-native-async-storage/async-storage').default ?? null;
+} catch {
+  AsyncStorage = null;
+}
 
 import type { IconName } from '@/components/ui/icon';
 
@@ -231,7 +244,9 @@ async function loadSaved(): Promise<Partial<AppState> | null> {
         ? typeof window !== 'undefined'
           ? window.localStorage.getItem(STORAGE_KEY)
           : null
-        : await AsyncStorage.getItem(STORAGE_KEY);
+        : AsyncStorage
+          ? await AsyncStorage.getItem(STORAGE_KEY)
+          : null;
     return raw ? (JSON.parse(raw) as Partial<AppState>) : null;
   } catch {
     return null;
@@ -243,7 +258,7 @@ async function persist(state: AppState): Promise<void> {
     const raw = JSON.stringify(state);
     if (Platform.OS === 'web') {
       if (typeof window !== 'undefined') window.localStorage.setItem(STORAGE_KEY, raw);
-    } else {
+    } else if (AsyncStorage) {
       await AsyncStorage.setItem(STORAGE_KEY, raw);
     }
   } catch {
