@@ -111,7 +111,7 @@ export default function FocusTimerScreen() {
       <View style={styles.center}>
         <View style={styles.modeBadge}>
           <ThemedText variant="labelMd" color={Palette.onPrimaryContainer}>
-            {sessionLabel} · Strict Mode
+            {state.strictLock ? `${sessionLabel} · Strict Mode` : sessionLabel}
           </ThemedText>
         </View>
         <ThemedText variant="monoLg" style={styles.countdown}>

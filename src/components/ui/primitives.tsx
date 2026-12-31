@@ -12,6 +12,14 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
+import Reanimated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Glass, Palette, Radius, Space, Type, type TypeVariant } from '@/constants/design';
@@ -84,6 +92,110 @@ export function Glow({
         opacity,
       }}
     />
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Press feedback                                                               */
+/* -------------------------------------------------------------------------- */
+
+const AnimatedPressable = Reanimated.createAnimatedComponent(Pressable);
+
+export function PressableScale({
+  children,
+  onPress,
+  onPressIn,
+  onPressOut,
+  style,
+  disabled,
+  scaleTo = 0.97,
+  accessibilityRole,
+  accessibilityLabel,
+  accessibilityState,
+  hitSlop,
+}: {
+  children: React.ReactNode;
+  onPress?: PressableProps['onPress'];
+  onPressIn?: PressableProps['onPressIn'];
+  onPressOut?: PressableProps['onPressOut'];
+  style?: StyleProp<ViewStyle>;
+  disabled?: boolean;
+  scaleTo?: number;
+  accessibilityRole?: PressableProps['accessibilityRole'];
+  accessibilityLabel?: string;
+  accessibilityState?: PressableProps['accessibilityState'];
+  hitSlop?: PressableProps['hitSlop'];
+}) {
+  const scale = useSharedValue(1);
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
+
+  return (
+    <AnimatedPressable
+      accessibilityRole={accessibilityRole}
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={accessibilityState}
+      hitSlop={hitSlop}
+      disabled={disabled}
+      onPress={onPress}
+      onPressIn={(e) => {
+        scale.value = withSpring(scaleTo, { damping: 18, stiffness: 320, mass: 0.7 });
+        onPressIn?.(e);
+      }}
+      onPressOut={(e) => {
+        scale.value = withSpring(1, { damping: 16, stiffness: 260, mass: 0.7 });
+        onPressOut?.(e);
+      }}
+      style={[style, animatedStyle]}>
+      {children}
+    </AnimatedPressable>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Live status dot                                                              */
+/* -------------------------------------------------------------------------- */
+
+export function PulseDot({ color, size = 10 }: { color: string; size?: number }) {
+  const pulse = useSharedValue(0.6);
+
+  useEffect(() => {
+    pulse.value = withRepeat(
+      withTiming(1, { duration: 1400, easing: Easing.inOut(Easing.ease) }),
+      -1,
+      true,
+    );
+  }, [pulse]);
+
+  const ringStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: 1 + pulse.value * 1.1 }],
+    opacity: 0.35 * (1 - pulse.value),
+  }));
+
+  return (
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <Reanimated.View
+        style={[
+          {
+            position: 'absolute',
+            width: size,
+            height: size,
+            borderRadius: size / 2,
+            backgroundColor: color,
+          },
+          ringStyle,
+        ]}
+      />
+      <View
+        style={{
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          backgroundColor: color,
+        }}
+      />
+    </View>
   );
 }
 

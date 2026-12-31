@@ -47,29 +47,59 @@ export const BlockerEngine = {
   /** False when running in Expo Go / web instead of a native build. */
   isAvailable: nativeModule != null,
 
-  isAccessibilityEnabled: (): boolean => nativeModule?.isAccessibilityEnabled() ?? false,
+  isAccessibilityEnabled: (): boolean => {
+    try {
+      return nativeModule?.isAccessibilityEnabled() ?? false;
+    } catch (e) {
+      console.warn('[FocusShield] isAccessibilityEnabled failed', e);
+      return false;
+    }
+  },
 
   openAccessibilitySettings: (): void => {
-    nativeModule?.openAccessibilitySettings();
+    try {
+      nativeModule?.openAccessibilitySettings();
+    } catch (e) {
+      console.warn('[FocusShield] openAccessibilitySettings failed', e);
+    }
   },
 
   /** Opens the Android device-admin prompt used by Strict Mode uninstall protection. */
   requestDeviceAdmin: (): void => {
-    nativeModule?.requestDeviceAdmin();
+    try {
+      nativeModule?.requestDeviceAdmin();
+    } catch (e) {
+      console.warn('[FocusShield] requestDeviceAdmin failed', e);
+    }
   },
 
   /** Mirrors the React Native rules into the service's SharedPreferences. */
   syncRules: (options: SyncRulesPayload): void => {
-    nativeModule?.syncRules(options);
+    try {
+      nativeModule?.syncRules(options);
+    } catch (e) {
+      console.warn('[FocusShield] syncRules failed', e);
+    }
   },
 
   /** Temporarily pauses blocking (spent Screen Time Currency / passed friction). */
   grantTempUnlock: (minutes: number): void => {
-    nativeModule?.grantTempUnlock(minutes);
+    try {
+      nativeModule?.grantTempUnlock(minutes);
+    } catch (e) {
+      console.warn('[FocusShield] grantTempUnlock failed', e);
+    }
   },
 
   /** Reads (and clears) the reason the Kotlin service last intercepted. */
-  consumePendingInterception: (): string => nativeModule?.consumePendingInterception() ?? '',
+  consumePendingInterception: (): string => {
+    try {
+      return nativeModule?.consumePendingInterception() ?? '';
+    } catch (e) {
+      console.warn('[FocusShield] consumePendingInterception failed', e);
+      return '';
+    }
+  },
 };
 
 export default BlockerEngine;

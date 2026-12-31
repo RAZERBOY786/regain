@@ -49,6 +49,14 @@ export default function InterceptionScreen() {
   const [questionIndex, setQuestionIndex] = useState(0);
   const [feedback, setFeedback] = useState('');
 
+  const exitToApp = () => {
+    if (router.canGoBack()) {
+      exitToApp();
+    } else {
+      router.replace('/');
+    }
+  };
+
   useEffect(() => {
     if (friction !== 'delay' || delayLeft <= 0) return;
     const timeout = setTimeout(() => {
@@ -101,10 +109,10 @@ export default function InterceptionScreen() {
 
         <View style={styles.prompt}>
           <ThemedText variant="headlineLg" style={styles.headline}>
-            Reels are blocked right now.
+            {interceptedLabel} is blocked right now.
           </ThemedText>
           <ThemedText variant="bodyMd" color={Palette.onSurfaceVariant} style={styles.subtitle}>
-            Take a second to log what triggered this.
+            Take a second to log what triggered this, then return to focus.
           </ThemedText>
         </View>
 
@@ -187,7 +195,7 @@ export default function InterceptionScreen() {
           icon="arrowBack"
           onPress={() => {
             actions.logTrigger(selected);
-            router.back();
+            exitToApp();
           }}
           style={styles.fullButton}
         />
@@ -204,7 +212,7 @@ export default function InterceptionScreen() {
                 }));
                 // Spent Screen Time Currency unlocks native blocking for 5 minutes
                 BlockerEngine.grantTempUnlock(5);
-                router.back();
+                exitToApp();
               }}
               style={styles.tertiaryButton}>
               <Icon name="earned" size={16} color={Palette.onSurfaceVariant} />

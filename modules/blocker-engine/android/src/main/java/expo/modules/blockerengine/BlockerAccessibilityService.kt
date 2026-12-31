@@ -47,7 +47,8 @@ class BlockerAccessibilityService : AccessibilityService() {
 
     when (pkg) {
       "com.instagram.android" -> {
-        if (dmOnly && focusActive && !isInstagramDM(root)) {
+        // DM-only is enforced whenever the rule is on (quick shield or focus mode).
+        if (dmOnly && !isInstagramDM(root)) {
           reason = "Instagram (DM-Only Mode)"
         } else if (blockReels && isInstagramReel(root)) {
           reason = "Instagram Reels"
@@ -56,7 +57,7 @@ class BlockerAccessibilityService : AccessibilityService() {
       "com.google.android.youtube" -> {
         if (blockShorts && isYouTubeShort(root)) {
           reason = "YouTube Shorts"
-        } else if (focusActive && keywords.isNotEmpty() && containsAny(root, keywords)) {
+        } else if (keywords.isNotEmpty() && containsAny(root, keywords)) {
           reason = "Blocked Keyword (YouTube)"
         }
       }
@@ -71,9 +72,9 @@ class BlockerAccessibilityService : AccessibilityService() {
         }
       }
       "com.android.chrome" -> {
-        if (focusActive && domains.isNotEmpty() && containsAny(root, domains)) {
+        if (domains.isNotEmpty() && containsAny(root, domains)) {
           reason = "Blocked Website"
-        } else if (focusActive && keywords.isNotEmpty() && containsAny(root, keywords)) {
+        } else if (keywords.isNotEmpty() && containsAny(root, keywords)) {
           reason = "Blocked Keyword (Browser)"
         }
       }

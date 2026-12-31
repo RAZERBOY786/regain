@@ -5,12 +5,21 @@ import * as SplashScreen from 'expo-splash-screen';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
 
+// Surface the real message behind "null. null" JS logger errors in Metro.
+const ErrorUtilsAny = (globalThis as any).ErrorUtils;
+if (ErrorUtilsAny?.setGlobalHandler) {
+  const prev = ErrorUtilsAny.getGlobalHandler?.();
+  ErrorUtilsAny.setGlobalHandler((error: any, isFatal?: boolean) => {
+    console.error('[FocusShield][GlobalError]', error, error?.stack);
+    if (prev) prev(error, isFatal);
+  });
+}
+
 import { BlockerSync } from '@/components/BlockerSync';
 import { FontFamily, Palette } from '@/constants/design';
 import { AppProvider } from '@/store/app-store';
 
-SplashScreen.preventAutoHideAsync();
-SystemUI.setBackgroundColorAsync(Palette.surface);
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
   const [fontsLoaded, fontsError] = useFonts([
@@ -40,8 +49,12 @@ export default function RootLayout() {
   ]);
 
   useEffect(() => {
+    SystemUI.setBackgroundColorAsync(Palette.surface).catch(() => {});
+  }, []);
+
+  useEffect(() => {
     if (fontsLoaded || fontsError) {
-      SplashScreen.hideAsync();
+      SplashScreen.hideAsync().catch(() => {});
     }
   }, [fontsLoaded, fontsError]);
 

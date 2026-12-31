@@ -1,12 +1,14 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { AppState, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { AppState, Platform, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
 import {
   Button,
   Card,
   Pill,
+  PressableScale,
+  PulseDot,
   RadialProgress,
   Screen,
   ThemedText,
@@ -100,7 +102,7 @@ export default function HomeScreen() {
         </Card>
       ) : null}
       {a11yOff ? (
-        <Pressable
+        <PressableScale
           accessibilityRole="button"
           accessibilityLabel="Enable FocusShield accessibility service"
           onPress={() => BlockerEngine.openAccessibilitySettings()}
@@ -114,26 +116,24 @@ export default function HomeScreen() {
           <ThemedText variant="labelSm" color={Palette.onErrorContainer}>
             Enable →
           </ThemedText>
-        </Pressable>
+        </PressableScale>
       ) : null}
 
       {/* Dismissible Shield Status Banner */}
       {bannerVisible ? (
         <Card style={styles.banner}>
           <View style={styles.bannerLeft}>
-            <View style={styles.statusDot}>
-              <View style={styles.statusDotInner} />
-            </View>
+            <PulseDot color={Palette.secondary} />
             <ThemedText variant="labelMd">{activeCount} Quick Shields Active</ThemedText>
           </View>
-          <Pressable
+          <PressableScale
             accessibilityRole="button"
             accessibilityLabel="Dismiss shield banner"
             onPress={() => setBannerDismissed(true)}
             hitSlop={8}
             style={styles.dismissButton}>
             <Icon name="close" size={18} color={Palette.onSurfaceVariant} />
-          </Pressable>
+          </PressableScale>
         </Card>
       ) : null}
 
@@ -156,7 +156,7 @@ export default function HomeScreen() {
           {Modes.map((m) => {
             const selected = mode === m;
             return (
-              <Pressable
+              <PressableScale
                 key={m}
                 accessibilityRole="button"
                 accessibilityState={{ selected }}
@@ -175,7 +175,7 @@ export default function HomeScreen() {
                   color={selected ? accent.onPrimaryContainer : Palette.onSurfaceVariant}>
                   {m}
                 </ThemedText>
-              </Pressable>
+              </PressableScale>
             );
           })}
         </View>
@@ -219,7 +219,7 @@ export default function HomeScreen() {
           value={quick.dmOnly}
           onValueChange={() => toggleQuick('dmOnly')}
         />
-        <Pressable
+        <PressableScale
           accessibilityRole="button"
           accessibilityLabel="Open keyword filter rules"
           onPress={() => router.push('/rules')}
@@ -240,7 +240,7 @@ export default function HomeScreen() {
               </ThemedText>
             </View>
           </Card>
-        </Pressable>
+        </PressableScale>
       </View>
     </Screen>
   );
@@ -260,25 +260,34 @@ function QuickShieldCard({
   onValueChange: () => void;
 }) {
   return (
-    <Card style={styles.quickCard}>
-      <View style={styles.quickCardTop}>
-        <Icon name={icon} size={24} color={iconColor} />
-        <Toggle
-          value={value}
-          onValueChange={onValueChange}
-          tone="mint"
-          accessibilityLabel={`Toggle ${title}`}
-        />
-      </View>
-      <View style={styles.quickCardBottom}>
-        <ThemedText variant="titleMd">{title}</ThemedText>
-        <ThemedText
-          variant="labelSm"
-          color={value ? Palette.secondary : Palette.onSurfaceVariant}>
-          {value ? 'ON' : 'OFF'}
-        </ThemedText>
-      </View>
-    </Card>
+    <PressableScale
+      accessibilityRole="switch"
+      accessibilityLabel={`Toggle ${title}`}
+      accessibilityState={{ checked: value }}
+      onPress={onValueChange}
+      style={styles.quickCardPressable}>
+      <Card style={styles.quickCard}>
+        <View style={styles.quickCardTop}>
+          <Icon name={icon} size={24} color={iconColor} />
+          <View pointerEvents="none">
+            <Toggle
+              value={value}
+              onValueChange={onValueChange}
+              tone="mint"
+              accessibilityLabel={`Toggle ${title}`}
+            />
+          </View>
+        </View>
+        <View style={styles.quickCardBottom}>
+          <ThemedText variant="titleMd">{title}</ThemedText>
+          <ThemedText
+            variant="labelSm"
+            color={value ? Palette.secondary : Palette.onSurfaceVariant}>
+            {value ? 'ON' : 'OFF'}
+          </ThemedText>
+        </View>
+      </Card>
+    </PressableScale>
   );
 }
 
@@ -319,20 +328,6 @@ const styles = StyleSheet.create({
     borderColor: Palette.error,
     borderWidth: 1,
     gap: Space.sm,
-  },
-  statusDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: 'rgba(5, 150, 105, 0.30)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  statusDotInner: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: Palette.secondary,
   },
   dismissButton: {
     width: 28,
@@ -379,9 +374,12 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: Space.md,
   },
-  quickCard: {
+  quickCardPressable: {
     width: '48%',
     flexGrow: 1,
+  },
+  quickCard: {
+    flex: 1,
     minHeight: 112,
     justifyContent: 'space-between',
     backgroundColor: Glass.card,

@@ -24,8 +24,8 @@ class SyncRulesOptions : Record {
   @Field val snapSpotlight: Boolean = false
   @Field val fbReels: Boolean = false
   @Field val preventUninstall: Boolean = false
-  @Field val keywords: String = ""
-  @Field val domains: String = ""
+  @Field val keywords: List<String> = emptyList()
+  @Field val domains: List<String> = emptyList()
 }
 
 class BlockerEngineModule : Module() {
@@ -52,10 +52,11 @@ class BlockerEngineModule : Module() {
         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
       }
       appContext.reactContext?.startActivity(intent)
+      return@Function null
     }
 
     Function("requestDeviceAdmin") {
-      val ctx = appContext.reactContext ?: return@Function
+      val ctx = appContext.reactContext ?: return@Function null
       val comp = ComponentName(ctx, FocusDeviceAdmin::class.java)
       val intent = Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).apply {
         putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, comp)
@@ -66,10 +67,11 @@ class BlockerEngineModule : Module() {
         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
       }
       ctx.startActivity(intent)
+      null
     }
 
     Function("syncRules") { options: SyncRulesOptions ->
-      val editor = prefs()?.edit() ?: return@Function
+      val editor = prefs()?.edit() ?: return@Function null
       editor
         .putBoolean("focus_active", options.focusActive)
         .putBoolean("strict_lock", options.strictLock)
@@ -79,14 +81,16 @@ class BlockerEngineModule : Module() {
         .putBoolean("snap_spotlight", options.snapSpotlight)
         .putBoolean("fb_reels", options.fbReels)
         .putBoolean("prevent_uninstall", options.preventUninstall)
-        .putString("keywords", options.keywords)
-        .putString("domains", options.domains)
+        .putString("keywords", options.keywords.joinToString(","))
+        .putString("domains", options.domains.joinToString(","))
         .apply()
+      null
     }
 
     Function("grantTempUnlock") { minutes: Int ->
       val until = System.currentTimeMillis() + (minutes * 60_000L)
       prefs()?.edit()?.putLong("temp_allow_until", until)?.apply()
+      null
     }
 
     Function("consumePendingInterception") {

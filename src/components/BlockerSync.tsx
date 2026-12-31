@@ -55,9 +55,13 @@ export function BlockerSync() {
     if (Platform.OS !== 'android' || !BlockerEngine.isAvailable) return;
 
     const check = () => {
-      const reason = BlockerEngine.consumePendingInterception();
-      if (reason && pathnameRef.current !== '/interception') {
-        router.push({ pathname: '/interception', params: { reason } });
+      try {
+        const reason = BlockerEngine.consumePendingInterception();
+        if (reason && pathnameRef.current !== '/interception') {
+          router.push({ pathname: '/interception', params: { reason } });
+        }
+      } catch (e) {
+        console.warn('[FocusShield] interception check failed', e);
       }
     };
 
@@ -65,7 +69,15 @@ export function BlockerSync() {
     const sub = AppState.addEventListener('change', (next) => {
       if (next === 'active') check();
     });
-    return () => sub.remove();
+    // Poll as a fallback: SINGLE_TOP resume or same-foreground interceptions
+    // may not trigger an AppState change.
+    const interval = setInterval(() => {
+      if (AppState.currentState === 'active') check();
+    }, 2000);
+    return () => {
+      sub.remove();
+      clearInterval(interval);
+    };
   }, []);
 
   return null;
