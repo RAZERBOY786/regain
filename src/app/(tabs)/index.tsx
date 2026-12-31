@@ -21,7 +21,7 @@ function StatPill({ label, value }: { label: string; value: string }) {
 }
 
 export default function HomeScreen() {
-  const { state, actions } = useApp();
+  const { state } = useApp();
   const [rules, setRules] = useAppState('rules');
   const [protection, setProtection] = useAppState('protection');
   const [strictLock, setStrictLock] = useAppState('strictLock');
@@ -172,11 +172,17 @@ export default function HomeScreen() {
               <Text style={styles.heroSub}>
                 {state.active
                   ? `${formatClock(state.active.secondsLeft)} ${state.active.timerMode === 'Stopwatch' ? 'elapsed' : 'remaining'} · ${state.active.running ? 'running' : 'paused'}`
-                  : 'Block distractions and build real focus time.'}
+                  : `${state.timerSettings.mode === 'Stopwatch' ? 'Stopwatch' : state.timerSettings.mode === 'Pomodoro' ? `${state.timerSettings.pomodoro.focusMin}/${state.timerSettings.pomodoro.shortBreakMin} Pomodoro` : `${state.timerSettings.countdownMin}m Countdown`} · set timer & blocks first`}
               </Text>
             </View>
             <View style={[styles.heroBadge, { backgroundColor: state.active ? CLAY.indigo : CLAY.emerald }]}>
-              <Text style={styles.heroBadgeText}>{state.active ? formatClock(state.active.secondsLeft) : '25m'}</Text>
+              <Text style={styles.heroBadgeText}>
+                {state.active
+                  ? formatClock(state.active.secondsLeft)
+                  : state.timerSettings.mode === 'Stopwatch'
+                    ? '0:00'
+                    : `${state.timerSettings.mode === 'Pomodoro' ? state.timerSettings.pomodoro.focusMin : state.timerSettings.countdownMin}m`}
+              </Text>
             </View>
           </View>
 
@@ -185,10 +191,7 @@ export default function HomeScreen() {
               <ClayButton
                 label={state.active ? 'Open Timer' : 'Start Focus'}
                 color={state.active ? CLAY.indigo : CLAY.emerald}
-                onPress={() => {
-                  if (!state.active) actions.startSession('Deep Study', 'Countdown');
-                  router.push('/focus-timer');
-                }}
+                onPress={() => router.push('/focus-timer')}
               />
             </View>
             <Pressable

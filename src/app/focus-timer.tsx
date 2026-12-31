@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { FocusSetup } from '@/components/FocusSetup';
 import { Icon } from '@/components/ui/icon';
 import {
   Button,
@@ -20,35 +21,19 @@ import {
   formatClock,
   useAccent,
   useApp,
+  type FocusSession,
   type TimerMode,
 } from '@/store/app-store';
 
 export default function FocusTimerScreen() {
-  const params = useLocalSearchParams<{ mode?: string }>();
-  const insets = useSafeAreaInsets();
-  const { state, actions } = useApp();
-  const accent = useAccent();
-  const [holdLabel, setHoldLabel] = useState('Hold to Emergency Unlock');
-  const [unlocked, setUnlocked] = useState(false);
+  const { state } = useApp();
   const [exitHint, setExitHint] = useState(false);
-  const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const sessionLabel = params.mode || state.active?.mode || 'Deep Study';
-  const active = state.active;
-  const timerMode: TimerMode = active?.timerMode ?? 'Countdown';
-  const timer = active ?? {
-    secondsLeft: 45 * 60,
-    totalSeconds: 45 * 60,
-    phase: 'Focus' as const,
-    cycle: 1,
-    pomodoro: { focusMin: 25, shortBreakMin: 5, longBreakMin: 15 },
-  };
-  const pomodoro = timer.pomodoro;
   // Lock Session protection controls leaving / pausing / early finish during a session
-  const strictPaused = state.protection.lockSession;
+  const active = state.active;
   const lockSessionActive = Boolean(active) && state.protection.lockSession;
 
-  // Prevent Back navigation and swipe-to-dismiss from closing the focus screen
+  // Prevent Back navigation and swipe-to-dismiss from closing a locked focus screen
   usePreventRemove(lockSessionActive, () => {
     setExitHint(true);
   });
@@ -69,24 +54,52 @@ export default function FocusTimerScreen() {
     return () => sub.remove();
   }, [lockSessionActive]);
 
-  // start a session automatically if the timer is opened with none running
-  useEffect(() => {
-    if (!state.active) {
-      actions.startSession(sessionLabel, 'Countdown');
-    }
-    // only needed on mount
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // No session yet: let the user choose Countdown / Stopwatch / Pomodoro, duration
+  // and what to block BEFORE anything starts.
+  if (!active) {
+    return (
+      <>
+        <Stack.Screen options={{ animation: 'fade', gestureEnabled: true }} />
+        <FocusSetup />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Stack.Screen options={{ animation: 'fade', gestureEnabled: !lockSessionActive }} />
+      <ActiveSessionTimer active={active} lockSessionActive={lockSessionActive} exitHint={exitHint} />
+    </>
+  );
+}
+
+function ActiveSessionTimer({
+  active,
+  lockSessionActive,
+  exitHint,
+}: {
+  active: FocusSession;
+  lockSessionActive: boolean;
+  exitHint: boolean;
+}) {
+  const insets = useSafeAreaInsets();
+  const params = useLocalSearchParams<{ mode?: string }>();
+  const { state, actions } = useApp();
+  const accent = useAccent();
+  const [holdLabel, setHoldLabel] = useState('Hold to Emergency Unlock');
+  const [unlocked, setUnlocked] = useState(false);
+  const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const sessionLabel = params.mode || active.mode || state.timerSettings.focusLabel;
+  const timerMode: TimerMode = active.timerMode;
+  const timer = active;
+  const pomodoro = timer.pomodoro;
+  // Lock Session protection controls pausing / early finish during a session
+  const strictPaused = state.protection.lockSession;
 
   useEffect(() => () => {
     if (holdTimer.current) clearTimeout(holdTimer.current);
   }, []);
-
-  const startNew = () => {
-    setUnlocked(false);
-    setHoldLabel('Hold to Emergency Unlock');
-    actions.startSession(sessionLabel, 'Countdown');
-  };
 
   const startHold = () => {
     if (unlocked) return;
@@ -127,26 +140,28 @@ export default function FocusTimerScreen() {
     (a) => a.mode === 'focus' && !presetFocusPkgs.has(a.packageName),
   ).length;
   const focusBlockedCount = presetFocusPkgs.size + customFocusExtra;
+  const notifFocusCount = state.notifApps.filter((a) => a.mode === 'focus').length;
   const shieldBadges = [
     state.rules.reelsTab && 'IG Reels',
     state.rules.shorts && 'YT Shorts',
     state.rules.dmOnly && 'DM-Only',
-    state.focusAppShield && `App Shield (${focusBlockedCount})`,
+    state.focusAppShield && focusBlockedCount > 0 && `App Shield (${focusBlockedCount})`,
+    state.notifBlockEnabled && notifFocusCount > 0 && `Notif (${notifFocusCount})`,
   ]
     .filter(Boolean)
     .join(' · ');
 
   return (
-    <>
-      <Stack.Screen options={{ animation: 'fade', gestureEnabled: !lockSessionActive }} />
-      <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+    <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <Glow tone={accent.glow} size={300} top={140} opacity={0.9} />
 
       {/* Top Shield Status Badge + Timer Mode Selector */}
       <View style={styles.header}>
         <View style={styles.shieldBadge}>
           <Icon name="shieldLock" size={16} color={Palette.secondary} />
-          <ThemedText variant="labelSm">{shieldBadges || 'No active shields'}</ThemedText>
+          <ThemedText variant="labelSm" style={styles.shieldBadgeText}>
+            {shieldBadges || 'No active shields'}
+          </ThemedText>
         </View>
         <Segmented<TimerMode>
           options={['Countdown', 'Stopwatch', 'Pomodoro']}
@@ -167,11 +182,11 @@ export default function FocusTimerScreen() {
         </ThemedText>
         <ThemedText variant="bodySm" color={Palette.onSurfaceVariant} style={styles.subtitle}>
           {lockSessionActive
-            ? state.focusAppShield
+            ? state.focusAppShield && focusBlockedCount > 0
               ? 'Session locked · selected apps kick back here'
               : 'Session locked · Back & pause disabled'
-            : !active && state.completion
-              ? 'Session ended'
+            : state.focusAppShield && focusBlockedCount > 0
+              ? `Timer running · ${focusBlockedCount} apps blocked until session ends`
               : 'Stay locked in.'}
         </ThemedText>
         {exitHint ? (
@@ -255,7 +270,7 @@ export default function FocusTimerScreen() {
         </Card>
 
         <View style={styles.controls}>
-          {strictPaused && active ? (
+          {strictPaused ? (
             <Pressable
               accessibilityRole="button"
               accessibilityState={{ disabled: true }}
@@ -267,10 +282,10 @@ export default function FocusTimerScreen() {
           ) : (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={active?.running ? 'Pause session' : 'Resume session'}
-              onPress={active ? actions.toggleRunning : startNew}
+              accessibilityLabel={active.running ? 'Pause session' : 'Resume session'}
+              onPress={actions.toggleRunning}
               style={[styles.lockedPause, { opacity: 1, backgroundColor: accent.primaryContainer }]}>
-              <Icon name={active?.running ? 'pause' : 'play'} size={20} color={accent.primary} />
+              <Icon name={active.running ? 'pause' : 'play'} size={20} color={accent.primary} />
             </Pressable>
           )}
 
@@ -279,16 +294,6 @@ export default function FocusTimerScreen() {
               label="Dismiss summary"
               variant="tertiary"
               onPress={actions.dismissCompletion}
-              style={styles.fullButton}
-            />
-          ) : null}
-
-          {!active ? (
-            <Button
-              label="Start new session"
-              variant="primary"
-              icon="play"
-              onPress={startNew}
               style={styles.fullButton}
             />
           ) : null}
@@ -308,7 +313,7 @@ export default function FocusTimerScreen() {
             </ThemedText>
           </View>
         </View>
-        {active && (!strictPaused || timerMode === 'Stopwatch') ? (
+        {!strictPaused || timerMode === 'Stopwatch' ? (
           <Button
             label="Finish & Claim Reward"
             variant="mint"
@@ -318,8 +323,7 @@ export default function FocusTimerScreen() {
           />
         ) : null}
       </View>
-      </View>
-    </>
+    </View>
   );
 }
 
@@ -339,6 +343,7 @@ const styles = StyleSheet.create({
   shieldBadge: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: Space.xs,
     paddingHorizontal: Space.md,
     paddingVertical: Space.xs,
@@ -346,6 +351,11 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.90)',
     borderWidth: 1,
     borderColor: Palette.outlineVariant,
+    maxWidth: '100%',
+  },
+  shieldBadgeText: {
+    flexShrink: 1,
+    textAlign: 'center',
   },
   center: {
     flex: 1,
@@ -429,11 +439,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: Space.sm,
-  },
-  autoMuteRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Space.xs,
   },
   controls: {
     flexDirection: 'row',

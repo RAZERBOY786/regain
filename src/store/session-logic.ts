@@ -1,4 +1,112 @@
-import type { AppState, FocusSession, Phase } from './app-store';
+import type { AppState, FocusSession, Phase, TimerMode } from './app-store';
+
+export type PomodoroConfig = {
+  focusMin: number;
+  shortBreakMin: number;
+  longBreakMin: number;
+};
+
+export type TimerSettings = {
+  mode: TimerMode;
+  countdownMin: number;
+  focusLabel: string;
+  pomodoro: PomodoroConfig;
+};
+
+export type TimerSettingsOverrides = {
+  mode?: TimerMode;
+  countdownMin?: number;
+  focusLabel?: string;
+  pomodoro?: Partial<PomodoroConfig>;
+};
+
+export const DEFAULT_POMODORO: PomodoroConfig = {
+  focusMin: 25,
+  shortBreakMin: 5,
+  longBreakMin: 15,
+};
+
+export const DEFAULT_TIMER_SETTINGS: TimerSettings = {
+  mode: 'Countdown',
+  countdownMin: 45,
+  focusLabel: 'Deep Study',
+  pomodoro: DEFAULT_POMODORO,
+};
+
+const TIMER_MODES: readonly string[] = ['Countdown', 'Stopwatch', 'Pomodoro'];
+
+export function clampMinutes(
+  value: unknown,
+  min: number,
+  max: number,
+  fallback: number,
+): number {
+  const n =
+    typeof value === 'number'
+      ? value
+      : typeof value === 'string' && value.trim().length > 0
+        ? Number(value)
+        : NaN;
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(min, Math.min(max, Math.round(n)));
+}
+
+export function pomodoroLimits(key: keyof PomodoroConfig): { min: number; max: number } {
+  if (key === 'focusMin') return { min: 1, max: 180 };
+  if (key === 'shortBreakMin') return { min: 1, max: 60 };
+  return { min: 1, max: 120 };
+}
+
+export function sanitizeTimerSettings(
+  raw: unknown,
+  base: TimerSettings = DEFAULT_TIMER_SETTINGS,
+): TimerSettings {
+  const obj = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  const p =
+    obj.pomodoro && typeof obj.pomodoro === 'object'
+      ? (obj.pomodoro as Record<string, unknown>)
+      : {};
+  const label =
+    typeof obj.focusLabel === 'string' && obj.focusLabel.trim().length > 0
+      ? obj.focusLabel.trim().slice(0, 32)
+      : base.focusLabel;
+  return {
+    mode: TIMER_MODES.includes(obj.mode as string) ? (obj.mode as TimerMode) : base.mode,
+    countdownMin: clampMinutes(obj.countdownMin, 1, 600, base.countdownMin),
+    focusLabel: label,
+    pomodoro: {
+      focusMin: clampMinutes(p.focusMin, 1, 180, base.pomodoro.focusMin),
+      shortBreakMin: clampMinutes(p.shortBreakMin, 1, 60, base.pomodoro.shortBreakMin),
+      longBreakMin: clampMinutes(p.longBreakMin, 1, 120, base.pomodoro.longBreakMin),
+    },
+  };
+}
+
+export function createSession(
+  label: string,
+  timerMode: TimerMode,
+  settings: TimerSettings,
+  now: number,
+): FocusSession {
+  const clean = sanitizeTimerSettings(settings);
+  const modeLabel =
+    label && label.trim().length > 0 ? label.trim().slice(0, 32) : clean.focusLabel;
+  const base = {
+    mode: modeLabel,
+    timerMode,
+    running: true,
+    phase: 'Focus' as Phase,
+    cycle: 1,
+    lastTick: now,
+    pomodoro: clean.pomodoro,
+  };
+  if (timerMode === 'Stopwatch') {
+    return { ...base, secondsLeft: 0, totalSeconds: 0 };
+  }
+  const mins = timerMode === 'Pomodoro' ? clean.pomodoro.focusMin : clean.countdownMin;
+  const secs = mins * 60;
+  return { ...base, secondsLeft: secs, totalSeconds: secs };
+}
 
 function nextStreak(state: AppState): number {
   const today = new Date().toDateString();

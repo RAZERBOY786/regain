@@ -13,9 +13,19 @@ import { Platform } from 'react-native';
 import type { IconName } from '@/components/ui/icon';
 import {
   completeSession,
+  createSession,
+  DEFAULT_POMODORO,
+  DEFAULT_TIMER_SETTINGS,
   focusedSeconds,
+  pomodoroLimits,
+  sanitizeTimerSettings,
   tickElapsed,
+  type PomodoroConfig,
+  type TimerSettings,
+  type TimerSettingsOverrides,
 } from '@/store/session-logic';
+
+export type { PomodoroConfig, TimerSettings, TimerSettingsOverrides } from '@/store/session-logic';
 
 type AsyncStorageLike = {
   getItem(key: string): Promise<string | null>;
@@ -67,7 +77,7 @@ export type FocusSession = {
   cycle: number;
   /** Wall-clock time (ms) up to which the timer has been counted. */
   lastTick: number;
-  pomodoro: { focusMin: number; shortBreakMin: number; longBreakMin: number };
+  pomodoro: PomodoroConfig;
 };
 
 export type Completion = {
@@ -193,14 +203,15 @@ export type AppState = {
   /* live session */
   active: FocusSession | null;
   completion: Completion | null;
+  /** Saved pre-session timer choices (mode, countdown minutes, Pomodoro lengths, label). */
+  timerSettings: TimerSettings;
 };
 
 /* -------------------------------------------------------------------------- */
 /* Defaults                                                                    */
 /* -------------------------------------------------------------------------- */
 
-const POMODORO_DEFAULT = { focusMin: 25, shortBreakMin: 5, longBreakMin: 15 };
-export const DEFAULT_COUNTDOWN_MIN = 45;
+export const DEFAULT_COUNTDOWN_MIN = DEFAULT_TIMER_SETTINGS.countdownMin;
 
 export const initialState: AppState = {
   strictLock: true,
@@ -276,6 +287,7 @@ export const initialState: AppState = {
   dailyFocus: {},
   active: null,
   completion: null,
+  timerSettings: DEFAULT_TIMER_SETTINGS,
 };
 
 /* -------------------------------------------------------------------------- */
@@ -368,6 +380,7 @@ function mergeSaved(saved: Partial<AppState>): AppState {
     stamps,
     active,
     completion: saved.completion ?? null,
+    timerSettings: sanitizeTimerSettings(saved.timerSettings, DEFAULT_TIMER_SETTINGS),
   };
 }
 
@@ -394,9 +407,9 @@ export { formatClock, formatDuration } from '@/utils/time';
 /* -------------------------------------------------------------------------- */
 
 type AppActions = {
-  startSession: (mode: string, timerMode?: TimerMode) => void;
+  startSession: (mode?: string, timerMode?: TimerMode, overrides?: TimerSettingsOverrides) => void;
   setTimerMode: (mode: TimerMode) => void;
-  adjustPomodoro: (key: keyof typeof POMODORO_DEFAULT, delta: number) => void;
+  adjustPomodoro: (key: keyof PomodoroConfig, delta: number) => void;
   toggleRunning: () => void;
   finishSession: () => void;
   abandonSession: () => void;
@@ -444,37 +457,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [state.active?.running]);
 
   const actions: AppActions = {
-    startSession(mode, timerMode = 'Countdown') {
-      const pomo = state.active?.pomodoro ?? POMODORO_DEFAULT;
+    startSession(mode, timerMode, overrides) {
       setState((prev) => {
-        const base = {
-          mode,
-          running: true,
-          phase: 'Focus' as Phase,
-          cycle: 1,
-          lastTick: Date.now(),
-          pomodoro: prev.active?.pomodoro ?? POMODORO_DEFAULT,
-        };
-        if (timerMode === 'Stopwatch') {
-          return {
-            ...prev,
-            completion: null,
-            active: { ...base, timerMode, secondsLeft: 0, totalSeconds: 0, pomodoro: pomo },
-          };
-        }
-        if (timerMode === 'Pomodoro') {
-          const secs = pomo.focusMin * 60;
-          return {
-            ...prev,
-            completion: null,
-            active: { ...base, timerMode, secondsLeft: secs, totalSeconds: secs, pomodoro: pomo },
-          };
-        }
-        const secs = DEFAULT_COUNTDOWN_MIN * 60;
+        const settings = sanitizeTimerSettings(
+          {
+            ...prev.timerSettings,
+            ...(overrides ?? {}),
+            pomodoro: { ...prev.timerSettings.pomodoro, ...(overrides?.pomodoro ?? {}) },
+          },
+          prev.timerSettings,
+        );
+        const tm = timerMode ?? settings.mode;
+        const label = mode && mode.trim() ? mode.trim() : settings.focusLabel;
         return {
           ...prev,
+          timerSettings: { ...settings, mode: tm, focusLabel: label.slice(0, 32) },
           completion: null,
-          active: { ...base, timerMode, secondsLeft: secs, totalSeconds: secs, pomodoro: pomo },
+          active: createSession(label, tm, settings, Date.now()),
         };
       });
     },
@@ -488,33 +487,36 @@ export function AppProvider({ children }: { children: ReactNode }) {
               : current.totalSeconds - current.secondsLeft;
           if (done >= 60 || current.cycle > 1 || current.phase !== 'Focus') return prev;
         }
-        const pomo = prev.active?.pomodoro ?? POMODORO_DEFAULT;
-        const base = {
-          mode: prev.active?.mode ?? 'Focus Session',
-          timerMode: mode,
-          running: true,
-          phase: 'Focus' as Phase,
-          cycle: 1,
-          lastTick: Date.now(),
-          pomodoro: pomo,
+        const settings: TimerSettings = { ...prev.timerSettings, mode };
+        return {
+          ...prev,
+          timerSettings: settings,
+          completion: null,
+          active: createSession(
+            prev.active?.mode ?? settings.focusLabel,
+            mode,
+            settings,
+            Date.now(),
+          ),
         };
-        if (mode === 'Stopwatch') {
-          return { ...prev, completion: null, active: { ...base, secondsLeft: 0, totalSeconds: 0 } };
-        }
-        const secs =
-          (mode === 'Pomodoro' ? pomo.focusMin : DEFAULT_COUNTDOWN_MIN) * 60;
-        return { ...prev, completion: null, active: { ...base, secondsLeft: secs, totalSeconds: secs } };
       });
     },
     adjustPomodoro(key, delta) {
       setState((prev) => {
-        const current = prev.active?.pomodoro ?? POMODORO_DEFAULT;
-        const pomodoro = {
-          ...current,
-          [key]: Math.max(1, Math.min(90, current[key] + delta)),
+        const current = prev.active?.pomodoro ?? prev.timerSettings.pomodoro ?? DEFAULT_POMODORO;
+        const limits = pomodoroLimits(key);
+        const nextValue = Math.max(limits.min, Math.min(limits.max, current[key] + delta));
+        const pomodoro = { ...current, [key]: nextValue };
+        const timerSettings: TimerSettings = {
+          ...prev.timerSettings,
+          pomodoro: { ...prev.timerSettings.pomodoro, [key]: nextValue },
         };
         if (!prev.active || prev.active.timerMode !== 'Pomodoro') {
-          return { ...prev, active: prev.active ? { ...prev.active, pomodoro } : null };
+          return {
+            ...prev,
+            timerSettings,
+            active: prev.active ? { ...prev.active, pomodoro } : null,
+          };
         }
         const a = prev.active;
         const secs =
@@ -523,7 +525,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
             : a.phase === 'Short Break'
               ? pomodoro.shortBreakMin
               : pomodoro.longBreakMin) * 60;
-        return { ...prev, active: { ...a, pomodoro, secondsLeft: secs, totalSeconds: secs } };
+        return {
+          ...prev,
+          timerSettings,
+          active: { ...a, pomodoro, secondsLeft: secs, totalSeconds: secs },
+        };
       });
     },
     toggleRunning() {
