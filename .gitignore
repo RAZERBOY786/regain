@@ -7,7 +7,6 @@ node_modules/
 .expo/
 dist/
 web-build/
-expo-env.d.ts
 
 # Native
 .kotlin/
@@ -38,9 +37,8 @@ yarn-error.*
 
 example
 
-# generated native folders
+# native ios folder (generated when building for iOS)
 /ios
-/android
 
 # module native build artifacts
 modules/**/android/build/
