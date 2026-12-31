@@ -161,7 +161,7 @@ export default function PlannerScreen() {
         />
         <SettingRow
           icon="lightbulb"
-          iconColor={Palette.secondary}
+          iconColor={Palette.primary}
           label="Lock goal to exam prep"
           value={examGoalLink}
           onValueChange={setExamGoalLink}
@@ -251,7 +251,7 @@ export default function PlannerScreen() {
                 </Pill>
               </View>
               <View style={styles.sessionRule}>
-                <Icon name="shieldLock" size={14} color={Palette.secondary} />
+                <Icon name="shieldLock" size={14} color={Palette.onSecondaryContainer} />
                 <ThemedText variant="labelSm" color={Palette.onSecondaryContainer}>
                   Auto rule: {session.rule}
                 </ThemedText>
@@ -473,7 +473,7 @@ export default function PlannerScreen() {
         <Card style={styles.innerCard}>
           <SettingRow
             icon="bellOff"
-            iconColor={Palette.secondary}
+            iconColor={Palette.primary}
             label="Mute non-essential apps"
             subtitle="Instagram, Snapchat &amp; YouTube"
             value={autoMute}
@@ -548,7 +548,7 @@ const styles = StyleSheet.create({
   daysInput: {
     width: 52,
     textAlign: 'center',
-    color: Palette.secondary,
+    color: Palette.onSurface,
     fontFamily: 'RedHatMono',
     fontSize: 18,
     fontWeight: '700',

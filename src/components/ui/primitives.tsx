@@ -68,6 +68,12 @@ const GlowSources = {
   crimson: require('@/assets/images/glow-crimson.png'),
 };
 
+const GlowTints: Record<GlowTone, string> = {
+  violet: CLAY.apricot,
+  mint: CLAY.berry,
+  crimson: CLAY.berry,
+};
+
 export function Glow({
   tone = 'violet',
   size = 288,
@@ -82,6 +88,7 @@ export function Glow({
   return (
     <Image
       source={GlowSources[tone]}
+      tintColor={GlowTints[tone]}
       contentFit="contain"
       pointerEvents="none"
       style={{
@@ -412,8 +419,8 @@ export function Toggle({
         {
           width: trackWidth,
           height: trackHeight,
-          backgroundColor: value ? onTrack : '#EBE1D3',
-          borderColor: value ? onTrack : '#D8CABB',
+          backgroundColor: value ? onTrack : '#F1D4D2',
+          borderColor: value ? onTrack : '#D49A9E',
         },
       ]}>
       <Animated.View
@@ -497,8 +504,8 @@ export function Button({
         styles.button,
         {
           backgroundColor: colors.bg,
-          borderBottomColor: isTertiary ? 'rgba(214,202,187,0.62)' : 'rgba(0,0,0,0.18)',
-          borderRightColor: isTertiary ? 'rgba(214,202,187,0.40)' : 'rgba(0,0,0,0.10)',
+          borderBottomColor: isTertiary ? 'rgba(190,110,120,0.36)' : 'rgba(0,0,0,0.18)',
+          borderRightColor: isTertiary ? 'rgba(190,110,120,0.22)' : 'rgba(0,0,0,0.10)',
           borderTopColor: isTertiary ? '#FFFFFF' : 'rgba(255,255,255,0.45)',
           borderLeftColor: isTertiary ? '#FFFFFF' : 'rgba(255,255,255,0.30)',
           paddingVertical: isTertiary ? Space.sm : Space.lg,
@@ -553,7 +560,6 @@ export function Segmented<T extends string>({
   value: T;
   onChange: (value: T) => void;
 }) {
-  const accent = useAccent();
   return (
     <View style={styles.segmented}>
       {options.map((option) => {
@@ -568,14 +574,14 @@ export function Segmented<T extends string>({
               styles.segmentItem,
               {
                 backgroundColor: selected
-                  ? accent.primaryContainer
+                  ? Palette.secondaryContainer
                   : Palette.surfaceHigh,
-                borderColor: selected ? accent.primary : Palette.outlineVariant,
+                borderColor: selected ? Palette.onSecondary : Palette.outlineVariant,
               },
             ]}>
             <ThemedText
               variant="labelMd"
-              color={selected ? accent.onPrimaryContainer : Palette.onSurfaceVariant}>
+              color={selected ? Palette.onSecondaryContainer : Palette.onSurfaceVariant}>
               {option}
             </ThemedText>
           </Pressable>
@@ -649,7 +655,7 @@ export function ActionTile({
   const theme = useAccent();
   const accent = {
     default: theme.primary,
-    mint: Palette.secondary,
+    mint: Palette.primary,
     violet: theme.onPrimaryContainer,
     crimson: Palette.error,
   }[tone];
@@ -829,8 +835,8 @@ const styles = StyleSheet.create({
     borderRightWidth: 3,
     borderTopColor: 'rgba(255,255,255,0.95)',
     borderLeftColor: 'rgba(255,255,255,0.85)',
-    borderBottomColor: 'rgba(214,202,187,0.78)',
-    borderRightColor: 'rgba(214,202,187,0.52)',
+    borderBottomColor: 'rgba(190, 110, 120, 0.42)',
+    borderRightColor: 'rgba(190, 110, 120, 0.24)',
     shadowColor: CLAY.shadowDark,
     shadowOffset: { width: 4, height: 8 },
     shadowOpacity: 0.35,
@@ -850,8 +856,8 @@ const styles = StyleSheet.create({
     borderRightWidth: 2,
     borderTopColor: 'rgba(255,255,255,0.9)',
     borderLeftColor: 'rgba(255,255,255,0.8)',
-    borderBottomColor: 'rgba(214,202,187,0.72)',
-    borderRightColor: 'rgba(214,202,187,0.45)',
+    borderBottomColor: 'rgba(190, 110, 120, 0.34)',
+    borderRightColor: 'rgba(190, 110, 120, 0.20)',
     alignSelf: 'flex-start',
   },
   toggleTrack: {
@@ -891,7 +897,7 @@ const styles = StyleSheet.create({
   progressTrack: {
     width: '100%',
     borderRadius: Radius.full,
-    backgroundColor: '#E8DDD0',
+    backgroundColor: '#F7E7E4',
     overflow: 'hidden',
   },
   progressFill: {

@@ -124,7 +124,7 @@ function CompactSwitchRow({
         <Text style={styles.switchRowLabel}>{label}</Text>
         {subtitle ? <Text style={styles.switchRowSub}>{subtitle}</Text> : null}
       </View>
-      <View style={[styles.miniTrack, { backgroundColor: active ? color : '#EBE1D3' }]}>
+      <View style={[styles.miniTrack, { backgroundColor: active ? color : '#D69398' }]}>
         <View style={[styles.miniKnob, { alignSelf: active ? 'flex-end' : 'flex-start' }]} />
       </View>
     </Pressable>
@@ -175,7 +175,7 @@ function ShieldChip({
       onPress={onToggle}
       style={({ pressed }) => [
         styles.shieldChip,
-        selected && { backgroundColor: '#E7F8F0', borderColor: CLAY.emerald },
+        selected && { backgroundColor: CLAY.almond, borderColor: CLAY.emerald },
         pressed && { opacity: 0.85 },
       ]}>
       <Text
@@ -523,8 +523,8 @@ export function FocusSetup() {
         {/* 2. Whole-App Blocking During Session */}
         <ClayCard>
           <View style={styles.sectionHead}>
-            <View style={[styles.sectionIconBox, { backgroundColor: '#EEF2FF' }]}>
-              <Icon name="shieldLock" size={20} color={CLAY.indigo} />
+            <View style={[styles.sectionIconBox, { backgroundColor: CLAY.almond }]}>
+              <Icon name="shieldLock" size={20} color={CLAY.text} />
             </View>
             <View style={styles.sectionHeadText}>
               <Text style={styles.sectionTitle}>Block apps when timer starts</Text>
@@ -568,12 +568,12 @@ export function FocusSetup() {
                   onPress={() => togglePresetApp(key)}
                   style={({ pressed }) => [
                     styles.presetAppChip,
-                    selected && { backgroundColor: '#EEF2FF', borderColor: CLAY.indigo },
+                    selected && { backgroundColor: CLAY.almond, borderColor: CLAY.indigo },
                     pressed && { opacity: 0.85 },
                   ]}>
                   <AppIcon pkg={pkg} label={label} size={24} />
                   <Text
-                    style={[styles.presetAppLabel, selected && { color: CLAY.indigo }]}
+                    style={[styles.presetAppLabel, selected && { color: CLAY.text }]}
                     numberOfLines={1}>
                     {label}
                   </Text>
@@ -598,7 +598,7 @@ export function FocusSetup() {
             }}
             style={({ pressed }) => [styles.navRow, pressed && { backgroundColor: CLAY.surfacePressed }]}>
             <View style={styles.navIconBox}>
-              <Icon name="add" size={20} color={CLAY.indigo} />
+              <Icon name="add" size={20} color={CLAY.text} />
             </View>
             <View style={styles.navRowText}>
               <Text style={styles.navRowTitle}>More apps & games</Text>
@@ -617,8 +617,8 @@ export function FocusSetup() {
         {/* 3. Content Shields */}
         <ClayCard>
           <View style={styles.sectionHead}>
-            <View style={[styles.sectionIconBox, { backgroundColor: '#E7F8F0' }]}>
-              <Icon name="movieOff" size={20} color={CLAY.emeraldDark} />
+            <View style={[styles.sectionIconBox, { backgroundColor: CLAY.almond }]}>
+              <Icon name="movieOff" size={20} color={CLAY.text} />
             </View>
             <View style={styles.sectionHeadText}>
               <Text style={styles.sectionTitle}>Reels, Shorts & DM shields</Text>
@@ -755,7 +755,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#E7DDD0',
+    borderColor: CLAY.almondDeep,
     elevation: 2,
   },
   headerText: {
@@ -852,7 +852,7 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#EAE0D2',
+    borderColor: CLAY.almondDeep,
   },
   clockPreviewTime: {
     fontFamily: FontFamily.mono,
@@ -878,7 +878,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     backgroundColor: CLAY.bg,
     borderWidth: 1.5,
-    borderColor: '#E7DDD0',
+    borderColor: CLAY.almondDeep,
   },
   smallChipText: {
     fontSize: 12.5,
@@ -913,7 +913,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     backgroundColor: CLAY.bg,
     borderWidth: 1.5,
-    borderColor: '#E7DDD0',
+    borderColor: CLAY.almondDeep,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -924,7 +924,7 @@ const styles = StyleSheet.create({
     fontFamily: FontFamily.mono,
     fontSize: 24,
     fontWeight: '700',
-    color: CLAY.indigo,
+    color: CLAY.text,
     minWidth: 52,
     textAlign: 'center',
     paddingVertical: 0,
@@ -984,7 +984,7 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: 1,
-    backgroundColor: '#EDE4D7',
+    backgroundColor: '#EAC6C8',
     marginVertical: 16,
   },
   labelChip: {
@@ -1076,7 +1076,7 @@ const styles = StyleSheet.create({
     backgroundColor: CLAY.bg,
     borderRadius: 16,
     borderWidth: 1.5,
-    borderColor: '#E7DDD0',
+    borderColor: CLAY.almondDeep,
     paddingHorizontal: 10,
     paddingVertical: 10,
     gap: 7,
@@ -1124,7 +1124,7 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 11,
-    backgroundColor: '#EEF2FF',
+    backgroundColor: CLAY.almond,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1144,7 +1144,7 @@ const styles = StyleSheet.create({
   chooseLink: {
     fontSize: 13,
     fontWeight: '800',
-    color: CLAY.indigo,
+    color: CLAY.text,
   },
   footnote: {
     fontSize: 11,
@@ -1166,7 +1166,7 @@ const styles = StyleSheet.create({
     backgroundColor: CLAY.bg,
     borderRadius: 16,
     borderWidth: 1.5,
-    borderColor: '#E7DDD0',
+    borderColor: CLAY.almondDeep,
     paddingHorizontal: 11,
     paddingVertical: 11,
     gap: 6,
@@ -1179,15 +1179,15 @@ const styles = StyleSheet.create({
   },
   permBanner: {
     marginTop: 10,
-    backgroundColor: '#FFF3F0',
+    backgroundColor: '#F4D6D4',
     borderRadius: 14,
     padding: 10,
     borderWidth: 1,
-    borderColor: '#FED7CC',
+    borderColor: CLAY.almondDeep,
   },
   permBannerText: {
     fontSize: 12,
-    color: '#B42318',
+    color: CLAY.plum,
     fontWeight: '600',
   },
   footer: {
@@ -1195,7 +1195,7 @@ const styles = StyleSheet.create({
     paddingTop: 10,
     backgroundColor: CLAY.bg,
     borderTopWidth: 1,
-    borderTopColor: '#E5DACB',
+    borderTopColor: '#E7C0C2',
     gap: 10,
   },
   footerSummary: {

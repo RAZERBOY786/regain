@@ -9,7 +9,7 @@ import {
   ThemedText,
 } from '@/components/ui/primitives';
 import { Glass, Palette, Radius, Space } from '@/constants/design';
-import { useAppState, type ThemeName } from '@/store/app-store';
+import { THEME_ACCENTS, useAppState, type ThemeName } from '@/store/app-store';
 
 const Nudges = [
   'One focus block at a time. Reels can wait.',
@@ -19,9 +19,9 @@ const Nudges = [
 ];
 
 const Themes = [
-  { name: 'Obsidian', color: Palette.primary },
-  { name: 'Mint', color: Palette.secondary },
-  { name: 'Crimson', color: Palette.error },
+  { name: 'Obsidian' as ThemeName, label: 'Berry', color: THEME_ACCENTS.Obsidian.primary },
+  { name: 'Mint' as ThemeName, label: 'Plum', color: THEME_ACCENTS.Mint.primary },
+  { name: 'Crimson' as ThemeName, label: 'Wine', color: THEME_ACCENTS.Crimson.primary },
 ];
 
 export default function RewardsScreen() {
@@ -88,7 +88,7 @@ export default function RewardsScreen() {
                     },
                   ]}>
                   <View style={[styles.themeSwatch, { backgroundColor: item.color }]} />
-                  <ThemedText variant="labelMd">{item.name}</ThemedText>
+                  <ThemedText variant="labelMd">{item.label}</ThemedText>
                 </Pressable>
               );
             })}
@@ -122,9 +122,9 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: Radius.lg,
-    backgroundColor: Palette.primaryContainer,
+    backgroundColor: Palette.secondaryContainer,
     borderWidth: 1,
-    borderColor: Palette.primary,
+    borderColor: Palette.onSecondary,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -166,7 +166,7 @@ export default function RulesScreen() {
           <View style={styles.appHeader}>
             <View style={styles.appIdentity}>
               <View
-                style={[styles.appIconBox, { backgroundColor: Palette.primaryContainer }]}>
+                style={[styles.appIconBox, { backgroundColor: Palette.secondaryContainer }]}>
                 <Icon name="camera" size={20} color={Palette.onPrimaryContainer} />
               </View>
               <View style={styles.appNames}>
@@ -367,7 +367,7 @@ export default function RulesScreen() {
         <Card style={styles.innerCard}>
           <SettingRow
             icon="shieldLock"
-            iconColor={Palette.secondary}
+            iconColor={Palette.primary}
             label="Block apps during focus"
             subtitle={
               focusAppShield
@@ -632,7 +632,7 @@ const styles = StyleSheet.create({
     marginTop: Space.sm,
     paddingTop: Space.md,
     borderTopWidth: 1,
-    borderTopColor: '#EFE8DC',
+    borderTopColor: '#E7C3C5',
   },
   header: {
     flexDirection: 'row',
@@ -702,7 +702,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: Space.md,
-    backgroundColor: 'rgba(5, 150, 105, 0.10)',
+    backgroundColor: Glass.mintHighlight,
     borderWidth: 1,
     borderColor: Palette.secondary,
     borderRadius: Radius.md,

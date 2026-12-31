@@ -162,8 +162,8 @@ export default function InterceptionScreen() {
         {friction === 'delay' ? (
           <Card style={styles.frictionCard}>
             <View style={styles.frictionHeader}>
-              <Icon name="bolt" size={18} color={Palette.secondary} />
-              <ThemedText variant="labelMd" color={Palette.secondary}>
+              <Icon name="bolt" size={18} color={Palette.primary} />
+              <ThemedText variant="labelMd" color={Palette.primary}>
                 Breathe before scrolling · {delayLeft}s
               </ThemedText>
             </View>
@@ -317,7 +317,7 @@ const styles = StyleSheet.create({
     width: 96,
     height: 96,
     borderRadius: 48,
-    backgroundColor: 'rgba(225, 29, 72, 0.10)',
+    backgroundColor: Palette.errorContainer,
     borderWidth: 1,
     borderColor: Palette.error,
     alignItems: 'center',

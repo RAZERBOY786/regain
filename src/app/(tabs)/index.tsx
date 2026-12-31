@@ -125,7 +125,7 @@ export default function HomeScreen() {
           ? 'SHIELD ON'
           : 'READY';
   const statusColor =
-    engineMissing || a11yOff ? CLAY.coral : focusActive || shieldsOn ? CLAY.emerald : '#DDD0C0';
+    engineMissing || a11yOff ? CLAY.coral : focusActive || shieldsOn ? CLAY.emerald : '#7D4E62';
   const streakLabel = state.streakDays > 0 ? `${state.streakDays} day streak` : 'No streak yet';
 
   return (
@@ -138,7 +138,7 @@ export default function HomeScreen() {
             <Text style={styles.brandSub}>{streakLabel}</Text>
           </View>
           <View style={[styles.statusPill, { backgroundColor: statusColor }]}>
-            <View style={[styles.statusDot, { backgroundColor: '#F8FAFC' }]} />
+            <View style={[styles.statusDot, { backgroundColor: '#FFFFFF' }]} />
             <Text style={styles.statusPillText}>{statusLabel}</Text>
           </View>
         </View>
@@ -175,8 +175,8 @@ export default function HomeScreen() {
                   : `${state.timerSettings.mode === 'Stopwatch' ? 'Stopwatch' : state.timerSettings.mode === 'Pomodoro' ? `${state.timerSettings.pomodoro.focusMin}/${state.timerSettings.pomodoro.shortBreakMin} Pomodoro` : `${state.timerSettings.countdownMin}m Countdown`} · set timer & blocks first`}
               </Text>
             </View>
-            <View style={[styles.heroBadge, { backgroundColor: state.active ? CLAY.indigo : CLAY.emerald }]}>
-              <Text style={styles.heroBadgeText}>
+            <View style={[styles.heroBadge, { backgroundColor: state.active ? CLAY.indigo : CLAY.apricot }]}>
+              <Text style={[styles.heroBadgeText, { color: state.active ? '#FFFFFF' : CLAY.plum }]}>
                 {state.active
                   ? formatClock(state.active.secondsLeft)
                   : state.timerSettings.mode === 'Stopwatch'
@@ -495,8 +495,8 @@ const styles = StyleSheet.create({
     borderRightWidth: 2,
     borderTopColor: '#FFFFFF',
     borderLeftColor: '#FFFFFF',
-    borderBottomColor: '#DDD0C0',
-    borderRightColor: '#E7DDD0',
+    borderBottomColor: '#DDA6AA',
+    borderRightColor: '#ECC8CA',
     elevation: 3,
   },
   pickAppsTitle: {
@@ -524,7 +524,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   eyebrow: { fontSize: 11, fontWeight: '800', letterSpacing: 1.4, color: CLAY.textMuted, marginBottom: 6 },
-  brand: { fontSize: 34, fontWeight: '900', color: CLAY.brown, letterSpacing: -1, lineHeight: 38 },
+  brand: { fontSize: 34, fontWeight: '900', color: CLAY.plum, letterSpacing: -1, lineHeight: 38 },
   brandSub: { fontSize: 13, color: CLAY.textMuted, marginTop: 8, fontWeight: '700' },
   statusPill: {
     flexDirection: 'row',
@@ -541,7 +541,7 @@ const styles = StyleSheet.create({
   statusDot: { width: 7, height: 7, borderRadius: 4 },
   statusPillText: { color: '#FFFFFF', fontSize: 12, fontWeight: '800', letterSpacing: 0.8 },
   banner: {
-    backgroundColor: '#FEE2E2',
+    backgroundColor: '#F4D6D4',
     borderRadius: 20,
     padding: 14,
     marginBottom: 14,
@@ -551,11 +551,11 @@ const styles = StyleSheet.create({
     borderRightWidth: 2,
     borderTopColor: '#FFFFFF',
     borderLeftColor: '#FFFFFF',
-    borderBottomColor: '#FCA5A5',
-    borderRightColor: '#FECACA',
+    borderBottomColor: '#CE8A90',
+    borderRightColor: '#E6B4B7',
   },
-  bannerTitle: { color: '#991B1B', fontWeight: '800', fontSize: 14 },
-  bannerBody: { color: '#B91C1C', marginTop: 4, fontSize: 12, lineHeight: 17 },
+  bannerTitle: { color: CLAY.plum, fontWeight: '800', fontSize: 14 },
+  bannerBody: { color: CLAY.text, marginTop: 4, fontSize: 12, lineHeight: 17 },
   heroCard: { marginBottom: 16, padding: 22 },
   heroTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 14 },
   heroEyebrow: { fontSize: 11, fontWeight: '800', letterSpacing: 1.2, color: CLAY.textMuted, marginBottom: 6 },
@@ -586,8 +586,8 @@ const styles = StyleSheet.create({
     borderRightWidth: 2,
     borderTopColor: '#FFFFFF',
     borderLeftColor: '#FFFFFF',
-    borderBottomColor: '#DDD0C0',
-    borderRightColor: '#E7DDD0',
+    borderBottomColor: '#DDA6AA',
+    borderRightColor: '#ECC8CA',
   },
   secondaryActionText: { color: CLAY.text, fontWeight: '800', fontSize: 14 },
   statsRow: { flexDirection: 'row', gap: 10, marginBottom: 22 },
@@ -604,8 +604,8 @@ const styles = StyleSheet.create({
     borderRightWidth: 2,
     borderTopColor: '#FFFFFF',
     borderLeftColor: '#FFFFFF',
-    borderBottomColor: '#DDD0C0',
-    borderRightColor: '#E7DDD0',
+    borderBottomColor: '#DDA6AA',
+    borderRightColor: '#ECC8CA',
   },
   statPillValue: { fontSize: 18, fontWeight: '900', color: CLAY.text, letterSpacing: -0.3 },
   statPillLabel: { fontSize: 11, fontWeight: '700', color: CLAY.textMuted, marginTop: 4, textTransform: 'uppercase', letterSpacing: 0.5 },

@@ -22,6 +22,19 @@ if (ErrorUtilsAny?.setGlobalHandler) {
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
+const FocusNavTheme = {
+  ...DefaultTheme,
+  colors: {
+    ...DefaultTheme.colors,
+    primary: CLAY.berry,
+    background: CLAY.bg,
+    card: CLAY.surface,
+    text: CLAY.text,
+    border: CLAY.almondDeep,
+    notification: CLAY.apricot,
+  },
+};
+
 export default function RootLayout() {
   const [fontsLoaded, fontsError] = useFonts([
     {
@@ -64,7 +77,7 @@ export default function RootLayout() {
   }
 
   return (
-    <ThemeProvider value={DefaultTheme}>
+    <ThemeProvider value={FocusNavTheme}>
       <StatusBar style="dark" />
       <AppProvider>
       <BlockerSync />

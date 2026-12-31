@@ -252,7 +252,7 @@ export default function RoomsScreen() {
                 <ThemedText variant="labelSm" color={Palette.onSurfaceVariant}>
                   You
                 </ThemedText>
-                <ThemedText variant="headlineSm" color={Palette.secondary}>
+                <ThemedText variant="headlineSm" color={Palette.onSurface}>
                   {state.streakDays}d
                 </ThemedText>
               </View>

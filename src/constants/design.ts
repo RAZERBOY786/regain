@@ -1,46 +1,45 @@
 /**
- * FocusShield — Cobalt Paper Light Design System
- * Light palette spec: cool paper-slate ground, crisp white cards,
- * Electric Cobalt primary, Sharp Emerald streaks, Crisp Crimson alerts.
+ * FocusShield — Blush & Plum Design System
+ * Palette: #E8BCB9 (blush), #F39F5A (apricot), #AE445A (berry), #662549 (plum).
  */
 
 import { Platform, type TextStyle } from 'react-native';
 
 export const Palette = {
-  primary: '#2563EB',
-  primaryLight: '#60A5FA',
-  onPrimary: '#FFFFFF',
-  primaryContainer: '#EFF6FF',
-  onPrimaryContainer: '#1D4ED8',
+  primary: '#AE445A', // Berry — primary buttons, active cells, accent text
+  primaryLight: '#F39F5A', // Apricot — gradient & highlight accent
+  onPrimary: '#FFFFFF', // White on berry: 5.56:1
+  primaryContainer: '#E8BCB9', // Blush exact — selected chips, badges, icon tiles
+  onPrimaryContainer: '#662549', // Plum on blush: 6.40:1
 
-  secondary: '#059669',
-  onSecondary: '#FFFFFF',
-  secondaryContainer: '#ECFDF5',
-  onSecondaryContainer: '#047857',
+  secondary: '#F39F5A', // Apricot exact — bars, secondary fills, mint toggle track
+  onSecondary: '#662549', // Plum on apricot: 5.15:1
+  secondaryContainer: '#F39F5A', // Apricot exact — selected secondary chips/pills
+  onSecondaryContainer: '#662549', // Plum on apricot: 5.15:1
 
-  error: '#E11D48',
-  onError: '#FFFFFF',
-  errorContainer: '#FFF1F2',
-  onErrorContainer: '#BE123C',
+  error: '#662549', // Plum — lock/destructive accents and icons
+  onError: '#FFFFFF', // White thumb on plum track: 10.90:1
+  errorContainer: '#F4D6D4', // Soft blush-rose tint
+  onErrorContainer: '#662549', // Plum on soft blush: ~7.9:1
 
-  surface: '#F4F5F7',
-  surfaceLow: '#FAFBFD',
-  surfaceContainer: '#FFFFFF',
-  surfaceHigh: '#F1F5F9',
-  surfaceHighest: '#E8EDF4',
-  onSurface: '#0F172A',
-  onSurfaceVariant: '#475569',
-  outline: '#94A3B8',
-  outlineVariant: '#E2E8F0',
+  surface: '#E8BCB9',
+  surfaceLow: '#FDF7F5',
+  surfaceContainer: '#FCF4F2',
+  surfaceHigh: '#F1D6D3',
+  surfaceHighest: '#E8BCB9',
+  onSurface: '#662549',
+  onSurfaceVariant: '#683046',
+  outline: '#C97F8B',
+  outlineVariant: '#E5B8BC',
 } as const;
 
-/** Semi-transparent surfaces (cards/nav float over the paper-slate ground) */
+/** Semi-transparent surfaces (cards/nav float over the blush ground) */
 export const Glass = {
-  card: 'rgba(255, 255, 255, 0.92)',
-  nav: 'rgba(255, 255, 255, 0.96)',
-  overlay: 'rgba(255, 241, 242, 0.98)',
-  mintHighlight: 'rgba(5, 150, 105, 0.10)',
-  violetBar: 'rgba(37, 99, 235, 0.75)',
+  card: 'rgba(252, 244, 242, 0.94)',
+  nav: 'rgba(252, 244, 242, 0.97)',
+  overlay: 'rgba(232, 188, 185, 0.96)',
+  mintHighlight: 'rgba(243, 159, 90, 0.22)',
+  violetBar: 'rgba(174, 68, 90, 0.78)',
 } as const;
 
 export const Space = {

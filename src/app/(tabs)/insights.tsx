@@ -21,8 +21,8 @@ const Days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const TriggerMeta: { label: string; key: TriggerKey; color: string }[] = [
   { label: 'Pure Habit', key: 'habit', color: Palette.primary },
   { label: 'Boredom', key: 'boredom', color: Palette.secondary },
-  { label: 'Stuck on problem', key: 'stuck', color: Palette.primaryLight },
-  { label: 'Stress', key: 'stress', color: Palette.error },
+  { label: 'Stuck on problem', key: 'stuck', color: Palette.onSurface },
+  { label: 'Stress', key: 'stress', color: Palette.outline },
 ];
 
 function currentWeekLabel(): string {
@@ -73,7 +73,7 @@ export default function InsightsScreen() {
     {
       category: 'Productive',
       hours: formatDuration(productive),
-      color: Palette.secondary,
+      color: Palette.primary,
       percent: productive / totalCategory,
     },
     {
@@ -85,7 +85,7 @@ export default function InsightsScreen() {
     {
       category: 'Other',
       hours: formatDuration(other),
-      color: Palette.onPrimaryContainer,
+      color: Palette.onSurfaceVariant,
       percent: other / totalCategory,
     },
   ];
@@ -105,7 +105,7 @@ export default function InsightsScreen() {
 
       {/* Summary metrics */}
       <View style={styles.statRow}>
-        <StatCard label="Time Saved" value={`${state.earnedMinutes}m`} color={Palette.secondary} />
+        <StatCard label="Time Saved" value={`${state.earnedMinutes}m`} color={Palette.primary} />
         <StatCard label="Urges Blocked" value={String(totalUrges)} color={Palette.onSurface} />
         <StatCard label="Focus Score" value={focusScore} color={Palette.onPrimaryContainer} />
       </View>

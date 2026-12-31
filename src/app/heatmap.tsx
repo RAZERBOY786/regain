@@ -19,15 +19,15 @@ const TimeBlocks = ['Morning', 'Afternoon', 'Evening', 'Night'];
 const TriggerMeta: { key: TriggerKey; color: string }[] = [
   { key: 'habit', color: Palette.primary },
   { key: 'boredom', color: Palette.secondary },
-  { key: 'stuck', color: Palette.primaryLight },
-  { key: 'stress', color: Palette.error },
+  { key: 'stuck', color: Palette.onSurface },
+  { key: 'stress', color: Palette.outline },
 ];
 
 function intensityStyle(count: number) {
   if (count === 0) return { backgroundColor: Palette.surfaceHigh, borderColor: Palette.outlineVariant };
   if (count <= 1) return { backgroundColor: Palette.primaryContainer, borderColor: Palette.primary };
-  if (count <= 3) return { backgroundColor: 'rgba(37, 99, 235, 0.45)', borderColor: Palette.primary };
-  return { backgroundColor: Palette.errorContainer, borderColor: Palette.error };
+  if (count <= 3) return { backgroundColor: Palette.secondary, borderColor: Palette.secondary };
+  return { backgroundColor: Palette.primary, borderColor: Palette.primary };
 }
 
 export default function HeatmapScreen() {
@@ -111,7 +111,7 @@ export default function HeatmapScreen() {
                   ]}>
                   <ThemedText
                     variant="labelSm"
-                    color={count > 3 ? Palette.onErrorContainer : Palette.onSurface}>
+                    color={count > 3 ? Palette.onPrimary : Palette.onSurface}>
                     {count > 0 ? String(count) : ''}
                   </ThemedText>
                 </Pressable>

@@ -64,7 +64,7 @@ export default function DetoxScreen() {
         <Card style={styles.card}>
           <SettingRow
             icon="taper"
-            iconColor={Palette.secondary}
+            iconColor={Palette.primary}
             label="Taper schedule active"
             subtitle="Tap a day to preview its allowance"
             value={taperActive}
@@ -83,7 +83,7 @@ export default function DetoxScreen() {
                   style={styles.taperColumn}>
                   <ThemedText
                     variant="labelSm"
-                    color={active ? Palette.secondary : Palette.onSurfaceVariant}>
+                    color={active ? Palette.primary : Palette.onSurfaceVariant}>
                     {item.minutes}m
                   </ThemedText>
                   <View style={styles.taperTrack}>

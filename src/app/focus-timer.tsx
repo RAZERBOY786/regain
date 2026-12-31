@@ -158,7 +158,7 @@ function ActiveSessionTimer({
       {/* Top Shield Status Badge + Timer Mode Selector */}
       <View style={styles.header}>
         <View style={styles.shieldBadge}>
-          <Icon name="shieldLock" size={16} color={Palette.secondary} />
+          <Icon name="shieldLock" size={16} color={Palette.primary} />
           <ThemedText variant="labelSm" style={styles.shieldBadgeText}>
             {shieldBadges || 'No active shields'}
           </ThemedText>
@@ -262,7 +262,7 @@ function ActiveSessionTimer({
             <ThemedText variant="labelSm" color={Palette.onSurfaceVariant}>
               Reward Progress
             </ThemedText>
-            <ThemedText variant="labelSm" color={Palette.secondary}>
+            <ThemedText variant="labelSm" color={Palette.primary}>
               +{state.earnedMinutes} min scroll time earned so far
             </ThemedText>
           </View>
@@ -285,7 +285,7 @@ function ActiveSessionTimer({
               accessibilityLabel={active.running ? 'Pause session' : 'Resume session'}
               onPress={actions.toggleRunning}
               style={[styles.lockedPause, { opacity: 1, backgroundColor: accent.primaryContainer }]}>
-              <Icon name={active.running ? 'pause' : 'play'} size={20} color={accent.primary} />
+              <Icon name={active.running ? 'pause' : 'play'} size={20} color={accent.onPrimaryContainer} />
             </Pressable>
           )}
 
@@ -348,7 +348,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Space.md,
     paddingVertical: Space.xs,
     borderRadius: Radius.full,
-    backgroundColor: 'rgba(255, 255, 255, 0.90)',
+    backgroundColor: 'rgba(252, 244, 242, 0.92)',
     borderWidth: 1,
     borderColor: Palette.outlineVariant,
     maxWidth: '100%',

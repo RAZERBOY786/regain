@@ -91,7 +91,7 @@ export default function ProfileScreen() {
   const urges = state.urgeGrid.flat().reduce((sum, n) => sum + n, 0);
   const profileStats = [
     { label: 'Total Focus', value: formatDuration(state.focusSeconds), color: Palette.onPrimaryContainer },
-    { label: 'Urges Logged', value: String(urges), color: Palette.secondary },
+    { label: 'Urges Logged', value: String(urges), color: Palette.primary },
     { label: 'Earned Scroll', value: `${state.earnedMinutes}m`, color: Palette.onSurface },
   ];
   return (
@@ -186,9 +186,9 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: Radius.lg,
-    backgroundColor: Palette.primaryContainer,
+    backgroundColor: Palette.secondaryContainer,
     borderWidth: 1,
-    borderColor: Palette.primary,
+    borderColor: Palette.onSecondary,
     alignItems: 'center',
     justifyContent: 'center',
   },

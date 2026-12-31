@@ -627,24 +627,24 @@ export type Accent = {
 
 export const THEME_ACCENTS: Record<ThemeName, Accent> = {
   Obsidian: {
-    primary: '#2563EB',
-    primaryLight: '#60A5FA',
-    primaryContainer: '#EFF6FF',
-    onPrimaryContainer: '#1D4ED8',
+    primary: '#AE445A', // Berry
+    primaryLight: '#F39F5A', // Apricot
+    primaryContainer: '#E8BCB9', // Blush
+    onPrimaryContainer: '#662549', // Plum
     glow: 'violet',
   },
   Mint: {
-    primary: '#059669',
-    primaryLight: '#34D399',
-    primaryContainer: '#ECFDF5',
-    onPrimaryContainer: '#047857',
+    primary: '#662549', // Plum
+    primaryLight: '#AE445A', // Berry
+    primaryContainer: '#F39F5A', // Apricot
+    onPrimaryContainer: '#662549', // Plum
     glow: 'mint',
   },
   Crimson: {
-    primary: '#E11D48',
-    primaryLight: '#FB7185',
-    primaryContainer: '#FFF1F2',
-    onPrimaryContainer: '#BE123C',
+    primary: '#8F2D44', // Deep berry (white text ~8:1)
+    primaryLight: '#F39F5A', // Apricot
+    primaryContainer: '#E8BCB9', // Blush
+    onPrimaryContainer: '#662549', // Plum
     glow: 'crimson',
   },
 };

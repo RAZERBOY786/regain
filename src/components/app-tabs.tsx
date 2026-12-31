@@ -39,7 +39,7 @@ type TabButtonProps = Omit<TabTriggerSlotProps, 'ref'> &
   };
 
 function TabButton({ isFocused, label, icon, activeIcon, ...props }: TabButtonProps) {
-  const color = isFocused ? CLAY.indigo : CLAY.textMuted;
+  const color = isFocused ? CLAY.berry : CLAY.textMuted;
   return (
     <Pressable
       {...props}
@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
     bottom: 12,
     zIndex: 100,
     elevation: 20,
-    backgroundColor: '#FBF6EF',
+    backgroundColor: CLAY.surface,
     borderRadius: 32,
     paddingVertical: 8,
     paddingHorizontal: 12,
@@ -109,8 +109,8 @@ const styles = StyleSheet.create({
     borderRightWidth: 2,
     borderTopColor: '#FFFFFF',
     borderLeftColor: '#FFFFFF',
-    borderBottomColor: '#C9B8A2',
-    borderRightColor: '#D8CABB',
+    borderBottomColor: '#D59AA0',
+    borderRightColor: '#E6BEC1',
   },  tabButton: {
     flex: 1,
     alignItems: 'center',
