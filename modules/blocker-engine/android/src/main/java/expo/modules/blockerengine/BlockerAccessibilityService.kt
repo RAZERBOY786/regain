@@ -168,14 +168,8 @@ class BlockerAccessibilityService : AccessibilityService() {
 
   private fun isYouTubeShort(root: AccessibilityNodeInfo): Boolean {
     if (hasAnyViewId(root, YT_SHORT_IDS)) return true
-    // Shorts bottom-nav tab selected (contentDescription or text == "Shorts")
-    return hasSelectedTab(root, listOf("Shorts")) ||
-      walkTree(root) { node ->
-        val cd = node.contentDescription?.toString()?.trim()
-        cd != null && (cd.equals("Shorts", ignoreCase = true) ||
-          cd.startsWith("Shorts,", ignoreCase = true) ||
-          cd.startsWith("Shorts ", ignoreCase = true)) && (node.isClickable || node.isSelected)
-      }
+    // Only when the Shorts tab is SELECTED — never the unselected bottom-nav button
+    return hasSelectedTab(root, listOf("Shorts"))
   }
 
   private fun isInstagramDM(root: AccessibilityNodeInfo): Boolean {
