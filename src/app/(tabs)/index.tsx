@@ -524,7 +524,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   eyebrow: { fontSize: 11, fontWeight: '800', letterSpacing: 1.4, color: CLAY.textMuted, marginBottom: 6 },
-  brand: { fontSize: 34, fontWeight: '900', color: CLAY.text, letterSpacing: -1, lineHeight: 38 },
+  brand: { fontSize: 34, fontWeight: '900', color: CLAY.brown, letterSpacing: -1, lineHeight: 38 },
   brandSub: { fontSize: 13, color: CLAY.textMuted, marginTop: 8, fontWeight: '700' },
   statusPill: {
     flexDirection: 'row',

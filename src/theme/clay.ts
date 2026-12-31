@@ -7,6 +7,8 @@ export const CLAY = {
   // High-contrast ink
   text: '#2C241C',
   textMuted: '#7A6E62',
+  brown: '#7B4B26',
+  brownDark: '#5E371B',
 
   // Signature accents (60-30-10 rule)
   almond: '#E7D7C3',
