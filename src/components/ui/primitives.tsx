@@ -23,6 +23,7 @@ import Reanimated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Glass, Palette, Radius, Space, Type, type TypeVariant } from '@/constants/design';
+import { CLAY } from '@/theme/clay';
 import { useAccent } from '@/store/app-store';
 
 import { Icon, type IconName } from './icon';
@@ -41,7 +42,7 @@ type ThemedTextProps = {
 
 export function ThemedText({
   variant = 'bodyMd',
-  color = Palette.onSurface,
+  color = CLAY.text,
   style,
   children,
   numberOfLines,
@@ -411,8 +412,8 @@ export function Toggle({
         {
           width: trackWidth,
           height: trackHeight,
-          backgroundColor: value ? onTrack : Palette.surfaceHighest,
-          borderColor: value ? onTrack : Palette.outlineVariant,
+          backgroundColor: value ? onTrack : '#D8E1EC',
+          borderColor: value ? onTrack : '#C7D3E2',
         },
       ]}>
       <Animated.View
@@ -496,7 +497,10 @@ export function Button({
         styles.button,
         {
           backgroundColor: colors.bg,
-          borderColor: colors.border,
+          borderBottomColor: isTertiary ? 'rgba(180,194,214,0.6)' : 'rgba(0,0,0,0.18)',
+          borderRightColor: isTertiary ? 'rgba(180,194,214,0.4)' : 'rgba(0,0,0,0.10)',
+          borderTopColor: isTertiary ? '#FFFFFF' : 'rgba(255,255,255,0.45)',
+          borderLeftColor: isTertiary ? '#FFFFFF' : 'rgba(255,255,255,0.30)',
           paddingVertical: isTertiary ? Space.sm : Space.lg,
           paddingHorizontal: isTertiary ? Space.xl : Space.xl,
           opacity: disabled ? 0.5 : pressed ? 0.88 : 1,
@@ -796,7 +800,7 @@ export function RadialProgress({
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: Palette.surface,
+    backgroundColor: CLAY.bg,
     overflow: 'hidden',
   },
   scroll: {
@@ -816,45 +820,78 @@ const styles = StyleSheet.create({
     gap: Space.lg,
   },
   card: {
-    backgroundColor: Glass.card,
-    borderWidth: 1,
-    borderColor: Palette.outlineVariant,
-    borderRadius: Radius.lg,
+    backgroundColor: CLAY.surface,
+    borderRadius: 28,
     padding: Space.lg,
+    borderTopWidth: 2,
+    borderLeftWidth: 2,
+    borderBottomWidth: 5,
+    borderRightWidth: 3,
+    borderTopColor: 'rgba(255,255,255,0.95)',
+    borderLeftColor: 'rgba(255,255,255,0.85)',
+    borderBottomColor: 'rgba(180,194,214,0.75)',
+    borderRightColor: 'rgba(180,194,214,0.5)',
+    shadowColor: CLAY.shadowDark,
+    shadowOffset: { width: 4, height: 8 },
+    shadowOpacity: 0.35,
+    shadowRadius: 10,
+    elevation: 5,
   },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Space.xs,
     paddingHorizontal: Space.md,
-    paddingVertical: Space.xs,
+    paddingVertical: 6,
     borderRadius: Radius.full,
-    borderWidth: 1,
+    borderTopWidth: 1.5,
+    borderLeftWidth: 1.5,
+    borderBottomWidth: 3,
+    borderRightWidth: 2,
+    borderTopColor: 'rgba(255,255,255,0.9)',
+    borderLeftColor: 'rgba(255,255,255,0.8)',
+    borderBottomColor: 'rgba(180,194,214,0.7)',
+    borderRightColor: 'rgba(180,194,214,0.45)',
     alignSelf: 'flex-start',
   },
   toggleTrack: {
     borderRadius: Radius.full,
-    borderWidth: 1,
-    padding: 2,
+    borderTopWidth: 2,
+    borderLeftWidth: 1,
+    borderBottomWidth: 1,
+    borderRightWidth: 1,
+    borderTopColor: 'rgba(0,0,0,0.08)',
+    borderLeftColor: 'rgba(0,0,0,0.05)',
+    borderBottomColor: 'rgba(255,255,255,0.7)',
+    borderRightColor: 'rgba(255,255,255,0.5)',
+    padding: 3,
     justifyContent: 'center',
   },
   toggleThumb: {
-    width: 16,
-    height: 16,
+    width: 18,
+    height: 18,
     borderRadius: Radius.full,
+    backgroundColor: '#FFFFFF',
   },
   button: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: Space.sm,
-    borderRadius: Radius.md,
-    borderWidth: 1,
+    borderRadius: 22,
+    borderTopWidth: 2,
+    borderLeftWidth: 1.5,
+    borderBottomWidth: 5,
+    borderRightWidth: 2,
+    borderTopColor: 'rgba(255,255,255,0.45)',
+    borderLeftColor: 'rgba(255,255,255,0.3)',
+    borderBottomColor: 'rgba(0,0,0,0.15)',
+    borderRightColor: 'rgba(0,0,0,0.08)',
   },
   progressTrack: {
     width: '100%',
     borderRadius: Radius.full,
-    backgroundColor: Palette.surfaceHighest,
+    backgroundColor: '#D7E2EE',
     overflow: 'hidden',
   },
   progressFill: {
@@ -934,3 +971,8 @@ const styles = StyleSheet.create({
     gap: Space.xs,
   },
 });
+
+
+
+
+

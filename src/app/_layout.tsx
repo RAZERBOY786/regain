@@ -6,7 +6,8 @@ import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
 
 import { BlockerSync } from '@/components/BlockerSync';
-import { FontFamily, Palette } from '@/constants/design';
+import { FontFamily } from '@/constants/design';
+import { CLAY } from '@/theme/clay';
 import { AppProvider } from '@/store/app-store';
 
 // Surface the real message behind "null. null" JS logger errors in Metro.
@@ -49,7 +50,7 @@ export default function RootLayout() {
   ]);
 
   useEffect(() => {
-    SystemUI.setBackgroundColorAsync(Palette.surface).catch(() => {});
+    SystemUI.setBackgroundColorAsync(CLAY.bg).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -70,7 +71,7 @@ export default function RootLayout() {
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: Palette.surface },
+          contentStyle: { backgroundColor: CLAY.bg },
         }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="focus-timer" options={{ animation: 'fade' }} />
@@ -85,3 +86,5 @@ export default function RootLayout() {
     </ThemeProvider>
   );
 }
+
+
