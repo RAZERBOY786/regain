@@ -8,6 +8,15 @@ import { CLAY } from '@/theme/clay';
 import { BlockerEngine } from '@/modules/blocker-engine';
 import { formatClock, formatDuration, useApp, useAppState } from '@/store/app-store';
 
+function StatPill({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={styles.statPill}>
+      <Text style={styles.statPillValue}>{value}</Text>
+      <Text style={styles.statPillLabel}>{label}</Text>
+    </View>
+  );
+}
+
 export default function HomeScreen() {
   const { state, actions } = useApp();
   const [rules, setRules] = useAppState('rules');
@@ -48,18 +57,20 @@ export default function HomeScreen() {
     );
 
   const focusActive = !!state.active?.running;
-  const streakLabel = state.streakDays > 0 ? `${state.streakDays}-day streak` : 'Start your streak';
+  const streakLabel = state.streakDays > 0 ? `${state.streakDays} day streak` : 'No streak yet';
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <View>
-            <Text style={styles.brand}>FocusShield</Text>
-            <Text style={styles.brandSub}>{streakLabel} · {formatDuration(state.focusSeconds)} focused</Text>
+            <Text style={styles.eyebrow}>FOCUSSHIELD</Text>
+            <Text style={styles.brand}>Your focus,{`\n`}protected.</Text>
+            <Text style={styles.brandSub}>{streakLabel}</Text>
           </View>
           <View style={[styles.statusPill, { backgroundColor: focusActive ? CLAY.emerald : '#CBD5E1' }]}>
-            <Text style={styles.statusPillText}>{focusActive ? 'ACTIVE' : 'PAUSED'}</Text>
+            <View style={[styles.statusDot, { backgroundColor: focusActive ? '#ECFDF5' : '#F8FAFC' }]} />
+            <Text style={styles.statusPillText}>{focusActive ? 'ACTIVE' : 'READY'}</Text>
           </View>
         </View>
 
@@ -71,60 +82,69 @@ export default function HomeScreen() {
         ) : null}
 
         <ClayCard style={styles.heroCard}>
-          <Text style={styles.heroEyebrow}>FOCUS ENGINE</Text>
-          <Text style={styles.heroTitle}>
-            {state.active ? (state.active.running ? 'Distractions Blocked' : 'Session Paused') : 'Shield Ready'}
-          </Text>
-          <Text style={styles.heroSub}>
-            {state.active
-              ? `${state.active.mode} · ${formatClock(state.active.secondsLeft)} ${state.active.timerMode === 'Stopwatch' ? 'elapsed' : 'left'}`
-              : 'Start a focus session and your blocking rules will protect you.'}
-          </Text>
-          <View style={{ marginTop: 18, gap: 10 }}>
-            <ClayButton
-              label={state.active ? 'Open Focus Timer' : 'Start Focus Session'}
-              color={state.active ? CLAY.emerald : CLAY.indigo}
-              onPress={() => router.push('/focus-timer')}
-            />
-            {!state.active ? (
+          <View style={styles.heroTop}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.heroEyebrow}>{state.active ? 'CURRENT SESSION' : 'FOCUS ENGINE'}</Text>
+              <Text style={styles.heroTitle}>
+                {state.active ? state.active.mode : 'Start a focus session'}
+              </Text>
+              <Text style={styles.heroSub}>
+                {state.active
+                  ? `${formatClock(state.active.secondsLeft)} ${state.active.timerMode === 'Stopwatch' ? 'elapsed' : 'remaining'} · ${state.active.running ? 'running' : 'paused'}`
+                  : 'Block distractions and build real focus time.'}
+              </Text>
+            </View>
+            <View style={[styles.heroBadge, { backgroundColor: state.active ? CLAY.indigo : CLAY.emerald }]}>
+              <Text style={styles.heroBadgeText}>{state.active ? formatClock(state.active.secondsLeft) : '25m'}</Text>
+            </View>
+          </View>
+
+          <View style={styles.heroActions}>
+            <View style={{ flex: 1 }}>
               <ClayButton
-                label="Quick 25 min session"
-                color={CLAY.emeraldDark}
+                label={state.active ? 'Open Timer' : 'Start Focus'}
+                color={state.active ? CLAY.indigo : CLAY.emerald}
                 onPress={() => {
-                  actions.startSession('Deep Study', 'Countdown');
+                  if (!state.active) actions.startSession('Deep Study', 'Countdown');
                   router.push('/focus-timer');
                 }}
               />
-            ) : null}
+            </View>
+            <Pressable
+              onPress={() => router.push('/heatmap')}
+              style={styles.secondaryAction}
+              accessibilityRole="button"
+              accessibilityLabel="Open urge heatmap">
+              <Text style={styles.secondaryActionText}>Heatmap</Text>
+            </Pressable>
           </View>
         </ClayCard>
+
+        <View style={styles.statsRow}>
+          <StatPill label="Focused" value={formatDuration(state.focusSeconds)} />
+          <StatPill label="Sessions" value={String(state.sessionsCompleted)} />
+          <StatPill label="Earned" value={`${state.earnedMinutes}m`} />
+        </View>
 
         <Text style={styles.sectionTitle}>Short-Form Blockers</Text>
         <ClayToggleRow
           label="Instagram Reels"
-          subtitle="Redirect back out of Reels feed"
+          subtitle="Redirect back out of Reels"
           active={rules.reelsTab}
           onToggle={() => setRules((prev) => ({ ...prev, reelsTab: !prev.reelsTab }))}
         />
         <ClayToggleRow
           label="YouTube Shorts"
-          subtitle="Block Shorts tab & player"
+          subtitle="Block Shorts tab and player"
           active={rules.shorts}
           onToggle={() => setRules((prev) => ({ ...prev, shorts: !prev.shorts }))}
         />
         <ClayToggleRow
           label="DM-Only Mode"
-          subtitle="Allow messaging, block explore feeds"
+          subtitle="Allow messages, block feed distractions"
           active={rules.dmOnly}
           accentColor={CLAY.indigo}
           onToggle={() => setRules((prev) => ({ ...prev, dmOnly: !prev.dmOnly }))}
-        />
-        <ClayToggleRow
-          label="Block Explore"
-          subtitle="Keep Instagram explore/feed distractions away"
-          active={rules.exploreFeed}
-          accentColor={CLAY.indigo}
-          onToggle={() => setRules((prev) => ({ ...prev, exploreFeed: !prev.exploreFeed }))}
         />
 
         <Text style={styles.sectionTitle}>Protection</Text>
@@ -137,23 +157,13 @@ export default function HomeScreen() {
         />
         <ClayToggleRow
           label="Lock Session"
-          subtitle="Keep an active focus session from being casually ended"
+          subtitle="Keep active sessions from ending casually"
           active={protection.lockSession}
           accentColor={CLAY.coral}
           onToggle={() => setProtection((prev) => ({ ...prev, lockSession: !prev.lockSession }))}
         />
 
-        <Text style={styles.sectionTitle}>Insights</Text>
-        <ClayCard style={{ marginBottom: 12 }}>
-          <Text style={styles.heroEyebrow}>TODAY</Text>
-          <Text style={styles.statValue}>{formatDuration(state.focusSeconds)}</Text>
-          <Text style={styles.heroSub}>Total focused time · {state.sessionsCompleted} sessions completed</Text>
-          <View style={{ marginTop: 14 }}>
-            <ClayButton label="View Urge Heatmap" color={CLAY.indigo} onPress={() => router.push('/heatmap')} />
-          </View>
-        </ClayCard>
-
-        <View style={{ height: 24 }} />
+        <View style={{ height: 28 }} />
       </ScrollView>
     </SafeAreaView>
   );
@@ -164,21 +174,27 @@ const styles = StyleSheet.create({
   container: { padding: 20, paddingBottom: 40 },
   header: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
-    marginBottom: 18,
+    marginBottom: 20,
+    marginTop: 6,
   },
-  brand: { fontSize: 28, fontWeight: '900', color: CLAY.text, letterSpacing: -0.6 },
-  brandSub: { fontSize: 12, color: CLAY.textMuted, marginTop: 4, fontWeight: '600' },
+  eyebrow: { fontSize: 11, fontWeight: '800', letterSpacing: 1.4, color: CLAY.textMuted, marginBottom: 6 },
+  brand: { fontSize: 34, fontWeight: '900', color: CLAY.text, letterSpacing: -1, lineHeight: 38 },
+  brandSub: { fontSize: 13, color: CLAY.textMuted, marginTop: 8, fontWeight: '700' },
   statusPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
     paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: 16,
+    paddingVertical: 8,
+    borderRadius: 18,
     borderTopWidth: 1.5,
     borderTopColor: 'rgba(255,255,255,0.45)',
     borderBottomWidth: 3,
     borderBottomColor: 'rgba(0,0,0,0.16)',
   },
+  statusDot: { width: 7, height: 7, borderRadius: 4 },
   statusPillText: { color: '#FFFFFF', fontSize: 12, fontWeight: '800', letterSpacing: 0.8 },
   banner: {
     backgroundColor: '#FEE2E2',
@@ -196,26 +212,67 @@ const styles = StyleSheet.create({
   },
   bannerTitle: { color: '#991B1B', fontWeight: '800', fontSize: 14 },
   bannerBody: { color: '#B91C1C', marginTop: 4, fontSize: 12, lineHeight: 17 },
-  heroCard: { marginBottom: 24 },
-  heroEyebrow: {
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 1.2,
-    color: CLAY.textMuted,
-    marginBottom: 6,
+  heroCard: { marginBottom: 16, padding: 22 },
+  heroTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 14 },
+  heroEyebrow: { fontSize: 11, fontWeight: '800', letterSpacing: 1.2, color: CLAY.textMuted, marginBottom: 6 },
+  heroTitle: { fontSize: 28, fontWeight: '900', color: CLAY.text, letterSpacing: -0.7, lineHeight: 32 },
+  heroSub: { fontSize: 14, color: CLAY.textMuted, marginTop: 8, lineHeight: 20 },
+  heroBadge: {
+    minWidth: 64,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderTopWidth: 1.5,
+    borderTopColor: 'rgba(255,255,255,0.35)',
+    borderBottomWidth: 3,
+    borderBottomColor: 'rgba(0,0,0,0.15)',
   },
-  heroTitle: { fontSize: 26, fontWeight: '900', color: CLAY.text, letterSpacing: -0.5 },
-  heroSub: { fontSize: 14, color: CLAY.textMuted, marginTop: 6, lineHeight: 20 },
-  statValue: { fontSize: 30, fontWeight: '900', color: CLAY.text, letterSpacing: -0.5 },
+  heroBadgeText: { color: '#FFFFFF', fontWeight: '900', fontSize: 14 },
+  heroActions: { marginTop: 20, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  secondaryAction: {
+    paddingHorizontal: 18,
+    paddingVertical: 16,
+    borderRadius: 20,
+    backgroundColor: CLAY.surfacePressed,
+    borderTopWidth: 1.5,
+    borderLeftWidth: 1.5,
+    borderBottomWidth: 4,
+    borderRightWidth: 2,
+    borderTopColor: '#FFFFFF',
+    borderLeftColor: '#FFFFFF',
+    borderBottomColor: '#CBD5E1',
+    borderRightColor: '#D5DFEB',
+  },
+  secondaryActionText: { color: CLAY.text, fontWeight: '800', fontSize: 14 },
+  statsRow: { flexDirection: 'row', gap: 10, marginBottom: 22 },
+  statPill: {
+    flex: 1,
+    backgroundColor: CLAY.surface,
+    borderRadius: 20,
+    paddingVertical: 14,
+    paddingHorizontal: 12,
+    alignItems: 'center',
+    borderTopWidth: 1.5,
+    borderLeftWidth: 1.5,
+    borderBottomWidth: 4,
+    borderRightWidth: 2,
+    borderTopColor: '#FFFFFF',
+    borderLeftColor: '#FFFFFF',
+    borderBottomColor: '#CBD5E1',
+    borderRightColor: '#D5DFEB',
+  },
+  statPillValue: { fontSize: 18, fontWeight: '900', color: CLAY.text, letterSpacing: -0.3 },
+  statPillLabel: { fontSize: 11, fontWeight: '700', color: CLAY.textMuted, marginTop: 4, textTransform: 'uppercase', letterSpacing: 0.5 },
   sectionTitle: {
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '800',
     color: CLAY.textMuted,
     textTransform: 'uppercase',
-    letterSpacing: 0.8,
+    letterSpacing: 1,
     marginBottom: 12,
-    marginTop: 4,
+    marginTop: 6,
     marginLeft: 4,
   },
 });
-
