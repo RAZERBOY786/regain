@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   pill: {
-    minHeight: 52,
+    minHeight: 56,
     borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
@@ -249,9 +249,15 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   pillActive: {
+    alignSelf: 'center',
+    width: 62,
+    minHeight: 62,
+    borderRadius: 31,
     backgroundColor: '#E7EFE1',
     borderWidth: 1,
     borderColor: '#CFDCC5',
+    paddingHorizontal: 2,
+    paddingVertical: 6,
   },
   dot: {
     width: 4,
