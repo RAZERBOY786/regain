@@ -1,7 +1,5 @@
 import { Tabs, router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CLAY } from '@/theme/clay';
@@ -45,10 +43,13 @@ function TabButton({
       accessibilityState={{ selected: focused }}
       onPress={onPress}
       style={styles.tabButton}>
-      <Icon name={focused ? activeIcon : icon} size={20} color={color} />
-      <ThemedText variant="labelSm" color={color} style={styles.label} numberOfLines={1}>
-        {label}
-      </ThemedText>
+      <View style={[styles.tabInner, focused && styles.tabInnerActive]}>
+        <Icon name={focused ? activeIcon : icon} size={20} color={color} />
+        <ThemedText variant="labelSm" color={color} style={styles.label} numberOfLines={1}>
+          {label}
+        </ThemedText>
+        {focused ? <View style={styles.activeBar} /> : <View style={styles.activeBarPlaceholder} />}
+      </View>
     </Pressable>
   );
 }
@@ -99,59 +100,13 @@ function FocusDock({ bottom }: { bottom: number }) {
 
 function CustomTabBar({ state, navigation }: any) {
   const insets = useSafeAreaInsets();
-  const { width: windowWidth } = useWindowDimensions();
-  const [navWidth, setNavWidth] = useState(0);
-  const [navHeight, setNavHeight] = useState(0);
-  const pillX = useSharedValue(0);
-  const hasMeasured = useRef(false);
-
   const navBottom = Math.max(insets.bottom, 12);
-  const dockBottom = navBottom + 76;
-  const activeIndex = state.index;
-
-  const navOuterWidth = navWidth || (windowWidth - 32);
-  const navContentWidth = Math.max(navOuterWidth - 24 - 2, 0); // horizontal padding + borders
-  const tabWidth = navContentWidth / TabsConfig.length;
-  const indicatorInset = 8;
-  const indicatorWidth = Math.max(tabWidth - indicatorInset * 2, 40);
-  const navInnerHeight = navHeight || 68;
-  const indicatorHeight = 48;
-  const indicatorTop = (navInnerHeight - indicatorHeight) / 2;
-
-  useEffect(() => {
-    if (tabWidth <= 0) return;
-    const target = activeIndex * tabWidth + (tabWidth - indicatorWidth) / 2;
-    if (!hasMeasured.current) {
-      hasMeasured.current = true;
-      pillX.value = target;
-      return;
-    }
-    pillX.value = withSpring(target, { damping: 18, stiffness: 180, mass: 0.85 });
-  }, [activeIndex, tabWidth, indicatorWidth, pillX]);
-
-  const pillStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: pillX.value }],
-  }));
-
-  const onTabRowLayout = (e: LayoutChangeEvent) => {
-    const { width, height } = e.nativeEvent.layout;
-    setNavWidth(width);
-    setNavHeight(height);
-  };
+  const dockBottom = navBottom + 84;
 
   return (
     <View style={styles.overlay} pointerEvents="box-none">
       <FocusDock bottom={dockBottom} />
-      <View onLayout={onTabRowLayout} style={StyleSheet.flatten([styles.nav, { bottom: navBottom }])}>
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            styles.activeIndicator,
-            { width: indicatorWidth, height: indicatorHeight, top: indicatorTop },
-            pillStyle,
-          ]}>
-          <View style={styles.activeIndicatorBar} />
-        </Animated.View>
+      <View style={[styles.nav, { paddingBottom: 10, bottom: navBottom }]}>
         {TabsConfig.map((tab, index) => {
           const focused = state.index === index;
           return (
@@ -254,47 +209,53 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 16,
     right: 16,
-    bottom: 12,
     zIndex: 100,
     elevation: 8,
     backgroundColor: CLAY.surface,
     borderRadius: 28,
-    minHeight: 68,
-    paddingHorizontal: 12,
+    minHeight: 72,
+    paddingHorizontal: 8,
+    paddingTop: 8,
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'stretch',
     borderWidth: 1,
     borderColor: '#C3C8BD',
     shadowColor: '#1A1C19',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.08,
     shadowRadius: 12,
-    overflow: 'visible',
   },
-  activeIndicator: {
-    position: 'absolute',
-    left: 0,
-    backgroundColor: '#E7EFE1',
+  tabButton: {
+    flex: 1,
+    paddingHorizontal: 4,
+  },
+  tabInner: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    paddingVertical: 10,
+    paddingHorizontal: 4,
     borderRadius: 16,
+  },
+  tabInnerActive: {
+    backgroundColor: '#E7EFE1',
     borderWidth: 1,
     borderColor: '#CFDCC5',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    paddingBottom: 6,
   },
-  activeIndicatorBar: {
+  activeBar: {
     width: 16,
     height: 3,
     borderRadius: 999,
     backgroundColor: CLAY.indigo,
+    marginTop: 2,
   },
-  tabButton: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 3,
-    paddingVertical: 10,
-    minHeight: 56,
+  activeBarPlaceholder: {
+    width: 16,
+    height: 3,
+    borderRadius: 999,
+    backgroundColor: 'transparent',
+    marginTop: 2,
   },
   label: {
     textAlign: 'center',
