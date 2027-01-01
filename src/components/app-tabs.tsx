@@ -132,7 +132,7 @@ export default function AppTabs() {
   const activeIndex = getActiveIndex(pathname);
   const resolvedNavWidth = navWidth || Math.min(windowWidth - 32, 398);
   const tabWidth = (resolvedNavWidth - 24) / TabsConfig.length;
-  const bubbleSize = Math.min(tabWidth - 10, 52);
+  const bubbleSize = Math.min(tabWidth - 12, 48);
 
   useEffect(() => {
     if (tabWidth <= 0) return;
@@ -183,7 +183,7 @@ export default function AppTabs() {
                   width: bubbleSize,
                   height: bubbleSize,
                   borderRadius: bubbleSize / 2,
-                  marginTop: -(bubbleSize / 2),
+                  top: 6,
                 },
                 pillStyle,
               ]}
@@ -303,7 +303,6 @@ const styles = StyleSheet.create({
   pill: {
     position: 'absolute',
     left: 12,
-    top: '50%',
     backgroundColor: CLAY.apricot,
     borderWidth: 1,
     borderColor: '#B7D2A8',
