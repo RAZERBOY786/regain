@@ -121,7 +121,6 @@ export default function AppTabs() {
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
   const { width: windowWidth } = useWindowDimensions();
-  const [navWidth, setNavWidth] = useState(0);
   const [navHeight, setNavHeight] = useState(0);
   const pillX = useSharedValue(0);
   const scaleX = useSharedValue(1);
@@ -131,11 +130,12 @@ export default function AppTabs() {
   const navBottom = Math.max(insets.bottom, 12);
   const dockBottom = navBottom + 76;
   const activeIndex = getActiveIndex(pathname);
-  const resolvedNavWidth = navWidth || Math.min(windowWidth - 32 - 24, 374);
-  const resolvedNavHeight = navHeight || 64;
-  const tabWidth = resolvedNavWidth / TabsConfig.length;
+  const navOuterWidth = Math.min(windowWidth - 32, 420);
+  const navContentWidth = navOuterWidth - 24 - 2; // horizontal padding + borders
+  const tabWidth = navContentWidth / TabsConfig.length;
   const bubbleSize = 48;
-  const bubbleTop = (resolvedNavHeight - bubbleSize) / 2;
+  const navInnerHeight = navHeight || 68;
+  const bubbleTop = (navInnerHeight - bubbleSize) / 2;
 
   useEffect(() => {
     if (tabWidth <= 0) return;
@@ -164,10 +164,7 @@ export default function AppTabs() {
     ],
   }));
 
-  const onNavLayout = (_e: LayoutChangeEvent) => {};
-
   const onTabRowLayout = (e: LayoutChangeEvent) => {
-    setNavWidth(e.nativeEvent.layout.width);
     setNavHeight(e.nativeEvent.layout.height);
   };
 
@@ -177,37 +174,35 @@ export default function AppTabs() {
       <TabList asChild>
         <View style={styles.overlay} pointerEvents="box-none">
           <FocusDock bottom={dockBottom} />
-          <View
-            onLayout={onNavLayout}
-            style={StyleSheet.flatten([
-              styles.nav,
-              { bottom: navBottom },
-            ])}>
-            <View style={styles.tabRow} onLayout={onTabRowLayout}>
-              <Animated.View
-                pointerEvents="none"
-                style={[
-                  styles.pill,
-                  {
-                    width: bubbleSize,
-                    height: bubbleSize,
-                    borderRadius: bubbleSize / 2,
-                    top: bubbleTop,
-                  },
-                  pillStyle,
-                ]}
-              />
-              {TabsConfig.map((tab) => (
-                <TabTrigger key={tab.name} name={tab.name} href={tab.href} asChild>
-                  <TabButton
-                    label={tab.label}
-                    icon={tab.icon}
-                    activeIcon={tab.activeIcon}
-                  />
-                </TabTrigger>
-              ))}
-            </View>
-          </View>
+          <TabList
+            onLayout={onTabRowLayout}
+            style={StyleSheet.flatten([styles.nav, { bottom: navBottom }])}>
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                styles.pill,
+                {
+                  width: bubbleSize,
+                  height: bubbleSize,
+                  borderRadius: bubbleSize / 2,
+                  top: bubbleTop,
+                },
+                pillStyle,
+              ]}
+            />
+            <TabTrigger name="index" href="/" asChild>
+              <TabButton label="Home" icon="home" activeIcon="homeFilled" />
+            </TabTrigger>
+            <TabTrigger name="rules" href="/rules" asChild>
+              <TabButton label="Rules" icon="shield" activeIcon="shieldFilled" />
+            </TabTrigger>
+            <TabTrigger name="insights" href="/insights" asChild>
+              <TabButton label="Urge Insights" icon="insights" activeIcon="insightsFilled" />
+            </TabTrigger>
+            <TabTrigger name="profile" href="/profile" asChild>
+              <TabButton label="Profile" icon="person" activeIcon="personFilled" />
+            </TabTrigger>
+          </TabList>
         </View>
       </TabList>
     </Tabs>
@@ -311,12 +306,7 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
     overflow: 'visible',
   },
-  tabRow: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    minHeight: 56,
-  },
+
   pill: {
     position: 'absolute',
     left: 0,
