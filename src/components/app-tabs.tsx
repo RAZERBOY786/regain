@@ -130,9 +130,9 @@ export default function AppTabs() {
   const navBottom = Math.max(insets.bottom, 12);
   const dockBottom = navBottom + 76;
   const activeIndex = getActiveIndex(pathname);
-  const resolvedNavWidth = navWidth || Math.min(windowWidth - 32, 398);
+  const resolvedNavWidth = navWidth || Math.min(windowWidth - 32 - 24, 374);
   const resolvedNavHeight = navHeight || 64;
-  const tabWidth = (resolvedNavWidth - 24) / TabsConfig.length;
+  const tabWidth = resolvedNavWidth / TabsConfig.length;
   const bubbleSize = 48;
   const bubbleTop = (resolvedNavHeight - bubbleSize) / 2;
 
@@ -163,7 +163,9 @@ export default function AppTabs() {
     ],
   }));
 
-  const onNavLayout = (e: LayoutChangeEvent) => {
+  const onNavLayout = (_e: LayoutChangeEvent) => {};
+
+  const onTabRowLayout = (e: LayoutChangeEvent) => {
     setNavWidth(e.nativeEvent.layout.width);
     setNavHeight(e.nativeEvent.layout.height);
   };
@@ -180,28 +182,30 @@ export default function AppTabs() {
               styles.nav,
               { bottom: navBottom },
             ])}>
-            <Animated.View
-              pointerEvents="none"
-              style={[
-                styles.pill,
-                {
-                  width: bubbleSize,
-                  height: bubbleSize,
-                  borderRadius: bubbleSize / 2,
-                  top: bubbleTop,
-                },
-                pillStyle,
-              ]}
-            />
-            {TabsConfig.map((tab) => (
-              <TabTrigger key={tab.name} name={tab.name} href={tab.href} asChild>
-                <TabButton
-                  label={tab.label}
-                  icon={tab.icon}
-                  activeIcon={tab.activeIcon}
-                />
-              </TabTrigger>
-            ))}
+            <View style={styles.tabRow} onLayout={onTabRowLayout}>
+              <Animated.View
+                pointerEvents="none"
+                style={[
+                  styles.pill,
+                  {
+                    width: bubbleSize,
+                    height: bubbleSize,
+                    borderRadius: bubbleSize / 2,
+                    top: bubbleTop,
+                  },
+                  pillStyle,
+                ]}
+              />
+              {TabsConfig.map((tab) => (
+                <TabTrigger key={tab.name} name={tab.name} href={tab.href} asChild>
+                  <TabButton
+                    label={tab.label}
+                    icon={tab.icon}
+                    activeIcon={tab.activeIcon}
+                  />
+                </TabTrigger>
+              ))}
+            </View>
           </View>
         </View>
       </TabList>
@@ -306,9 +310,15 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
     overflow: 'visible',
   },
+  tabRow: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 56,
+  },
   pill: {
     position: 'absolute',
-    left: 12,
+    left: 0,
     backgroundColor: CLAY.apricot,
     borderWidth: 1.5,
     borderColor: '#A9C89A',
