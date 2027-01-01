@@ -31,12 +31,16 @@ export function ClayToggleRow({
   active,
   accentColor = CLAY.emerald,
   onToggle,
+  compact = false,
+  flat = false,
 }: {
   label: string;
   subtitle?: string;
   active: boolean;
   accentColor?: string;
   onToggle: () => void;
+  compact?: boolean;
+  flat?: boolean;
 }) {
   const scale = useSharedValue(1);
 
@@ -55,20 +59,22 @@ export function ClayToggleRow({
         // eslint-disable-next-line react-hooks/immutability -- Reanimated SharedValue API
         scale.value = withSpring(1, SPRING_CONFIG);
       }}>
-      <Animated.View style={[styles.toggleRow, animatedStyle]}>
-        <View style={{ flex: 1, paddingRight: 12 }}>
-          <Text style={styles.rowTitle}>{label}</Text>
-          {subtitle ? <Text style={styles.rowSubtitle}>{subtitle}</Text> : null}
+      <Animated.View style={[styles.toggleRow, compact && styles.toggleRowCompact, flat && styles.toggleRowFlat, animatedStyle]}>
+        <View style={{ flex: 1, paddingRight: 10 }}>
+          <Text style={[styles.rowTitle, compact && styles.rowTitleCompact]}>{label}</Text>
+          {subtitle ? <Text style={[styles.rowSubtitle, compact && styles.rowSubtitleCompact]} numberOfLines={compact ? 1 : undefined}>{subtitle}</Text> : null}
         </View>
 
         <View
           style={[
             styles.switchTrack,
+            compact && styles.switchTrackCompact,
             { backgroundColor: active ? accentColor : '#C5CCBF' },
           ]}>
           <View
             style={[
               styles.switchKnob,
+              compact && styles.switchKnobCompact,
               { alignSelf: active ? 'flex-end' : 'flex-start' },
             ]}
           />
@@ -140,15 +146,36 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#C3C8BD',
   },
+  toggleRowCompact: {
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    marginBottom: 8,
+    borderRadius: 12,
+  },
+  toggleRowFlat: {
+    backgroundColor: 'transparent',
+    borderWidth: 0,
+    marginBottom: 0,
+    paddingHorizontal: 4,
+    borderRadius: 0,
+  },
   rowTitle: {
     fontSize: 16,
     fontWeight: '700',
     color: CLAY.text,
   },
+  rowTitleCompact: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
   rowSubtitle: {
     fontSize: 12,
     color: CLAY.textMuted,
     marginTop: 2,
+  },
+  rowSubtitleCompact: {
+    fontSize: 11,
+    marginTop: 1,
   },
   switchTrack: {
     width: 52,
@@ -156,6 +183,12 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     padding: 3,
     justifyContent: 'center',
+  },
+  switchTrackCompact: {
+    width: 44,
+    height: 26,
+    borderRadius: 13,
+    padding: 3,
   },
   switchKnob: {
     width: 24,
@@ -167,6 +200,11 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.18,
     shadowRadius: 2,
     elevation: 2,
+  },
+  switchKnobCompact: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
   },
   clayButton: {
     borderRadius: 14,

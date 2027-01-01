@@ -242,101 +242,93 @@ export default function HomeScreen() {
           <StatPill label="Earned" value={`${state.earnedMinutes}m`} />
         </View>
 
-        <Text style={styles.sectionTitle}>Short-Form Blockers</Text>
-        <ClayToggleRow
-          label="Instagram Reels"
-          subtitle={
-            !rules.reelsTab
-              ? 'Off — Reels are allowed'
-              : engineMissing || a11yOff
-                ? 'On — enable the engine & accessibility to block'
-                : 'Active — Reels screens press Back'
-          }
-          active={rules.reelsTab}
-          onToggle={() =>
-            guardRuleDisable(
-              'Instagram Reels',
-              rules.reelsTab,
-              strictLock,
-              () => setRules((prev) => ({ ...prev, reelsTab: !prev.reelsTab })),
-              disableStrictLock,
-            )
-          }
-        />
-        <ClayToggleRow
-          label="YouTube Shorts"
-          subtitle={
-            !rules.shorts
-              ? 'Off — Shorts are allowed'
-              : engineMissing || a11yOff
-                ? 'On — enable the engine & accessibility to block'
-                : 'Active — Shorts tab & player press Back'
-          }
-          active={rules.shorts}
-          onToggle={() =>
-            guardRuleDisable('YouTube Shorts', rules.shorts, strictLock, () => {
-              setRules((prev) => ({ ...prev, shorts: !prev.shorts }));
-            }, disableStrictLock)
-          }
-        />
-        <ClayToggleRow
-          label="DM-Only Mode"
-          subtitle={
-            rules.dmOnly
-              ? 'Active — Instagram DMs only, other tabs blocked'
-              : 'Off — allow Instagram feed & Reels (if not blocked above)'
-          }
-          active={rules.dmOnly}
-          accentColor={CLAY.indigo}
-          onToggle={() =>
-            guardRuleDisable('DM-Only Mode', rules.dmOnly, strictLock, () => {
-              setRules((prev) => ({ ...prev, dmOnly: !prev.dmOnly }));
-            }, disableStrictLock)
-          }
-        />
+        <Text style={styles.sectionTitle}>Blockers</Text>
+        <ClayCard style={styles.groupCard}>
+          <ClayToggleRow
+            compact
+            flat
+            label="Instagram Reels"
+            subtitle={rules.reelsTab ? 'Blocked' : 'Allowed'}
+            active={rules.reelsTab}
+            onToggle={() =>
+              guardRuleDisable(
+                'Instagram Reels',
+                rules.reelsTab,
+                strictLock,
+                () => setRules((prev) => ({ ...prev, reelsTab: !prev.reelsTab })),
+                disableStrictLock,
+              )
+            }
+          />
+          <View style={styles.groupDivider} />
+          <ClayToggleRow
+            compact
+            flat
+            label="YouTube Shorts"
+            subtitle={rules.shorts ? 'Blocked' : 'Allowed'}
+            active={rules.shorts}
+            onToggle={() =>
+              guardRuleDisable('YouTube Shorts', rules.shorts, strictLock, () => {
+                setRules((prev) => ({ ...prev, shorts: !prev.shorts }));
+              }, disableStrictLock)
+            }
+          />
+          <View style={styles.groupDivider} />
+          <ClayToggleRow
+            compact
+            flat
+            label="DM-Only Mode"
+            subtitle={rules.dmOnly ? 'DMs only' : 'Off'}
+            active={rules.dmOnly}
+            accentColor={CLAY.indigo}
+            onToggle={() =>
+              guardRuleDisable('DM-Only Mode', rules.dmOnly, strictLock, () => {
+                setRules((prev) => ({ ...prev, dmOnly: !prev.dmOnly }));
+              }, disableStrictLock)
+            }
+          />
+        </ClayCard>
 
         <Text style={styles.sectionTitle}>Protection</Text>
-        <ClayToggleRow
-          label="Strict Lock"
-          subtitle={
-            strictLock
-              ? 'On — blocker switches cannot be turned off'
-              : 'Off — blocker switches can be changed freely'
-          }
-          active={strictLock}
-          accentColor={CLAY.coral}
-          onToggle={() => setStrictLock((v) => !v)}
-        />
-        <ClayToggleRow
-          label="Lock Session"
-          subtitle={
-            protection.lockSession
-              ? 'On - Back button, pause & early finish locked in sessions'
-              : 'Off - you can leave, pause or finish a session anytime'
-          }
-          active={protection.lockSession}
-          accentColor={CLAY.coral}
-          onToggle={() => setProtection((prev) => ({ ...prev, lockSession: !prev.lockSession }))}
-        />
-        <ClayToggleRow
-          label="Block Apps in Focus"
-          subtitle={
-            focusAppShield
-              ? 'On - IG, YouTube, WhatsApp & selected apps kick back to timer'
-              : 'Off - only Reels / Shorts / rule shields active'
-          }
-          active={focusAppShield}
-          accentColor={CLAY.emerald}
-          onToggle={() =>
-            guardRuleDisable(
-              'Block Apps in Focus',
-              focusAppShield,
-              strictLock,
-              () => setFocusAppShield((v) => !v),
-              disableStrictLock,
-            )
-          }
-        />
+        <ClayCard style={styles.groupCard}>
+          <ClayToggleRow
+            compact
+            flat
+            label="Strict Lock"
+            subtitle={strictLock ? 'On' : 'Off'}
+            active={strictLock}
+            accentColor={CLAY.coral}
+            onToggle={() => setStrictLock((v) => !v)}
+          />
+          <View style={styles.groupDivider} />
+          <ClayToggleRow
+            compact
+            flat
+            label="Lock Session"
+            subtitle={protection.lockSession ? 'On' : 'Off'}
+            active={protection.lockSession}
+            accentColor={CLAY.coral}
+            onToggle={() => setProtection((prev) => ({ ...prev, lockSession: !prev.lockSession }))}
+          />
+          <View style={styles.groupDivider} />
+          <ClayToggleRow
+            compact
+            flat
+            label="Block Apps in Focus"
+            subtitle={focusAppShield ? 'On' : 'Off'}
+            active={focusAppShield}
+            accentColor={CLAY.emerald}
+            onToggle={() =>
+              guardRuleDisable(
+                'Block Apps in Focus',
+                focusAppShield,
+                strictLock,
+                () => setFocusAppShield((v) => !v),
+                disableStrictLock,
+              )
+            }
+          />
+        </ClayCard>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Choose any apps or games to block"
@@ -655,6 +647,18 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     marginTop: 6,
     marginLeft: 4,
+  },
+  groupCard: {
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    marginBottom: 4,
+    gap: 0,
+  },
+  groupDivider: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: '#D8DDD2',
+    marginLeft: 4,
+    marginRight: 4,
   },
 });
 
