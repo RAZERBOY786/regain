@@ -542,7 +542,7 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 32,
     borderBottomRightRadius: 32,
   },
-  container: { padding: 20, paddingBottom: 200 },
+  container: { padding: 20, paddingBottom: 230 },
   header: {
     flexDirection: 'row',
     alignItems: 'flex-start',
