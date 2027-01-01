@@ -62,8 +62,10 @@ export const Radius = {
 } as const;
 
 export const FontFamily = {
-  display: 'PlusJakartaSans',
-  body: 'InstrumentSans',
+  // "Bravo Baker" - Bricolage Grotesque for headings
+  display: 'BricolageGrotesque',
+  // "Delta Dog" - DM Sans for body/small text
+  body: 'DMSans',
   mono: 'RedHatMono',
 } as const;
 

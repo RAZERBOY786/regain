@@ -6,6 +6,7 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 import { CLAY } from '../theme/clay';
+import { FontFamily } from '@/constants/design';
 
 const SPRING_CONFIG = { damping: 16, stiffness: 260 };
 
@@ -163,6 +164,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
     color: CLAY.text,
+    fontFamily: FontFamily.display,
   },
   rowTitleCompact: {
     fontSize: 14,
@@ -172,6 +174,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: CLAY.textMuted,
     marginTop: 2,
+    fontFamily: FontFamily.body,
   },
   rowSubtitleCompact: {
     fontSize: 11,

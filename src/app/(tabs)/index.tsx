@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ClayButton, ClayCard, ClayToggleRow } from '@/components/ClayUI';
 import { SlideAction } from '@/components/ui/slide-action';
 import { CLAY } from '@/theme/clay';
+import { FontFamily } from '@/constants/design';
 import { FOCUS_APP_PACKAGES } from '@/constants/focus-apps';
 import { BlockerEngine } from '@/modules/blocker-engine';
 import { formatClock, formatDuration, useApp, useAppState } from '@/store/app-store';
@@ -549,9 +550,9 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     marginTop: 6,
   },
-  eyebrow: { fontSize: 11, fontWeight: '800', letterSpacing: 1.4, color: CLAY.textMuted, marginBottom: 6 },
-  brand: { fontSize: 34, fontWeight: '900', color: CLAY.plum, letterSpacing: -1, lineHeight: 38 },
-  brandSub: { fontSize: 13, color: CLAY.textMuted, marginTop: 8, fontWeight: '700' },
+  eyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.4, color: CLAY.textMuted, marginBottom: 6, fontFamily: FontFamily.body },
+  brand: { fontSize: 36, fontWeight: '800', color: CLAY.plum, letterSpacing: -0.8, lineHeight: 40, fontFamily: FontFamily.display },
+  brandSub: { fontSize: 13, color: CLAY.textMuted, marginTop: 8, fontWeight: '500', fontFamily: FontFamily.body },
   statusPill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -561,7 +562,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   statusDot: { width: 7, height: 7, borderRadius: 4 },
-  statusPillText: { color: '#FFFFFF', fontSize: 12, fontWeight: '800', letterSpacing: 0.8 },
+  statusPillText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700', letterSpacing: 0.8, fontFamily: FontFamily.body },
   banner: {
     backgroundColor: '#FFDAD6',
     borderRadius: 14,
@@ -570,13 +571,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#F2B8B5',
   },
-  bannerTitle: { color: CLAY.plum, fontWeight: '800', fontSize: 14 },
-  bannerBody: { color: CLAY.text, marginTop: 4, fontSize: 12, lineHeight: 17 },
+  bannerTitle: { color: CLAY.plum, fontWeight: '800', fontSize: 14, fontFamily: FontFamily.display },
+  bannerBody: { color: CLAY.text, marginTop: 4, fontSize: 12, lineHeight: 17, fontFamily: FontFamily.body },
   heroCard: { marginBottom: 16, padding: 22 },
   heroTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 14 },
-  heroEyebrow: { fontSize: 11, fontWeight: '800', letterSpacing: 1.2, color: CLAY.textMuted, marginBottom: 6 },
-  heroTitle: { fontSize: 28, fontWeight: '900', color: CLAY.text, letterSpacing: -0.7, lineHeight: 32 },
-  heroSub: { fontSize: 14, color: CLAY.textMuted, marginTop: 8, lineHeight: 20 },
+  heroEyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2, color: CLAY.textMuted, marginBottom: 6, fontFamily: FontFamily.body },
+  heroTitle: { fontSize: 30, fontWeight: '800', color: CLAY.text, letterSpacing: -0.6, lineHeight: 34, fontFamily: FontFamily.display },
+  heroSub: { fontSize: 14, color: CLAY.textMuted, marginTop: 8, lineHeight: 20, fontFamily: FontFamily.body },
   heroBadge: {
     minWidth: 64,
     paddingHorizontal: 12,
@@ -585,7 +586,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  heroBadgeText: { color: '#FFFFFF', fontWeight: '900', fontSize: 14 },
+  heroBadgeText: { color: '#FFFFFF', fontWeight: '800', fontSize: 14, fontFamily: FontFamily.display },
   receiptDivider: {
     height: StyleSheet.hairlineWidth,
     backgroundColor: '#C3C8BD',
@@ -636,8 +637,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#C3C8BD',
   },
-  statPillValue: { fontSize: 18, fontWeight: '900', color: CLAY.text, letterSpacing: -0.3 },
-  statPillLabel: { fontSize: 11, fontWeight: '700', color: CLAY.textMuted, marginTop: 4, textTransform: 'uppercase', letterSpacing: 0.5 },
+  statPillValue: { fontSize: 18, fontWeight: '800', color: CLAY.text, letterSpacing: -0.3, fontFamily: FontFamily.display },
+  statPillLabel: { fontSize: 11, fontWeight: '600', color: CLAY.textMuted, marginTop: 4, textTransform: 'uppercase', letterSpacing: 0.5, fontFamily: FontFamily.body },
   sectionTitle: {
     fontSize: 13,
     fontWeight: '800',
@@ -647,6 +648,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     marginTop: 6,
     marginLeft: 4,
+    fontFamily: FontFamily.display,
   },
   groupCard: {
     paddingVertical: 6,

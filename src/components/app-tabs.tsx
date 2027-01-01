@@ -14,6 +14,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CLAY } from '@/theme/clay';
+import { FontFamily } from '@/constants/design';
 import { formatClock, useApp } from '@/store/app-store';
 
 import { Icon, type IconName } from './ui/icon';
@@ -338,6 +339,7 @@ const styles = StyleSheet.create({
   },
   label: {
     textAlign: 'center',
+    fontFamily: FontFamily.body,
   },
 });
 

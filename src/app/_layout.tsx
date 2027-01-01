@@ -45,17 +45,27 @@ export default function RootLayout() {
     {
       fontFamily: FontFamily.display,
       fontDefinitions: [
-        { path: require('@/assets/fonts/PlusJakartaSans-600.ttf'), weight: 600 },
-        { path: require('@/assets/fonts/PlusJakartaSans-700.ttf'), weight: 700 },
-        { path: require('@/assets/fonts/PlusJakartaSans-800.ttf'), weight: 800 },
+        {
+          path: require('@expo-google-fonts/bricolage-grotesque/600SemiBold/BricolageGrotesque_600SemiBold.ttf'),
+          weight: 600,
+        },
+        {
+          path: require('@expo-google-fonts/bricolage-grotesque/700Bold/BricolageGrotesque_700Bold.ttf'),
+          weight: 700,
+        },
+        {
+          path: require('@expo-google-fonts/bricolage-grotesque/800ExtraBold/BricolageGrotesque_800ExtraBold.ttf'),
+          weight: 800,
+        },
       ],
     },
     {
       fontFamily: FontFamily.body,
       fontDefinitions: [
-        { path: require('@/assets/fonts/InstrumentSans-400.ttf'), weight: 400 },
-        { path: require('@/assets/fonts/InstrumentSans-500.ttf'), weight: 500 },
-        { path: require('@/assets/fonts/InstrumentSans-600.ttf'), weight: 600 },
+        { path: require('@expo-google-fonts/dm-sans/400Regular/DMSans_400Regular.ttf'), weight: 400 },
+        { path: require('@expo-google-fonts/dm-sans/500Medium/DMSans_500Medium.ttf'), weight: 500 },
+        { path: require('@expo-google-fonts/dm-sans/600SemiBold/DMSans_600SemiBold.ttf'), weight: 600 },
+        { path: require('@expo-google-fonts/dm-sans/700Bold/DMSans_700Bold.ttf'), weight: 700 },
       ],
     },
     {

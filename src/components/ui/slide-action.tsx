@@ -12,6 +12,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { CLAY } from '@/theme/clay';
+import { FontFamily } from '@/constants/design';
 
 type Props = {
   label: string;
@@ -114,9 +115,10 @@ const styles = StyleSheet.create({
     right: 16,
     textAlign: 'center',
     fontSize: 14,
-    fontWeight: '800',
+    fontWeight: '700',
     color: CLAY.text,
     letterSpacing: 0.2,
+    fontFamily: FontFamily.display,
   },
   thumb: {
     position: 'absolute',
