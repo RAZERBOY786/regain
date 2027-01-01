@@ -14,7 +14,6 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CLAY } from '@/theme/clay';
-import { Space } from '@/constants/design';
 import { formatClock, useApp } from '@/store/app-store';
 
 import { Icon, type IconName } from './ui/icon';
@@ -122,6 +121,7 @@ export default function AppTabs() {
   const pathname = usePathname();
   const { width: windowWidth } = useWindowDimensions();
   const [navWidth, setNavWidth] = useState(0);
+  const [navHeight, setNavHeight] = useState(0);
   const pillX = useSharedValue(0);
   const scaleX = useSharedValue(1);
   const scaleY = useSharedValue(1);
@@ -131,8 +131,10 @@ export default function AppTabs() {
   const dockBottom = navBottom + 76;
   const activeIndex = getActiveIndex(pathname);
   const resolvedNavWidth = navWidth || Math.min(windowWidth - 32, 398);
+  const resolvedNavHeight = navHeight || 64;
   const tabWidth = (resolvedNavWidth - 24) / TabsConfig.length;
-  const bubbleSize = Math.min(tabWidth - 12, 48);
+  const bubbleSize = 48;
+  const bubbleTop = (resolvedNavHeight - bubbleSize) / 2;
 
   useEffect(() => {
     if (tabWidth <= 0) return;
@@ -144,11 +146,11 @@ export default function AppTabs() {
     }
     pillX.value = withSpring(target, { damping: 16, stiffness: 180, mass: 0.9 });
     scaleX.value = withSequence(
-      withTiming(1.35, { duration: 120 }),
+      withTiming(1.25, { duration: 120 }),
       withSpring(1, { damping: 12, stiffness: 200 }),
     );
     scaleY.value = withSequence(
-      withTiming(0.72, { duration: 120 }),
+      withTiming(0.78, { duration: 120 }),
       withSpring(1, { damping: 12, stiffness: 200 }),
     );
   }, [activeIndex, tabWidth, bubbleSize, pillX, scaleX, scaleY]);
@@ -161,7 +163,10 @@ export default function AppTabs() {
     ],
   }));
 
-  const onNavLayout = (e: LayoutChangeEvent) => setNavWidth(e.nativeEvent.layout.width);
+  const onNavLayout = (e: LayoutChangeEvent) => {
+    setNavWidth(e.nativeEvent.layout.width);
+    setNavHeight(e.nativeEvent.layout.height);
+  };
 
   return (
     <Tabs style={styles.tabs}>
@@ -183,7 +188,7 @@ export default function AppTabs() {
                   width: bubbleSize,
                   height: bubbleSize,
                   borderRadius: bubbleSize / 2,
-                  top: 6,
+                  top: bubbleTop,
                 },
                 pillStyle,
               ]}
@@ -288,8 +293,8 @@ const styles = StyleSheet.create({
     zIndex: 100,
     elevation: 8,
     backgroundColor: CLAY.surface,
-    borderRadius: 24,
-    paddingVertical: 8,
+    borderRadius: 28,
+    minHeight: 68,
     paddingHorizontal: 12,
     flexDirection: 'row',
     alignItems: 'center',
@@ -299,16 +304,17 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.08,
     shadowRadius: 12,
+    overflow: 'visible',
   },
   pill: {
     position: 'absolute',
     left: 12,
     backgroundColor: CLAY.apricot,
-    borderWidth: 1,
-    borderColor: '#B7D2A8',
+    borderWidth: 1.5,
+    borderColor: '#A9C89A',
     shadowColor: '#334F2B',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.12,
+    shadowOpacity: 0.14,
     shadowRadius: 8,
     elevation: 2,
   },
@@ -316,8 +322,9 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: Space.xs,
-    paddingVertical: Space.xs,
+    gap: 3,
+    paddingVertical: 10,
+    minHeight: 56,
   },
   label: {
     textAlign: 'center',
