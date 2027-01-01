@@ -1,8 +1,10 @@
 import type { Href } from 'expo-router';
-import { router } from 'expo-router';
+import { router, usePathname } from 'expo-router';
 import { TabList, TabSlot, TabTrigger, Tabs, type TabTriggerSlotProps } from 'expo-router/ui';
 import type { ComponentProps } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CLAY } from '@/theme/clay';
@@ -100,11 +102,42 @@ function FocusDock({ bottom }: { bottom: number }) {
   );
 }
 
+function getActiveIndex(pathname: string) {
+  if (pathname === '/' || pathname === '/index' || pathname === '/(tabs)' || pathname === '/(tabs)/index') return 0;
+  if (pathname.startsWith('/rules')) return 1;
+  if (pathname.startsWith('/insights')) return 2;
+  if (pathname.startsWith('/profile')) return 3;
+  return 0;
+}
+
 /** Shared FocusShield custom tab layout + bottom navigation bar. */
 export default function AppTabs() {
   const insets = useSafeAreaInsets();
+  const pathname = usePathname();
+  const [navWidth, setNavWidth] = useState(0);
+  const pillX = useSharedValue(0);
+  const hasMeasured = useRef(false);
+
   const navBottom = Math.max(insets.bottom, 12);
   const dockBottom = navBottom + 76;
+  const activeIndex = getActiveIndex(pathname);
+  const tabWidth = navWidth > 0 ? (navWidth - 24) / TabsConfig.length : 0;
+
+  useEffect(() => {
+    if (tabWidth <= 0) return;
+    if (!hasMeasured.current) {
+      hasMeasured.current = true;
+      pillX.value = activeIndex * tabWidth;
+      return;
+    }
+    pillX.value = withSpring(activeIndex * tabWidth, { damping: 18, stiffness: 220, mass: 0.8 });
+  }, [activeIndex, tabWidth, pillX]);
+
+  const pillStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: pillX.value }],
+  }));
+
+  const onNavLayout = (e: LayoutChangeEvent) => setNavWidth(e.nativeEvent.layout.width);
 
   return (
     <Tabs style={styles.tabs}>
@@ -113,10 +146,21 @@ export default function AppTabs() {
         <View style={styles.overlay} pointerEvents="box-none">
           <FocusDock bottom={dockBottom} />
           <View
+            onLayout={onNavLayout}
             style={StyleSheet.flatten([
               styles.nav,
               { bottom: navBottom },
             ])}>
+            {tabWidth > 0 ? (
+              <Animated.View
+                pointerEvents="none"
+                style={[
+                  styles.pill,
+                  { width: tabWidth },
+                  pillStyle,
+                ]}
+              />
+            ) : null}
             {TabsConfig.map((tab) => (
               <TabTrigger key={tab.name} name={tab.name} href={tab.href} asChild>
                 <TabButton
@@ -218,7 +262,7 @@ const styles = StyleSheet.create({
     elevation: 8,
     backgroundColor: CLAY.surface,
     borderRadius: 24,
-    paddingVertical: 10,
+    paddingVertical: 8,
     paddingHorizontal: 12,
     flexDirection: 'row',
     alignItems: 'center',
@@ -228,6 +272,14 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.08,
     shadowRadius: 12,
+  },
+  pill: {
+    position: 'absolute',
+    left: 12,
+    top: 6,
+    bottom: 6,
+    borderRadius: 16,
+    backgroundColor: CLAY.apricot,
   },
   tabButton: {
     flex: 1,

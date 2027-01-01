@@ -50,7 +50,7 @@ export const Space = {
   xl: 24,
   section: 28,
   page: 20,
-  navClearance: 84,
+  navClearance: 160,
 } as const;
 
 export const Radius = {
