@@ -481,8 +481,8 @@ const styles = StyleSheet.create({
     borderRightWidth: 2,
     borderTopColor: '#FFFFFF',
     borderLeftColor: '#FFFFFF',
-    borderBottomColor: '#AAB8A0',
-    borderRightColor: '#C9D5BF',
+    borderBottomColor: '#B8BFB2',
+    borderRightColor: '#D3D9CD',
     elevation: 2,
   },
   appRow: {

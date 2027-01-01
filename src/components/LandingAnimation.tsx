@@ -295,7 +295,7 @@ export function LandingAnimation({ onFinish }: { onFinish: () => void }) {
             <Reanimated.View style={[styles.rippleRing, rippleStyle]} />
           </CenterLayer>
 
-          {/* Puffy 3D moss clay emblem */}
+          {/* Puffy 3D olive clay emblem */}
           <CenterLayer>
             <Reanimated.View style={[styles.emblemOuter, emblemStyle]}>
               <Icon name="shieldFilled" size={58} color="#FFFFFF" />
@@ -403,20 +403,20 @@ const styles = StyleSheet.create({
     width: 320,
     height: 320,
     borderRadius: 160,
-    backgroundColor: 'rgba(169, 188, 150, 0.32)',
+    backgroundColor: 'rgba(202, 236, 188, 0.34)',
   },
   haloInner: {
     width: 214,
     height: 214,
     borderRadius: 107,
-    backgroundColor: 'rgba(244, 247, 241, 0.84)',
+    backgroundColor: 'rgba(255, 255, 255, 0.88)',
   },
   orbitRing: {
     width: ORBIT_SIZE,
     height: ORBIT_SIZE,
     borderRadius: ORBIT_SIZE / 2,
     borderWidth: 1.5,
-    borderColor: 'rgba(95, 122, 87, 0.24)',
+    borderColor: 'rgba(51, 79, 43, 0.22)',
   },
   orbitBead: {
     position: 'absolute',
@@ -433,13 +433,13 @@ const styles = StyleSheet.create({
   },
   orbitBeadApricot: {
     backgroundColor: CLAY.apricot,
-    borderBottomColor: 'rgba(47, 68, 54, 0.30)',
-    borderRightColor: 'rgba(47, 68, 54, 0.20)',
+    borderBottomColor: 'rgba(28, 55, 22, 0.30)',
+    borderRightColor: 'rgba(28, 55, 22, 0.20)',
   },
   orbitBeadCream: {
     backgroundColor: CLAY.surface,
-    borderBottomColor: 'rgba(95, 122, 87, 0.30)',
-    borderRightColor: 'rgba(95, 122, 87, 0.18)',
+    borderBottomColor: 'rgba(51, 79, 43, 0.28)',
+    borderRightColor: 'rgba(51, 79, 43, 0.16)',
   },
   rippleRing: {
     width: 172,
@@ -459,8 +459,8 @@ const styles = StyleSheet.create({
     borderRightWidth: 5,
     borderTopColor: 'rgba(255, 255, 255, 0.45)',
     borderLeftColor: 'rgba(255, 255, 255, 0.35)',
-    borderBottomColor: 'rgba(47, 68, 54, 0.55)',
-    borderRightColor: 'rgba(47, 68, 54, 0.40)',
+    borderBottomColor: 'rgba(28, 55, 22, 0.55)',
+    borderRightColor: 'rgba(28, 55, 22, 0.40)',
     elevation: 10,
     shadowColor: CLAY.plum,
     shadowOffset: { width: 0, height: 10 },
@@ -496,8 +496,8 @@ const styles = StyleSheet.create({
     borderRightWidth: 3,
     borderTopColor: 'rgba(255, 255, 255, 0.92)',
     borderLeftColor: 'rgba(255, 255, 255, 0.8)',
-    borderBottomColor: 'rgba(95, 122, 87, 0.26)',
-    borderRightColor: 'rgba(95, 122, 87, 0.16)',
+    borderBottomColor: 'rgba(51, 79, 43, 0.24)',
+    borderRightColor: 'rgba(51, 79, 43, 0.14)',
     elevation: 5,
     shadowColor: CLAY.shadowDark,
     shadowOffset: { width: 0, height: 5 },

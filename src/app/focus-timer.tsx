@@ -348,7 +348,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Space.md,
     paddingVertical: Space.xs,
     borderRadius: Radius.full,
-    backgroundColor: 'rgba(244, 247, 241, 0.92)',
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
     borderWidth: 1,
     borderColor: Palette.outlineVariant,
     maxWidth: '100%',

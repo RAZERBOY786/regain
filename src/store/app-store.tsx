@@ -627,24 +627,24 @@ export type Accent = {
 
 export const THEME_ACCENTS: Record<ThemeName, Accent> = {
   Obsidian: {
-    primary: '#5F7A57', // Moss
-    primaryLight: '#A9BC96', // Olive leaf
-    primaryContainer: '#DEE8D8', // Sage mist
-    onPrimaryContainer: '#2F4436', // Deep forest
+    primary: '#334F2B', // Muted olive
+    primaryLight: '#4A6741', // Olive container
+    primaryContainer: '#CAECBC', // Primary-soft sage
+    onPrimaryContainer: '#1C3716', // Deep olive
     glow: 'violet',
   },
   Mint: {
-    primary: '#2F4436', // Deep forest
-    primaryLight: '#5F7A57', // Moss
-    primaryContainer: '#A9BC96', // Olive leaf
-    onPrimaryContainer: '#2F4436', // Deep forest
+    primary: '#4A6741', // Deep sage
+    primaryLight: '#6B8C5E', // Sage highlight
+    primaryContainer: '#CAECBC', // Primary-soft sage
+    onPrimaryContainer: '#1C3716', // Deep olive
     glow: 'mint',
   },
   Crimson: {
-    primary: '#4E6A4A', // Deep moss (white text readable)
-    primaryLight: '#A9BC96', // Olive leaf
-    primaryContainer: '#DEE8D8', // Sage mist
-    onPrimaryContainer: '#2F4436', // Deep forest
+    primary: '#6B5C42', // Warm stone
+    primaryLight: '#8A7658', // Warm stone highlight
+    primaryContainer: '#F5E0BE', // Warm stone container
+    onPrimaryContainer: '#3B2F18', // Deep warm brown
     glow: 'crimson',
   },
 };

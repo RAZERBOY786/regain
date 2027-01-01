@@ -420,7 +420,7 @@ export function Toggle({
           width: trackWidth,
           height: trackHeight,
           backgroundColor: value ? onTrack : '#D7E2CF',
-          borderColor: value ? onTrack : '#A8B89D',
+          borderColor: value ? onTrack : '#A8AEA2',
         },
       ]}>
       <Animated.View
@@ -576,7 +576,7 @@ export function Segmented<T extends string>({
                 backgroundColor: selected
                   ? Palette.secondaryContainer
                   : Palette.surfaceHigh,
-                borderColor: selected ? Palette.onSecondary : Palette.outlineVariant,
+                borderColor: selected ? Palette.onSecondaryContainer : Palette.outlineVariant,
               },
             ]}>
             <ThemedText
@@ -977,6 +977,7 @@ const styles = StyleSheet.create({
     gap: Space.xs,
   },
 });
+
 
 
 

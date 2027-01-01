@@ -109,8 +109,8 @@ const styles = StyleSheet.create({
     borderRightWidth: 2,
     borderTopColor: '#FFFFFF',
     borderLeftColor: '#FFFFFF',
-    borderBottomColor: '#A8B89D',
-    borderRightColor: '#C9D5BF',
+    borderBottomColor: '#A8AEA2',
+    borderRightColor: '#D3D9CD',
   },  tabButton: {
     flex: 1,
     alignItems: 'center',
