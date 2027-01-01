@@ -19,9 +19,9 @@ const Nudges = [
 ];
 
 const Themes = [
-  { name: 'Obsidian' as ThemeName, label: 'Berry', color: THEME_ACCENTS.Obsidian.primary },
-  { name: 'Mint' as ThemeName, label: 'Plum', color: THEME_ACCENTS.Mint.primary },
-  { name: 'Crimson' as ThemeName, label: 'Wine', color: THEME_ACCENTS.Crimson.primary },
+  { name: 'Obsidian' as ThemeName, label: 'Moss', color: THEME_ACCENTS.Obsidian.primary },
+  { name: 'Mint' as ThemeName, label: 'Forest', color: THEME_ACCENTS.Mint.primary },
+  { name: 'Crimson' as ThemeName, label: 'Olive', color: THEME_ACCENTS.Crimson.primary },
 ];
 
 export default function RewardsScreen() {

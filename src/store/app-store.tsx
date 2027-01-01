@@ -627,24 +627,24 @@ export type Accent = {
 
 export const THEME_ACCENTS: Record<ThemeName, Accent> = {
   Obsidian: {
-    primary: '#AE445A', // Berry
-    primaryLight: '#F39F5A', // Apricot
-    primaryContainer: '#E8BCB9', // Blush
-    onPrimaryContainer: '#662549', // Plum
+    primary: '#5F7A57', // Moss
+    primaryLight: '#A9BC96', // Olive leaf
+    primaryContainer: '#DEE8D8', // Sage mist
+    onPrimaryContainer: '#2F4436', // Deep forest
     glow: 'violet',
   },
   Mint: {
-    primary: '#662549', // Plum
-    primaryLight: '#AE445A', // Berry
-    primaryContainer: '#F39F5A', // Apricot
-    onPrimaryContainer: '#662549', // Plum
+    primary: '#2F4436', // Deep forest
+    primaryLight: '#5F7A57', // Moss
+    primaryContainer: '#A9BC96', // Olive leaf
+    onPrimaryContainer: '#2F4436', // Deep forest
     glow: 'mint',
   },
   Crimson: {
-    primary: '#8F2D44', // Deep berry (white text ~8:1)
-    primaryLight: '#F39F5A', // Apricot
-    primaryContainer: '#E8BCB9', // Blush
-    onPrimaryContainer: '#662549', // Plum
+    primary: '#4E6A4A', // Deep moss (white text readable)
+    primaryLight: '#A9BC96', // Olive leaf
+    primaryContainer: '#DEE8D8', // Sage mist
+    onPrimaryContainer: '#2F4436', // Deep forest
     glow: 'crimson',
   },
 };

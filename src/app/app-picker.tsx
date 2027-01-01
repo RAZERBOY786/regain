@@ -429,8 +429,8 @@ const styles = StyleSheet.create({
     borderRightWidth: 2,
     borderTopColor: '#FFFFFF',
     borderLeftColor: '#FFFFFF',
-    borderBottomColor: '#DDA6AA',
-    borderRightColor: '#ECC8CA',
+    borderBottomColor: '#AAB8A0',
+    borderRightColor: '#C9D5BF',
     elevation: 2,
   },
   appRow: {
@@ -525,3 +525,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 });
+

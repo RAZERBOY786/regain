@@ -124,7 +124,7 @@ function CompactSwitchRow({
         <Text style={styles.switchRowLabel}>{label}</Text>
         {subtitle ? <Text style={styles.switchRowSub}>{subtitle}</Text> : null}
       </View>
-      <View style={[styles.miniTrack, { backgroundColor: active ? color : '#D69398' }]}>
+      <View style={[styles.miniTrack, { backgroundColor: active ? color : '#B4C2A8' }]}>
         <View style={[styles.miniKnob, { alignSelf: active ? 'flex-end' : 'flex-start' }]} />
       </View>
     </Pressable>
@@ -984,7 +984,7 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: 1,
-    backgroundColor: '#EAC6C8',
+    backgroundColor: '#D7E4CF',
     marginVertical: 16,
   },
   labelChip: {
@@ -1179,7 +1179,7 @@ const styles = StyleSheet.create({
   },
   permBanner: {
     marginTop: 10,
-    backgroundColor: '#F4D6D4',
+    backgroundColor: '#DCE8D6',
     borderRadius: 14,
     padding: 10,
     borderWidth: 1,
@@ -1195,7 +1195,7 @@ const styles = StyleSheet.create({
     paddingTop: 10,
     backgroundColor: CLAY.bg,
     borderTopWidth: 1,
-    borderTopColor: '#E7C0C2',
+    borderTopColor: '#B9C8AE',
     gap: 10,
   },
   footerSummary: {
@@ -1205,3 +1205,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 });
+

@@ -1,45 +1,45 @@
 /**
- * FocusShield — Blush & Plum Design System
- * Palette: #E8BCB9 (blush), #F39F5A (apricot), #AE445A (berry), #662549 (plum).
+ * FocusShield — Muted Sage & Olive Design System
+ * Palette: #DEE8D8 (sage mist), #A9BC96 (olive leaf), #5F7A57 (moss), #2F4436 (deep forest).
  */
 
 import { Platform, type TextStyle } from 'react-native';
 
 export const Palette = {
-  primary: '#AE445A', // Berry — primary buttons, active cells, accent text
-  primaryLight: '#F39F5A', // Apricot — gradient & highlight accent
-  onPrimary: '#FFFFFF', // White on berry: 5.56:1
-  primaryContainer: '#E8BCB9', // Blush exact — selected chips, badges, icon tiles
-  onPrimaryContainer: '#662549', // Plum on blush: 6.40:1
+  primary: '#5F7A57', // Moss — primary buttons, active cells, accent text
+  primaryLight: '#A9BC96', // Olive leaf — gradient & highlight accent
+  onPrimary: '#FFFFFF', // White on moss: ~5.3:1
+  primaryContainer: '#DEE8D8', // Sage mist — selected chips, badges, icon tiles
+  onPrimaryContainer: '#2F4436', // Deep forest on sage: high contrast
 
-  secondary: '#F39F5A', // Apricot exact — bars, secondary fills, mint toggle track
-  onSecondary: '#662549', // Plum on apricot: 5.15:1
-  secondaryContainer: '#F39F5A', // Apricot exact — selected secondary chips/pills
-  onSecondaryContainer: '#662549', // Plum on apricot: 5.15:1
+  secondary: '#A9BC96', // Olive leaf — bars, secondary fills, toggle track
+  onSecondary: '#2F4436', // Deep forest on olive leaf: ~4.9:1
+  secondaryContainer: '#A9BC96', // Olive leaf — selected secondary chips/pills
+  onSecondaryContainer: '#2F4436', // Deep forest on olive leaf: ~4.9:1
 
-  error: '#662549', // Plum — lock/destructive accents and icons
-  onError: '#FFFFFF', // White thumb on plum track: 10.90:1
-  errorContainer: '#F4D6D4', // Soft blush-rose tint
-  onErrorContainer: '#662549', // Plum on soft blush: ~7.9:1
+  error: '#2F4436', // Deep forest — lock/destructive accents and icons
+  onError: '#FFFFFF', // White on deep forest
+  errorContainer: '#DCE8D6', // Soft sage tint
+  onErrorContainer: '#2F4436', // Deep forest on soft sage
 
-  surface: '#E8BCB9',
-  surfaceLow: '#FDF7F5',
-  surfaceContainer: '#FCF4F2',
-  surfaceHigh: '#F1D6D3',
-  surfaceHighest: '#E8BCB9',
-  onSurface: '#662549',
-  onSurfaceVariant: '#683046',
-  outline: '#C97F8B',
-  outlineVariant: '#E5B8BC',
+  surface: '#DEE8D8',
+  surfaceLow: '#F7FAF5',
+  surfaceContainer: '#F4F7F1',
+  surfaceHigh: '#D5E0CC',
+  surfaceHighest: '#DEE8D8',
+  onSurface: '#2F4436',
+  onSurfaceVariant: '#4A6151',
+  outline: '#8FA38A',
+  outlineVariant: '#C3D0BA',
 } as const;
 
-/** Semi-transparent surfaces (cards/nav float over the blush ground) */
+/** Semi-transparent surfaces (cards/nav float over the sage ground) */
 export const Glass = {
-  card: 'rgba(252, 244, 242, 0.94)',
-  nav: 'rgba(252, 244, 242, 0.97)',
-  overlay: 'rgba(232, 188, 185, 0.96)',
-  mintHighlight: 'rgba(243, 159, 90, 0.22)',
-  violetBar: 'rgba(174, 68, 90, 0.78)',
+  card: 'rgba(244, 247, 241, 0.94)',
+  nav: 'rgba(244, 247, 241, 0.97)',
+  overlay: 'rgba(222, 232, 216, 0.96)',
+  mintHighlight: 'rgba(169, 188, 150, 0.26)',
+  violetBar: 'rgba(95, 122, 87, 0.78)',
 } as const;
 
 export const Space = {

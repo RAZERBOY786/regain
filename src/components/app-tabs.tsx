@@ -109,8 +109,8 @@ const styles = StyleSheet.create({
     borderRightWidth: 2,
     borderTopColor: '#FFFFFF',
     borderLeftColor: '#FFFFFF',
-    borderBottomColor: '#D59AA0',
-    borderRightColor: '#E6BEC1',
+    borderBottomColor: '#A8B89D',
+    borderRightColor: '#C9D5BF',
   },  tabButton: {
     flex: 1,
     alignItems: 'center',
@@ -122,6 +122,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 });
+
 
 
 

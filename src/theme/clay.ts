@@ -1,29 +1,29 @@
 export const CLAY = {
-  // Signature four-colour palette
-  blush: '#E8BCB9',
-  apricot: '#F39F5A',
-  berry: '#AE445A',
-  plum: '#662549',
+  // Muted sage / olive palette (low eye strain)
+  blush: '#DEE8D8',
+  apricot: '#A9BC96',
+  berry: '#5F7A57',
+  plum: '#2F4436',
 
   // Page canvas & puffy 3D clay card surfaces
-  bg: '#E8BCB9', // Blush canvas across every screen
-  surface: '#FCF4F2', // Soft rose-cream clay cards (tinted from blush)
-  surfacePressed: '#F5E1DE',
+  bg: '#DEE8D8', // Soft sage canvas across every screen
+  surface: '#F4F7F1', // Pale green-cream clay cards
+  surfacePressed: '#E8EFE2',
 
-  // High-contrast plum ink
-  text: '#662549',
-  textMuted: '#683046', // Muted plum: >= 4.7:1 on blush, apricot and cream
+  // High-contrast deep-forest ink
+  text: '#2F4436',
+  textMuted: '#4A6151', // Muted forest: readable on sage, cream and olive
 
-  // Feature accents mapped onto the four-colour palette
-  almond: '#F39F5A', // Apricot badge/chip/icon-tile fill (always pair with CLAY.text plum)
-  almondDeep: '#CE8A90', // Soft berry-rose outline
-  emerald: '#AE445A', // Active shield / accent fill (pair with white)
-  emeraldLight: '#F39F5A', // Apricot highlight
-  emeraldDark: '#662549', // Plum accent text on light surfaces
-  coral: '#662549', // Strict lock / always-block plum (pair with white)
-  indigo: '#AE445A', // Primary CTA / selected chip / active link berry (pair with white)
+  // Feature accents mapped onto the sage/olive palette
+  almond: '#A9BC96', // Olive leaf badge/chip/icon-tile fill (pair with CLAY.text)
+  almondDeep: '#95A98A', // Soft olive outline
+  emerald: '#5F7A57', // Active shield / accent fill (pair with white)
+  emeraldLight: '#A9BC96', // Olive highlight
+  emeraldDark: '#2F4436', // Deep forest accent text on light surfaces
+  coral: '#2F4436', // Strict lock / always-block deep forest (pair with white)
+  indigo: '#5F7A57', // Primary CTA / selected chip / active link moss (pair with white)
 
-  // Warm rose clay shadows
-  shadowDark: '#C98E95',
+  // Soft sage clay shadows
+  shadowDark: '#8FA08A',
   shadowLight: '#FFFFFF',
 } as const;

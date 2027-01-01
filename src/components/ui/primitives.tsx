@@ -419,8 +419,8 @@ export function Toggle({
         {
           width: trackWidth,
           height: trackHeight,
-          backgroundColor: value ? onTrack : '#F1D4D2',
-          borderColor: value ? onTrack : '#D49A9E',
+          backgroundColor: value ? onTrack : '#D7E2CF',
+          borderColor: value ? onTrack : '#A8B89D',
         },
       ]}>
       <Animated.View
@@ -977,6 +977,7 @@ const styles = StyleSheet.create({
     gap: Space.xs,
   },
 });
+
 
 
 
