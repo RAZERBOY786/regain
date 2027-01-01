@@ -3,7 +3,7 @@ import { router, usePathname } from 'expo-router';
 import { TabList, TabSlot, TabTrigger, Tabs, type TabTriggerSlotProps } from 'expo-router/ui';
 import type { ComponentProps } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import { Pressable, StyleSheet, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -114,6 +114,7 @@ function getActiveIndex(pathname: string) {
 export default function AppTabs() {
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
+  const { width: windowWidth } = useWindowDimensions();
   const [navWidth, setNavWidth] = useState(0);
   const pillX = useSharedValue(0);
   const hasMeasured = useRef(false);
@@ -121,7 +122,8 @@ export default function AppTabs() {
   const navBottom = Math.max(insets.bottom, 12);
   const dockBottom = navBottom + 76;
   const activeIndex = getActiveIndex(pathname);
-  const tabWidth = navWidth > 0 ? (navWidth - 24) / TabsConfig.length : 0;
+  const resolvedNavWidth = navWidth || Math.min(windowWidth - 32, 398);
+  const tabWidth = (resolvedNavWidth - 24) / TabsConfig.length;
 
   useEffect(() => {
     if (tabWidth <= 0) return;
@@ -151,16 +153,14 @@ export default function AppTabs() {
               styles.nav,
               { bottom: navBottom },
             ])}>
-            {tabWidth > 0 ? (
-              <Animated.View
-                pointerEvents="none"
-                style={[
-                  styles.pill,
-                  { width: tabWidth },
-                  pillStyle,
-                ]}
-              />
-            ) : null}
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                styles.pill,
+                { width: tabWidth },
+                pillStyle,
+              ]}
+            />
             {TabsConfig.map((tab) => (
               <TabTrigger key={tab.name} name={tab.name} href={tab.href} asChild>
                 <TabButton
@@ -280,6 +280,8 @@ const styles = StyleSheet.create({
     bottom: 6,
     borderRadius: 16,
     backgroundColor: CLAY.apricot,
+    borderWidth: 1,
+    borderColor: '#B7D2A8',
   },
   tabButton: {
     flex: 1,
