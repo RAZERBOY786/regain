@@ -112,7 +112,7 @@ export default function ProfileScreen() {
           <ThemedText variant="bodySm" color={Palette.onSurfaceVariant}>
             {state.streakDays > 0
               ? `${state.streakDays}-day streak · ${state.sessionsCompleted} sessions completed`
-              : 'No streak yet · Setup your shield'}
+              : 'No streak yet · Set up your shield'}
           </ThemedText>
         </View>
       </Card>

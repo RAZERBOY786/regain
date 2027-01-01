@@ -29,7 +29,7 @@ type TabItem = {
 };
 
 const TabsConfig: readonly TabItem[] = [
-  { name: 'home', href: '/', label: 'Home', icon: 'home', activeIcon: 'homeFilled' },
+  { name: 'index', href: '/', label: 'Home', icon: 'home', activeIcon: 'homeFilled' },
   { name: 'rules', href: '/rules', label: 'Rules', icon: 'shield', activeIcon: 'shieldFilled' },
   {
     name: 'insights',
@@ -320,12 +320,12 @@ const styles = StyleSheet.create({
   pill: {
     position: 'absolute',
     left: 0,
-    backgroundColor: CLAY.apricot,
+    backgroundColor: '#D7E8CA',
     borderWidth: 1.5,
-    borderColor: '#A9C89A',
+    borderColor: '#9FBE8D',
     shadowColor: '#334F2B',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.14,
+    shadowOpacity: 0.16,
     shadowRadius: 8,
     elevation: 2,
   },
