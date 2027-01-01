@@ -49,7 +49,7 @@ function TabButton({
           variant="labelSm"
           color={color}
           style={[styles.label, focused && styles.labelActive]}
-          numberOfLines={1}>
+          numberOfLines={2}>
           {label}
         </ThemedText>
         <View style={[styles.dot, focused && styles.dotActive]} />
@@ -105,7 +105,7 @@ function FocusDock({ bottom }: { bottom: number }) {
 function CustomTabBar({ state, navigation }: any) {
   const insets = useSafeAreaInsets();
   const navBottom = Math.max(insets.bottom, 10);
-  const dockBottom = navBottom + 86;
+  const dockBottom = navBottom + 100;
 
   return (
     <View style={styles.overlay} pointerEvents="box-none">
@@ -239,24 +239,24 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   pill: {
-    minHeight: 56,
+    minHeight: 64,
     borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 3,
-    paddingHorizontal: 8,
+    paddingHorizontal: 6,
     paddingVertical: 8,
     backgroundColor: 'transparent',
   },
   pillActive: {
     alignSelf: 'center',
-    width: 62,
-    minHeight: 62,
-    borderRadius: 31,
+    width: 76,
+    minHeight: 76,
+    borderRadius: 38,
     backgroundColor: '#E7EFE1',
     borderWidth: 1,
     borderColor: '#CFDCC5',
-    paddingHorizontal: 2,
+    paddingHorizontal: 4,
     paddingVertical: 6,
   },
   dot: {
@@ -272,8 +272,9 @@ const styles = StyleSheet.create({
   label: {
     textAlign: 'center',
     fontFamily: FontFamily.body,
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '600',
+    lineHeight: 13,
   },
   labelActive: {
     fontWeight: '700',
