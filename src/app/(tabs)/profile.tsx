@@ -108,7 +108,7 @@ export default function ProfileScreen() {
           <Icon name="personFilled" size={32} color={Palette.onPrimaryContainer} />
         </View>
         <View style={styles.identityText}>
-          <ThemedText variant="titleLg">Student Account</ThemedText>
+          <ThemedText variant="titleLg">Your account</ThemedText>
           <ThemedText variant="bodySm" color={Palette.onSurfaceVariant}>
             {state.streakDays > 0
               ? `${state.streakDays}-day streak · ${state.sessionsCompleted} sessions completed`

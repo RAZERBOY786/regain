@@ -76,7 +76,7 @@ function FocusDock({ bottom }: { bottom: number }) {
             {active.mode} · {formatClock(active.secondsLeft)}
           </ThemedText>
           <View style={styles.liveAction}>
-            <ThemedText variant="labelSm" color={'#FFFFFF'}>Open</ThemedText>
+            <ThemedText variant="labelSm" color={CLAY.onPrimary}>Open</ThemedText>
           </View>
         </Pressable>
       </View>
@@ -91,7 +91,7 @@ function FocusDock({ bottom }: { bottom: number }) {
         onPress={() => router.push('/focus-timer')}
         style={styles.startDock}>
         <View style={styles.startDockIcon}>
-          <Icon name="shield" size={18} color={'#FFFFFF'} />
+          <Icon name="shield" size={18} color={CLAY.onPrimary} />
         </View>
         <View style={{ flex: 1 }}>
           <ThemedText variant="labelMd" color={CLAY.text}>Start Focus</ThemedText>
@@ -176,7 +176,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 14,
     borderWidth: 1,
-    borderColor: '#C3C8BD',
+    borderColor: CLAY.border,
     shadowColor: '#1A1C19',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.08,
@@ -195,7 +195,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 14,
     borderWidth: 1,
-    borderColor: '#C3C8BD',
+    borderColor: CLAY.border,
     shadowColor: '#1A1C19',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.08,
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     backgroundColor: CLAY.surface,
     borderWidth: 1,
-    borderColor: '#C3C8BD',
+    borderColor: CLAY.border,
     shadowColor: '#1A1C19',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.08,
@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   iconWrapActive: {
-    backgroundColor: '#E1EDDB',
+    backgroundColor: CLAY.emeraldLight,
   },
   label: {
     textAlign: 'center',
@@ -260,3 +260,4 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
 });
+

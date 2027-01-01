@@ -258,7 +258,8 @@ export function Screen({
           style={styles.scroll}
           contentContainerStyle={[styles.content, verticalPadding, contentStyle]}
           showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled">
+          keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets>
           {canvas}
         </ScrollView>
       ) : (

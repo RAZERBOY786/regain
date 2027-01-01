@@ -136,7 +136,9 @@ export default function HomeScreen() {
       <View style={[styles.heroBleed, { height: insets.top + 220 }]} />
       <ScrollView
         contentContainerStyle={[styles.container, { paddingTop: insets.top + 10 }]}
-        showsVerticalScrollIndicator={false}>
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets>
         <View style={styles.header}>
           <View>
             <Text style={styles.eyebrow}>FOCUSSHIELD</Text>

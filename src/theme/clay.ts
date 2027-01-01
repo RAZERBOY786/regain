@@ -26,4 +26,9 @@ export const CLAY = {
   // Soft stone clay shadows
   shadowDark: '#A8AEA2',
   shadowLight: '#FFFFFF',
+
+  // Semantic borders / on-color text
+  border: '#C3C8BD',
+  borderSoft: '#CFDCC5',
+  onPrimary: '#FFFFFF',
 } as const;
