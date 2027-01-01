@@ -1,26 +1,18 @@
-import type { Href } from 'expo-router';
-import { router, usePathname } from 'expo-router';
-import { TabList, TabSlot, TabTrigger, Tabs, type TabTriggerSlotProps } from 'expo-router/ui';
-import type { ComponentProps } from 'react';
+import { Tabs, router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-} from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CLAY } from '@/theme/clay';
 import { FontFamily } from '@/constants/design';
 import { formatClock, useApp } from '@/store/app-store';
-
 import { Icon, type IconName } from '@/components/ui/icon';
 import { ThemedText } from '@/components/ui/primitives';
 
 type TabItem = {
   name: string;
-  href: Href;
+  href: string;
   label: string;
   icon: IconName;
   activeIcon: IconName;
@@ -29,32 +21,31 @@ type TabItem = {
 const TabsConfig: readonly TabItem[] = [
   { name: 'index', href: '/', label: 'Home', icon: 'home', activeIcon: 'homeFilled' },
   { name: 'rules', href: '/rules', label: 'Rules', icon: 'shield', activeIcon: 'shieldFilled' },
-  {
-    name: 'insights',
-    href: '/insights',
-    label: 'Urge Insights',
-    icon: 'insights',
-    activeIcon: 'insightsFilled',
-  },
+  { name: 'insights', href: '/insights', label: 'Urge Insights', icon: 'insights', activeIcon: 'insightsFilled' },
   { name: 'profile', href: '/profile', label: 'Profile', icon: 'person', activeIcon: 'personFilled' },
 ];
 
-type TabButtonProps = Omit<TabTriggerSlotProps, 'ref'> &
-  Pick<ComponentProps<typeof Pressable>, 'ref'> & {
-    label: string;
-    icon: IconName;
-    activeIcon: IconName;
-  };
-
-function TabButton({ isFocused, label, icon, activeIcon, ...props }: TabButtonProps) {
-  const color = isFocused ? CLAY.berry : CLAY.textMuted;
+function TabButton({
+  label,
+  icon,
+  activeIcon,
+  focused,
+  onPress,
+}: {
+  label: string;
+  icon: IconName;
+  activeIcon: IconName;
+  focused: boolean;
+  onPress: () => void;
+}) {
+  const color = focused ? CLAY.berry : CLAY.textMuted;
   return (
     <Pressable
-      {...props}
       accessibilityRole="tab"
-      accessibilityState={{ selected: isFocused }}
+      accessibilityState={{ selected: focused }}
+      onPress={onPress}
       style={styles.tabButton}>
-      <Icon name={isFocused ? activeIcon : icon} size={20} color={color} />
+      <Icon name={focused ? activeIcon : icon} size={20} color={color} />
       <ThemedText variant="labelSm" color={color} style={styles.label}>
         {label}
       </ThemedText>
@@ -106,18 +97,8 @@ function FocusDock({ bottom }: { bottom: number }) {
   );
 }
 
-function getActiveIndex(pathname: string) {
-  if (pathname === '/' || pathname === '/index' || pathname === '/(tabs)' || pathname === '/(tabs)/index') return 0;
-  if (pathname.startsWith('/rules')) return 1;
-  if (pathname.startsWith('/insights')) return 2;
-  if (pathname.startsWith('/profile')) return 3;
-  return 0;
-}
-
-/** Shared FocusShield custom tab layout + bottom navigation bar. */
-export default function AppTabs() {
+function CustomTabBar({ state, navigation }: any) {
   const insets = useSafeAreaInsets();
-  const pathname = usePathname();
   const { width: windowWidth } = useWindowDimensions();
   const [navHeight, setNavHeight] = useState(0);
   const pillX = useSharedValue(0);
@@ -125,7 +106,8 @@ export default function AppTabs() {
 
   const navBottom = Math.max(insets.bottom, 12);
   const dockBottom = navBottom + 76;
-  const activeIndex = getActiveIndex(pathname);
+  const activeIndex = state.index;
+
   const navOuterWidth = Math.min(windowWidth - 32, 420);
   const navContentWidth = navOuterWidth - 24 - 2; // horizontal padding + borders
   const tabWidth = navContentWidth / TabsConfig.length;
@@ -155,52 +137,60 @@ export default function AppTabs() {
   };
 
   return (
-    <Tabs style={styles.tabs}>
-      <TabSlot style={styles.slot} />
-      <View style={styles.overlay} pointerEvents="box-none">
-        <FocusDock bottom={dockBottom} />
-        <TabList
-          onLayout={onTabRowLayout}
-          style={StyleSheet.flatten([styles.nav, { bottom: navBottom }])}>
-          <Animated.View
-            pointerEvents="none"
-            style={[
-              styles.activeIndicator,
-              {
-                width: indicatorWidth,
-                height: indicatorHeight,
-                top: indicatorTop,
-              },
-              pillStyle,
-            ]}>
-            <View style={styles.activeIndicatorBar} />
-          </Animated.View>
-          <TabTrigger name="index" href="/" asChild>
-            <TabButton label="Home" icon="home" activeIcon="homeFilled" />
-          </TabTrigger>
-          <TabTrigger name="rules" href="/rules" asChild>
-            <TabButton label="Rules" icon="shield" activeIcon="shieldFilled" />
-          </TabTrigger>
-          <TabTrigger name="insights" href="/insights" asChild>
-            <TabButton label="Urge Insights" icon="insights" activeIcon="insightsFilled" />
-          </TabTrigger>
-          <TabTrigger name="profile" href="/profile" asChild>
-            <TabButton label="Profile" icon="person" activeIcon="personFilled" />
-          </TabTrigger>
-        </TabList>
+    <View style={styles.overlay} pointerEvents="box-none">
+      <FocusDock bottom={dockBottom} />
+      <View onLayout={onTabRowLayout} style={StyleSheet.flatten([styles.nav, { bottom: navBottom }])}>
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.activeIndicator,
+            { width: indicatorWidth, height: indicatorHeight, top: indicatorTop },
+            pillStyle,
+          ]}>
+          <View style={styles.activeIndicatorBar} />
+        </Animated.View>
+        {TabsConfig.map((tab, index) => {
+          const focused = state.index === index;
+          return (
+            <TabButton
+              key={tab.name}
+              label={tab.label}
+              icon={tab.icon}
+              activeIcon={tab.activeIcon}
+              focused={focused}
+              onPress={() => {
+                const routeName = state.routes[index]?.name ?? tab.name;
+                const event = navigation.emit({
+                  type: 'tabPress',
+                  target: state.routes[index]?.key,
+                  canPreventDefault: true,
+                });
+                if (!focused && !event.defaultPrevented) {
+                  navigation.navigate(routeName as never);
+                }
+              }}
+            />
+          );
+        })}
       </View>
+    </View>
+  );
+}
+
+export default function TabsLayout() {
+  return (
+    <Tabs
+      screenOptions={{ headerShown: false }}
+      tabBar={(props) => <CustomTabBar {...props} />}>
+      <Tabs.Screen name="index" options={{ title: 'Home' }} />
+      <Tabs.Screen name="rules" options={{ title: 'Rules' }} />
+      <Tabs.Screen name="insights" options={{ title: 'Urge Insights' }} />
+      <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
     </Tabs>
   );
 }
 
 const styles = StyleSheet.create({
-  tabs: {
-    flex: 1,
-    backgroundColor: CLAY.bg,
-  },
-  slot: {
-    flex: 1,
-  },
   overlay: {
     position: 'absolute',
     left: 0,
@@ -232,18 +222,8 @@ const styles = StyleSheet.create({
     shadowRadius: 10,
     elevation: 6,
   },
-  liveDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: CLAY.emerald,
-  },
-  liveAction: {
-    backgroundColor: CLAY.indigo,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 10,
-  },
+  liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: CLAY.emerald },
+  liveAction: { backgroundColor: CLAY.indigo, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 10 },
   startDock: {
     width: '100%',
     flexDirection: 'row',
@@ -290,7 +270,6 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
     overflow: 'visible',
   },
-
   activeIndicator: {
     position: 'absolute',
     left: 0,
@@ -321,11 +300,3 @@ const styles = StyleSheet.create({
     fontFamily: FontFamily.body,
   },
 });
-
-
-
-
-
-
-
-
