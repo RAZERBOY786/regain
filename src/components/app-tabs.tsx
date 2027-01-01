@@ -4,7 +4,13 @@ import { TabList, TabSlot, TabTrigger, Tabs, type TabTriggerSlotProps } from 'ex
 import type { ComponentProps } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSequence,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CLAY } from '@/theme/clay';
@@ -117,6 +123,8 @@ export default function AppTabs() {
   const { width: windowWidth } = useWindowDimensions();
   const [navWidth, setNavWidth] = useState(0);
   const pillX = useSharedValue(0);
+  const scaleX = useSharedValue(1);
+  const scaleY = useSharedValue(1);
   const hasMeasured = useRef(false);
 
   const navBottom = Math.max(insets.bottom, 12);
@@ -124,19 +132,33 @@ export default function AppTabs() {
   const activeIndex = getActiveIndex(pathname);
   const resolvedNavWidth = navWidth || Math.min(windowWidth - 32, 398);
   const tabWidth = (resolvedNavWidth - 24) / TabsConfig.length;
+  const bubbleSize = Math.min(tabWidth - 10, 52);
 
   useEffect(() => {
     if (tabWidth <= 0) return;
+    const target = activeIndex * tabWidth + (tabWidth - bubbleSize) / 2;
     if (!hasMeasured.current) {
       hasMeasured.current = true;
-      pillX.value = activeIndex * tabWidth;
+      pillX.value = target;
       return;
     }
-    pillX.value = withSpring(activeIndex * tabWidth, { damping: 18, stiffness: 220, mass: 0.8 });
-  }, [activeIndex, tabWidth, pillX]);
+    pillX.value = withSpring(target, { damping: 16, stiffness: 180, mass: 0.9 });
+    scaleX.value = withSequence(
+      withTiming(1.35, { duration: 120 }),
+      withSpring(1, { damping: 12, stiffness: 200 }),
+    );
+    scaleY.value = withSequence(
+      withTiming(0.72, { duration: 120 }),
+      withSpring(1, { damping: 12, stiffness: 200 }),
+    );
+  }, [activeIndex, tabWidth, bubbleSize, pillX, scaleX, scaleY]);
 
   const pillStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: pillX.value }],
+    transform: [
+      { translateX: pillX.value },
+      { scaleX: scaleX.value },
+      { scaleY: scaleY.value },
+    ],
   }));
 
   const onNavLayout = (e: LayoutChangeEvent) => setNavWidth(e.nativeEvent.layout.width);
@@ -157,7 +179,12 @@ export default function AppTabs() {
               pointerEvents="none"
               style={[
                 styles.pill,
-                { width: tabWidth },
+                {
+                  width: bubbleSize,
+                  height: bubbleSize,
+                  borderRadius: bubbleSize / 2,
+                  marginTop: -(bubbleSize / 2),
+                },
                 pillStyle,
               ]}
             />
@@ -276,12 +303,15 @@ const styles = StyleSheet.create({
   pill: {
     position: 'absolute',
     left: 12,
-    top: 6,
-    bottom: 6,
-    borderRadius: 16,
+    top: '50%',
     backgroundColor: CLAY.apricot,
     borderWidth: 1,
     borderColor: '#B7D2A8',
+    shadowColor: '#334F2B',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
+    elevation: 2,
   },
   tabButton: {
     flex: 1,
