@@ -1,4 +1,5 @@
 import type { Href } from 'expo-router';
+import { router } from 'expo-router';
 import { TabList, TabSlot, TabTrigger, Tabs, type TabTriggerSlotProps } from 'expo-router/ui';
 import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -6,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CLAY } from '@/theme/clay';
 import { Space } from '@/constants/design';
+import { formatClock, useApp } from '@/store/app-store';
 
 import { Icon, type IconName } from './ui/icon';
 import { ThemedText } from './ui/primitives';
@@ -54,28 +56,77 @@ function TabButton({ isFocused, label, icon, activeIcon, ...props }: TabButtonPr
   );
 }
 
+function FocusDock({ bottom }: { bottom: number }) {
+  const { state } = useApp();
+  const active = state.active;
+
+  if (active) {
+    return (
+      <View style={[styles.dockWrap, { bottom }]} pointerEvents="box-none">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Open active focus session"
+          onPress={() => router.push('/focus-timer')}
+          style={styles.livePill}>
+          <View style={styles.liveDot} />
+          <ThemedText variant="labelMd" color={CLAY.text} style={{ flex: 1 }} numberOfLines={1}>
+            {active.mode} · {formatClock(active.secondsLeft)}
+          </ThemedText>
+          <View style={styles.liveAction}>
+            <ThemedText variant="labelSm" color={'#FFFFFF'}>Open</ThemedText>
+          </View>
+        </Pressable>
+      </View>
+    );
+  }
+
+  return (
+    <View style={[styles.dockWrap, { bottom }]} pointerEvents="box-none">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Start focus session"
+        onPress={() => router.push('/focus-timer')}
+        style={styles.startDock}>
+        <View style={styles.startDockIcon}>
+          <Icon name="shield" size={18} color={'#FFFFFF'} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <ThemedText variant="labelMd" color={CLAY.text}>Start Focus</ThemedText>
+          <ThemedText variant="labelSm" color={CLAY.textMuted}>Tap to set timer & blocks</ThemedText>
+        </View>
+        <Icon name="chevronRight" size={18} color={CLAY.textMuted} />
+      </Pressable>
+    </View>
+  );
+}
+
 /** Shared FocusShield custom tab layout + bottom navigation bar. */
 export default function AppTabs() {
   const insets = useSafeAreaInsets();
+  const navBottom = Math.max(insets.bottom, 12);
+  const dockBottom = navBottom + 76;
 
   return (
     <Tabs style={styles.tabs}>
       <TabSlot style={styles.slot} />
       <TabList asChild>
-        <View
-          style={StyleSheet.flatten([
-            styles.nav,
-            { bottom: Math.max(insets.bottom, 12) },
-          ])}>
-          {TabsConfig.map((tab) => (
-            <TabTrigger key={tab.name} name={tab.name} href={tab.href} asChild>
-              <TabButton
-                label={tab.label}
-                icon={tab.icon}
-                activeIcon={tab.activeIcon}
-              />
-            </TabTrigger>
-          ))}
+        <View style={styles.overlay} pointerEvents="box-none">
+          <FocusDock bottom={dockBottom} />
+          <View
+            style={StyleSheet.flatten([
+              styles.nav,
+              { bottom: navBottom },
+            ])}>
+            {TabsConfig.map((tab) => (
+              <TabTrigger key={tab.name} name={tab.name} href={tab.href} asChild>
+                <TabButton
+                  label={tab.label}
+                  icon={tab.icon}
+                  activeIcon={tab.activeIcon}
+                />
+              </TabTrigger>
+            ))}
+          </View>
         </View>
       </TabList>
     </Tabs>
@@ -89,6 +140,74 @@ const styles = StyleSheet.create({
   },
   slot: {
     flex: 1,
+  },
+  overlay: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+    zIndex: 100,
+  },
+  dockWrap: {
+    position: 'absolute',
+    left: 16,
+    right: 16,
+    alignItems: 'center',
+  },
+  livePill: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: CLAY.surface,
+    borderRadius: 18,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderColor: '#C3C8BD',
+    shadowColor: '#1A1C19',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 10,
+    elevation: 6,
+  },
+  liveDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: CLAY.emerald,
+  },
+  liveAction: {
+    backgroundColor: CLAY.indigo,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 10,
+  },
+  startDock: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: CLAY.surface,
+    borderRadius: 18,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderColor: '#C3C8BD',
+    shadowColor: '#1A1C19',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 10,
+    elevation: 6,
+  },
+  startDockIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: CLAY.indigo,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   nav: {
     position: 'absolute',

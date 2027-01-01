@@ -198,8 +198,13 @@ export default function NotifPickerScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
+    <View style={styles.backdrop}>
       <Stack.Screen options={{ headerShown: false, presentation: 'modal', animation: 'slide_from_bottom' }} />
+      <Pressable style={styles.backdropDismiss} onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Dismiss" />
+      <SafeAreaView style={styles.sheet} edges={['bottom']}>
+        <View style={styles.handleWrap}>
+          <View style={styles.handle} />
+        </View>
 
       <View style={styles.header}>
         <View style={{ flex: 1, paddingRight: 12 }}>
@@ -341,20 +346,47 @@ export default function NotifPickerScreen() {
         </Text>
         <ClayButton label="Done" color={CLAY.indigo} onPress={() => router.back()} />
       </View>
-    </SafeAreaView>
+      </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: {
+  backdrop: {
     flex: 1,
+    backgroundColor: 'rgba(26, 28, 25, 0.22)',
+    justifyContent: 'flex-end',
+  },
+  backdropDismiss: {
+    minHeight: 44,
+    flexGrow: 0,
+  },
+  sheet: {
+    flex: 1,
+    marginTop: 52,
     backgroundColor: CLAY.bg,
     paddingHorizontal: 20,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    borderWidth: 1,
+    borderColor: '#DDE3D6',
+    overflow: 'hidden',
+  },
+  handleWrap: {
+    alignItems: 'center',
+    paddingTop: 10,
+    paddingBottom: 2,
+  },
+  handle: {
+    width: 42,
+    height: 5,
+    borderRadius: 3,
+    backgroundColor: '#C3C8BD',
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingTop: 12,
+    paddingTop: 10,
     paddingBottom: 12,
   },
   title: {

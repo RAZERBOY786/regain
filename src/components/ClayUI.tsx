@@ -118,7 +118,7 @@ export function ClayButton({
 const styles = StyleSheet.create({
   clayCard: {
     backgroundColor: CLAY.surface,
-    borderRadius: 16,
+    borderRadius: 20,
     padding: 20,
     borderWidth: 1,
     borderColor: '#C3C8BD',

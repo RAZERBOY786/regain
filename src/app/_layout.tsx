@@ -4,7 +4,8 @@ import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import * as SystemUI from 'expo-system-ui';
 import { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { BlockerSync } from '@/components/BlockerSync';
 import { LandingAnimation } from '@/components/LandingAnimation';
@@ -102,7 +103,7 @@ export default function RootLayout() {
         <StatusBar style="dark" />
         <AppProvider>
           <BlockerSync />
-          <View style={styles.root}>
+          <GestureHandlerRootView style={styles.root}>
             <Stack
               screenOptions={{
                 headerShown: false,
@@ -126,7 +127,7 @@ export default function RootLayout() {
               <Stack.Screen name="heatmap" />
             </Stack>
             {showLanding ? <LandingAnimation onFinish={handleLandingFinish} /> : null}
-          </View>
+          </GestureHandlerRootView>
         </AppProvider>
       </ThemeProvider>
     </AppTheme>

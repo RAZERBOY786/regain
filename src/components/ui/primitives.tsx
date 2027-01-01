@@ -827,7 +827,7 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: CLAY.surface,
-    borderRadius: 16,
+    borderRadius: 20,
     padding: Space.lg,
     borderWidth: 1,
     borderColor: '#C3C8BD',

@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, AppState, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ClayButton, ClayCard, ClayToggleRow } from '@/components/ClayUI';
+import { SlideAction } from '@/components/ui/slide-action';
 import { CLAY } from '@/theme/clay';
 import { FOCUS_APP_PACKAGES } from '@/constants/focus-apps';
 import { BlockerEngine } from '@/modules/blocker-engine';
@@ -22,6 +23,7 @@ function StatPill({ label, value }: { label: string; value: string }) {
 
 export default function HomeScreen() {
   const { state } = useApp();
+  const insets = useSafeAreaInsets();
   const [rules, setRules] = useAppState('rules');
   const [protection, setProtection] = useAppState('protection');
   const [strictLock, setStrictLock] = useAppState('strictLock');
@@ -129,8 +131,11 @@ export default function HomeScreen() {
   const streakLabel = state.streakDays > 0 ? `${state.streakDays} day streak` : 'No streak yet';
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
+    <View style={styles.safe}>
+      <View style={[styles.heroBleed, { height: insets.top + 220 }]} />
+      <ScrollView
+        contentContainerStyle={[styles.container, { paddingTop: insets.top + 10 }]}
+        showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <View>
             <Text style={styles.eyebrow}>FOCUSSHIELD</Text>
@@ -186,13 +191,40 @@ export default function HomeScreen() {
             </View>
           </View>
 
+          <View style={styles.receiptDivider} />
+          <View style={styles.receiptRow}>
+            <Text style={styles.receiptLabel}>Mode</Text>
+            <Text style={styles.receiptValue}>
+              {state.active ? state.active.mode : state.timerSettings.mode}
+            </Text>
+            <Text style={styles.receiptDot}>•</Text>
+            <Text style={styles.receiptLabel}>Timer</Text>
+            <Text style={styles.receiptValue}>
+              {state.active
+                ? formatClock(state.active.secondsLeft)
+                : state.timerSettings.mode === 'Stopwatch'
+                  ? 'Stopwatch'
+                  : state.timerSettings.mode === 'Pomodoro'
+                    ? `${state.timerSettings.pomodoro.focusMin}/${state.timerSettings.pomodoro.shortBreakMin}`
+                    : `${state.timerSettings.countdownMin}m`}
+            </Text>
+          </View>
+
           <View style={styles.heroActions}>
             <View style={{ flex: 1 }}>
-              <ClayButton
-                label={state.active ? 'Open Timer' : 'Start Focus'}
-                color={state.active ? CLAY.indigo : CLAY.emerald}
-                onPress={() => router.push('/focus-timer')}
-              />
+              {state.active ? (
+                <ClayButton
+                  label="Open Timer"
+                  color={CLAY.indigo}
+                  onPress={() => router.push('/focus-timer')}
+                />
+              ) : (
+                <SlideAction
+                  label="Slide to start focus"
+                  color={CLAY.emerald}
+                  onConfirm={() => router.push('/focus-timer')}
+                />
+              )}
             </View>
             <Pressable
               onPress={() => router.push('/heatmap')}
@@ -430,7 +462,7 @@ export default function HomeScreen() {
 
         <View style={{ height: 28 }} />
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -508,7 +540,16 @@ const styles = StyleSheet.create({
     color: CLAY.indigo,
   },
   safe: { flex: 1, backgroundColor: CLAY.bg },
-  container: { padding: 20, paddingBottom: 40 },
+  heroBleed: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: CLAY.blush,
+    borderBottomLeftRadius: 32,
+    borderBottomRightRadius: 32,
+  },
+  container: { padding: 20, paddingBottom: 170 },
   header: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -553,7 +594,36 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   heroBadgeText: { color: '#FFFFFF', fontWeight: '900', fontSize: 14 },
-  heroActions: { marginTop: 20, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  receiptDivider: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: '#C3C8BD',
+    marginTop: 18,
+    marginBottom: 10,
+  },
+  receiptRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 2,
+  },
+  receiptLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: CLAY.textMuted,
+    textTransform: 'uppercase',
+    letterSpacing: 0.4,
+  },
+  receiptValue: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: CLAY.text,
+  },
+  receiptDot: {
+    fontSize: 12,
+    color: CLAY.textMuted,
+    marginHorizontal: 2,
+  },
+  heroActions: { marginTop: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
   secondaryAction: {
     paddingHorizontal: 18,
     paddingVertical: 16,
