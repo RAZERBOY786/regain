@@ -1,0 +1,23 @@
+{
+  "$schema": "https://expokit.in/schema.json",
+  "aliases": {
+    "components": "@/components",
+    "lib": "@/lib",
+    "hooks": "@/hooks"
+  },
+  "paths": {
+    "components": "src/components",
+    "lib": "src/lib",
+    "hooks": "src/hooks",
+    "app": "src/app"
+  },
+  "installed": {
+    "kit": {
+      "version": "0.8.2",
+      "kitVersion": 6
+    }
+  },
+  "files": {
+    "src/lib/kit.tsx": "39c42ff0b7039fe9aba81f9bf230df81f26a9ec2eb2287337625adc71561a334"
+  }
+}

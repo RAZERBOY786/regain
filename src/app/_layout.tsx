@@ -10,6 +10,7 @@ import { BlockerSync } from '@/components/BlockerSync';
 import { LandingAnimation } from '@/components/LandingAnimation';
 import { FontFamily } from '@/constants/design';
 import { CLAY } from '@/theme/clay';
+import { AppTheme } from '@/lib/kit-theme';
 import { AppProvider } from '@/store/app-store';
 
 // Surface the real message behind "null. null" JS logger errors in Metro.
@@ -96,37 +97,39 @@ export default function RootLayout() {
   }
 
   return (
-    <ThemeProvider value={FocusNavTheme}>
-      <StatusBar style="dark" />
-      <AppProvider>
-        <BlockerSync />
-        <View style={styles.root}>
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: CLAY.bg },
-            }}>
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="focus-timer" options={{ animation: 'fade' }} />
-            <Stack.Screen
-              name="app-picker"
-              options={{ presentation: 'modal', animation: 'slide_from_bottom', headerShown: false }}
-            />
-            <Stack.Screen
-              name="notif-picker"
-              options={{ presentation: 'modal', animation: 'slide_from_bottom', headerShown: false }}
-            />
-            <Stack.Screen name="interception" options={{ animation: 'fade' }} />
-            <Stack.Screen name="planner" />
-            <Stack.Screen name="rooms" />
-            <Stack.Screen name="rewards" />
-            <Stack.Screen name="detox" />
-            <Stack.Screen name="heatmap" />
-          </Stack>
-          {showLanding ? <LandingAnimation onFinish={handleLandingFinish} /> : null}
-        </View>
-      </AppProvider>
-    </ThemeProvider>
+    <AppTheme>
+      <ThemeProvider value={FocusNavTheme}>
+        <StatusBar style="dark" />
+        <AppProvider>
+          <BlockerSync />
+          <View style={styles.root}>
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                contentStyle: { backgroundColor: CLAY.bg },
+              }}>
+              <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="focus-timer" options={{ animation: 'fade' }} />
+              <Stack.Screen
+                name="app-picker"
+                options={{ presentation: 'modal', animation: 'slide_from_bottom', headerShown: false }}
+              />
+              <Stack.Screen
+                name="notif-picker"
+                options={{ presentation: 'modal', animation: 'slide_from_bottom', headerShown: false }}
+              />
+              <Stack.Screen name="interception" options={{ animation: 'fade' }} />
+              <Stack.Screen name="planner" />
+              <Stack.Screen name="rooms" />
+              <Stack.Screen name="rewards" />
+              <Stack.Screen name="detox" />
+              <Stack.Screen name="heatmap" />
+            </Stack>
+            {showLanding ? <LandingAnimation onFinish={handleLandingFinish} /> : null}
+          </View>
+        </AppProvider>
+      </ThemeProvider>
+    </AppTheme>
   );
 }
 

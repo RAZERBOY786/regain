@@ -7,10 +7,10 @@ import Animated, {
 } from 'react-native-reanimated';
 import { CLAY } from '../theme/clay';
 
-const SPRING_CONFIG = { damping: 14, stiffness: 280 };
+const SPRING_CONFIG = { damping: 16, stiffness: 260 };
 
 /**
- * 1. Puffy 3D Clay Card
+ * Clean tonal card (ExpoKit / Olive & Sage design-system style).
  */
 export function ClayCard({
   children,
@@ -23,7 +23,7 @@ export function ClayCard({
 }
 
 /**
- * 2. Interactive Clay Toggle Pill (Bouncy press + color shift)
+ * Interactive toggle row with spring press feedback.
  */
 export function ClayToggleRow({
   label,
@@ -49,7 +49,7 @@ export function ClayToggleRow({
       onPress={onToggle}
       onPressIn={() => {
         // eslint-disable-next-line react-hooks/immutability -- Reanimated SharedValue API
-        scale.value = withSpring(0.96, SPRING_CONFIG);
+        scale.value = withSpring(0.985, SPRING_CONFIG);
       }}
       onPressOut={() => {
         // eslint-disable-next-line react-hooks/immutability -- Reanimated SharedValue API
@@ -61,13 +61,11 @@ export function ClayToggleRow({
           {subtitle ? <Text style={styles.rowSubtitle}>{subtitle}</Text> : null}
         </View>
 
-        {/* Puffy Switch Track */}
         <View
           style={[
             styles.switchTrack,
             { backgroundColor: active ? accentColor : '#C5CCBF' },
           ]}>
-          {/* Puffy Switch Knob */}
           <View
             style={[
               styles.switchKnob,
@@ -81,7 +79,7 @@ export function ClayToggleRow({
 }
 
 /**
- * 3. Big Tactile Clay Action Button
+ * Primary action button with spring press feedback.
  */
 export function ClayButton({
   label,
@@ -103,7 +101,7 @@ export function ClayButton({
       onPress={onPress}
       onPressIn={() => {
         // eslint-disable-next-line react-hooks/immutability -- Reanimated SharedValue API
-        scale.value = withSpring(0.94, SPRING_CONFIG);
+        scale.value = withSpring(0.97, SPRING_CONFIG);
       }}
       onPressOut={() => {
         // eslint-disable-next-line react-hooks/immutability -- Reanimated SharedValue API
@@ -120,42 +118,27 @@ export function ClayButton({
 const styles = StyleSheet.create({
   clayCard: {
     backgroundColor: CLAY.surface,
-    borderRadius: 28,
+    borderRadius: 16,
     padding: 20,
-    // Puffy 3D clay bevel
-    borderTopWidth: 2,
-    borderLeftWidth: 2,
-    borderBottomWidth: 5,
-    borderRightWidth: 3,
-    borderTopColor: 'rgba(255, 255, 255, 0.95)',
-    borderLeftColor: 'rgba(255, 255, 255, 0.85)',
-    borderBottomColor: 'rgba(51, 79, 43, 0.28)',
-    borderRightColor: 'rgba(51, 79, 43, 0.16)',
-    // Android drop shadow
-    elevation: 6,
-    shadowColor: CLAY.shadowDark,
-    shadowOffset: { width: 4, height: 8 },
-    shadowOpacity: 0.45,
-    shadowRadius: 12,
+    borderWidth: 1,
+    borderColor: '#C3C8BD',
+    shadowColor: '#1A1C19',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
+    elevation: 1,
   },
   toggleRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: CLAY.surface,
-    borderRadius: 22,
+    borderRadius: 14,
     paddingVertical: 14,
-    paddingHorizontal: 18,
+    paddingHorizontal: 16,
     marginBottom: 12,
-    borderTopWidth: 1.5,
-    borderLeftWidth: 1.5,
-    borderBottomWidth: 4,
-    borderRightWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderLeftColor: '#FFFFFF',
-    borderBottomColor: '#B8BFB2',
-    borderRightColor: '#D3D9CD',
-    elevation: 3,
+    borderWidth: 1,
+    borderColor: '#C3C8BD',
   },
   rowTitle: {
     fontSize: 16,
@@ -168,41 +151,35 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   switchTrack: {
-    width: 58,
-    height: 32,
-    borderRadius: 20,
-    padding: 4,
+    width: 52,
+    height: 30,
+    borderRadius: 15,
+    padding: 3,
     justifyContent: 'center',
-    borderTopWidth: 2,
-    borderTopColor: 'rgba(0,0,0,0.1)',
   },
   switchKnob: {
     width: 24,
     height: 24,
     borderRadius: 12,
     backgroundColor: '#FFFFFF',
-    borderBottomWidth: 2,
-    borderBottomColor: 'rgba(0,0,0,0.12)',
-    elevation: 3,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.18,
+    shadowRadius: 2,
+    elevation: 2,
   },
   clayButton: {
-    borderRadius: 24,
+    borderRadius: 14,
     paddingVertical: 16,
     paddingHorizontal: 24,
     alignItems: 'center',
-    borderTopWidth: 2,
-    borderLeftWidth: 1.5,
-    borderBottomWidth: 5,
-    borderTopColor: 'rgba(255,255,255,0.45)',
-    borderLeftColor: 'rgba(255,255,255,0.3)',
-    borderBottomColor: 'rgba(0,0,0,0.22)',
-    elevation: 5,
+    justifyContent: 'center',
   },
   clayButtonText: {
     color: '#FFFFFF',
     fontSize: 16,
-    fontWeight: '800',
-    letterSpacing: 0.3,
+    fontWeight: '700',
+    letterSpacing: 0.1,
   },
 });
 

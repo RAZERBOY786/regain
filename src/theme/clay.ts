@@ -5,7 +5,7 @@ export const CLAY = {
   berry: '#334F2B',
   plum: '#1A1C19',
 
-  // Page canvas & puffy 3D clay card surfaces
+  // Page canvas & card surfaces
   bg: '#FAFAF4', // Warm stone-ivory canvas across every screen
   surface: '#FFFFFF', // Elevated white clay cards
   surfacePressed: '#F4F4EE',
