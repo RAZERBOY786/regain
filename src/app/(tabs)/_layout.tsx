@@ -42,13 +42,17 @@ function TabButton({
       accessibilityRole="tab"
       accessibilityState={{ selected: focused }}
       onPress={onPress}
-      style={styles.tabButton}>
-      <View style={[styles.tabInner, focused && styles.tabInnerActive]}>
-        <Icon name={focused ? activeIcon : icon} size={20} color={color} />
-        <ThemedText variant="labelSm" color={color} style={styles.label} numberOfLines={1}>
+      style={styles.tabSlot}>
+      <View style={[styles.pill, focused && styles.pillActive]}>
+        <Icon name={focused ? activeIcon : icon} size={18} color={color} />
+        <ThemedText
+          variant="labelSm"
+          color={color}
+          style={[styles.label, focused && styles.labelActive]}
+          numberOfLines={1}>
           {label}
         </ThemedText>
-        {focused ? <View style={styles.activeBar} /> : <View style={styles.activeBarPlaceholder} />}
+        <View style={[styles.dot, focused && styles.dotActive]} />
       </View>
     </Pressable>
   );
@@ -100,34 +104,36 @@ function FocusDock({ bottom }: { bottom: number }) {
 
 function CustomTabBar({ state, navigation }: any) {
   const insets = useSafeAreaInsets();
-  const navBottom = Math.max(insets.bottom, 12);
-  const dockBottom = navBottom + 84;
+  const navBottom = Math.max(insets.bottom, 10);
+  const dockBottom = navBottom + 86;
 
   return (
     <View style={styles.overlay} pointerEvents="box-none">
       <FocusDock bottom={dockBottom} />
-      <View style={[styles.nav, { paddingBottom: 10, bottom: navBottom }]}>
-        {TabsConfig.map((tab, index) => {
-          const focused = state.index === index;
-          return (
-            <TabButton
-              key={tab.name}
-              label={tab.label}
-              icon={tab.icon}
-              activeIcon={tab.activeIcon}
-              focused={focused}
-              onPress={() => {
-                if (focused) return;
-                const routeName = state.routes[index]?.name ?? tab.name;
-                if (navigation?.navigate) {
-                  navigation.navigate(routeName as never);
-                } else {
-                  router.push(tab.href as any);
-                }
-              }}
-            />
-          );
-        })}
+      <View style={[styles.navWrap, { bottom: navBottom }]}>
+        <View style={styles.navBar}>
+          {TabsConfig.map((tab, index) => {
+            const focused = state.index === index;
+            return (
+              <TabButton
+                key={tab.name}
+                label={tab.label}
+                icon={tab.icon}
+                activeIcon={tab.activeIcon}
+                focused={focused}
+                onPress={() => {
+                  if (focused) return;
+                  const routeName = state.routes[index]?.name ?? tab.name;
+                  if (navigation?.navigate) {
+                    navigation.navigate(routeName as never);
+                  } else {
+                    router.push(tab.href as any);
+                  }
+                }}
+              />
+            );
+          })}
+        </View>
       </View>
     </View>
   );
@@ -205,61 +211,65 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  nav: {
+  navWrap: {
     position: 'absolute',
     left: 16,
     right: 16,
-    zIndex: 100,
-    elevation: 8,
-    backgroundColor: CLAY.surface,
-    borderRadius: 28,
-    minHeight: 72,
-    paddingHorizontal: 8,
-    paddingTop: 8,
+    alignItems: 'center',
+  },
+  navBar: {
+    width: '100%',
+    maxWidth: 420,
     flexDirection: 'row',
-    alignItems: 'stretch',
+    alignItems: 'center',
+    gap: 6,
+    padding: 6,
+    borderRadius: 999,
+    backgroundColor: CLAY.surface,
     borderWidth: 1,
     borderColor: '#C3C8BD',
     shadowColor: '#1A1C19',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.08,
     shadowRadius: 12,
+    elevation: 8,
   },
-  tabButton: {
+  tabSlot: {
     flex: 1,
-    paddingHorizontal: 4,
+    minWidth: 0,
   },
-  tabInner: {
-    flex: 1,
+  pill: {
+    minHeight: 52,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
-    paddingVertical: 10,
-    paddingHorizontal: 4,
-    borderRadius: 16,
+    gap: 3,
+    paddingHorizontal: 8,
+    paddingVertical: 8,
+    backgroundColor: 'transparent',
   },
-  tabInnerActive: {
+  pillActive: {
     backgroundColor: '#E7EFE1',
     borderWidth: 1,
     borderColor: '#CFDCC5',
   },
-  activeBar: {
-    width: 16,
-    height: 3,
-    borderRadius: 999,
-    backgroundColor: CLAY.indigo,
-    marginTop: 2,
-  },
-  activeBarPlaceholder: {
-    width: 16,
-    height: 3,
-    borderRadius: 999,
+  dot: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
     backgroundColor: 'transparent',
-    marginTop: 2,
+    marginTop: 1,
+  },
+  dotActive: {
+    backgroundColor: CLAY.indigo,
   },
   label: {
     textAlign: 'center',
     fontFamily: FontFamily.body,
     fontSize: 10,
+    fontWeight: '600',
+  },
+  labelActive: {
+    fontWeight: '700',
   },
 });
