@@ -159,14 +159,12 @@ function CustomTabBar({ state, navigation }: any) {
               activeIcon={tab.activeIcon}
               focused={focused}
               onPress={() => {
+                if (focused) return;
                 const routeName = state.routes[index]?.name ?? tab.name;
-                const event = navigation.emit({
-                  type: 'tabPress',
-                  target: state.routes[index]?.key,
-                  canPreventDefault: true,
-                });
-                if (!focused && !event.defaultPrevented) {
+                if (navigation?.navigate) {
                   navigation.navigate(routeName as never);
+                } else {
+                  router.push(tab.href as any);
                 }
               }}
             />
