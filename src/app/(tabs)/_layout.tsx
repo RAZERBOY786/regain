@@ -19,7 +19,7 @@ type TabItem = {
 const TabsConfig: readonly TabItem[] = [
   { name: 'index', href: '/', label: 'Home', icon: 'home', activeIcon: 'homeFilled' },
   { name: 'rules', href: '/rules', label: 'Rules', icon: 'shield', activeIcon: 'shieldFilled' },
-  { name: 'insights', href: '/insights', label: 'Urge Insights', icon: 'insights', activeIcon: 'insightsFilled' },
+  { name: 'insights', href: '/insights', label: 'Insights', icon: 'insights', activeIcon: 'insightsFilled' },
   { name: 'profile', href: '/profile', label: 'Profile', icon: 'person', activeIcon: 'personFilled' },
 ];
 
@@ -43,8 +43,10 @@ function TabButton({
       accessibilityState={{ selected: focused }}
       onPress={onPress}
       style={styles.tabSlot}>
-      <View style={[styles.pill, focused && styles.pillActive]}>
-        <Icon name={focused ? activeIcon : icon} size={18} color={color} />
+      <View style={styles.tabInner}>
+        <View style={[styles.iconWrap, focused && styles.iconWrapActive]}>
+          <Icon name={focused ? activeIcon : icon} size={20} color={color} />
+        </View>
         <ThemedText
           variant="labelSm"
           color={color}
@@ -52,7 +54,6 @@ function TabButton({
           numberOfLines={1}>
           {label}
         </ThemedText>
-        <View style={[styles.dot, focused && styles.dotActive]} />
       </View>
     </Pressable>
   );
@@ -105,35 +106,33 @@ function FocusDock({ bottom }: { bottom: number }) {
 function CustomTabBar({ state, navigation }: any) {
   const insets = useSafeAreaInsets();
   const navBottom = Math.max(insets.bottom, 10);
-  const dockBottom = navBottom + 118;
+  const dockBottom = navBottom + 84;
 
   return (
     <View style={styles.overlay} pointerEvents="box-none">
       <FocusDock bottom={dockBottom} />
-      <View style={[styles.navWrap, { bottom: navBottom }]}>
-        <View style={styles.navBar}>
-          {TabsConfig.map((tab, index) => {
-            const focused = state.index === index;
-            return (
-              <TabButton
-                key={tab.name}
-                label={tab.label}
-                icon={tab.icon}
-                activeIcon={tab.activeIcon}
-                focused={focused}
-                onPress={() => {
-                  if (focused) return;
-                  const routeName = state.routes[index]?.name ?? tab.name;
-                  if (navigation?.navigate) {
-                    navigation.navigate(routeName as never);
-                  } else {
-                    router.push(tab.href as any);
-                  }
-                }}
-              />
-            );
-          })}
-        </View>
+      <View style={[styles.navBar, { bottom: navBottom }]}>
+        {TabsConfig.map((tab, index) => {
+          const focused = state.index === index;
+          return (
+            <TabButton
+              key={tab.name}
+              label={tab.label}
+              icon={tab.icon}
+              activeIcon={tab.activeIcon}
+              focused={focused}
+              onPress={() => {
+                if (focused) return;
+                const routeName = state.routes[index]?.name ?? tab.name;
+                if (navigation?.navigate) {
+                  navigation.navigate(routeName as never);
+                } else {
+                  router.push(tab.href as any);
+                }
+              }}
+            />
+          );
+        })}
       </View>
     </View>
   );
@@ -211,20 +210,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  navWrap: {
+  navBar: {
     position: 'absolute',
     left: 16,
     right: 16,
-    alignItems: 'center',
-  },
-  navBar: {
-    width: '100%',
-    maxWidth: 420,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    padding: 6,
-    borderRadius: 999,
+    justifyContent: 'space-between',
+    paddingHorizontal: 10,
+    paddingVertical: 10,
+    borderRadius: 24,
     backgroundColor: CLAY.surface,
     borderWidth: 1,
     borderColor: '#C3C8BD',
@@ -236,45 +231,30 @@ const styles = StyleSheet.create({
   },
   tabSlot: {
     flex: 1,
-    minWidth: 0,
+    alignItems: 'center',
   },
-  pill: {
-    minHeight: 64,
-    borderRadius: 999,
+  tabInner: {
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 3,
-    paddingHorizontal: 6,
-    paddingVertical: 8,
+    gap: 4,
+    minWidth: 64,
+  },
+  iconWrap: {
+    width: 44,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: 'transparent',
   },
-  pillActive: {
-    alignSelf: 'center',
-    width: 92,
-    minHeight: 92,
-    borderRadius: 46,
-    backgroundColor: '#E7EFE1',
-    borderWidth: 1,
-    borderColor: '#CFDCC5',
-    paddingHorizontal: 4,
-    paddingVertical: 6,
-  },
-  dot: {
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: 'transparent',
-    marginTop: 1,
-  },
-  dotActive: {
-    backgroundColor: CLAY.indigo,
+  iconWrapActive: {
+    backgroundColor: '#E1EDDB',
   },
   label: {
     textAlign: 'center',
     fontFamily: FontFamily.body,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
-    lineHeight: 14,
   },
   labelActive: {
     fontWeight: '700',
