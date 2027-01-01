@@ -46,7 +46,7 @@ function TabButton({
       onPress={onPress}
       style={styles.tabButton}>
       <Icon name={focused ? activeIcon : icon} size={20} color={color} />
-      <ThemedText variant="labelSm" color={color} style={styles.label}>
+      <ThemedText variant="labelSm" color={color} style={styles.label} numberOfLines={1}>
         {label}
       </ThemedText>
     </Pressable>
@@ -100,6 +100,7 @@ function FocusDock({ bottom }: { bottom: number }) {
 function CustomTabBar({ state, navigation }: any) {
   const insets = useSafeAreaInsets();
   const { width: windowWidth } = useWindowDimensions();
+  const [navWidth, setNavWidth] = useState(0);
   const [navHeight, setNavHeight] = useState(0);
   const pillX = useSharedValue(0);
   const hasMeasured = useRef(false);
@@ -108,13 +109,13 @@ function CustomTabBar({ state, navigation }: any) {
   const dockBottom = navBottom + 76;
   const activeIndex = state.index;
 
-  const navOuterWidth = Math.min(windowWidth - 32, 420);
-  const navContentWidth = navOuterWidth - 24 - 2; // horizontal padding + borders
+  const navOuterWidth = navWidth || (windowWidth - 32);
+  const navContentWidth = Math.max(navOuterWidth - 24 - 2, 0); // horizontal padding + borders
   const tabWidth = navContentWidth / TabsConfig.length;
-  const indicatorInset = 6;
-  const indicatorWidth = Math.max(tabWidth - indicatorInset * 2, 44);
+  const indicatorInset = 8;
+  const indicatorWidth = Math.max(tabWidth - indicatorInset * 2, 40);
   const navInnerHeight = navHeight || 68;
-  const indicatorHeight = 44;
+  const indicatorHeight = 48;
   const indicatorTop = (navInnerHeight - indicatorHeight) / 2;
 
   useEffect(() => {
@@ -133,7 +134,9 @@ function CustomTabBar({ state, navigation }: any) {
   }));
 
   const onTabRowLayout = (e: LayoutChangeEvent) => {
-    setNavHeight(e.nativeEvent.layout.height);
+    const { width, height } = e.nativeEvent.layout;
+    setNavWidth(width);
+    setNavHeight(height);
   };
 
   return (
@@ -271,18 +274,18 @@ const styles = StyleSheet.create({
   activeIndicator: {
     position: 'absolute',
     left: 0,
-    backgroundColor: '#E6EFE0',
-    borderRadius: 14,
+    backgroundColor: '#E7EFE1',
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#C9D8BE',
+    borderColor: '#CFDCC5',
     alignItems: 'center',
     justifyContent: 'flex-end',
-    paddingBottom: 5,
+    paddingBottom: 6,
   },
   activeIndicatorBar: {
-    width: 18,
+    width: 16,
     height: 3,
-    borderRadius: 2,
+    borderRadius: 999,
     backgroundColor: CLAY.indigo,
   },
   tabButton: {
@@ -296,5 +299,6 @@ const styles = StyleSheet.create({
   label: {
     textAlign: 'center',
     fontFamily: FontFamily.body,
+    fontSize: 10,
   },
 });
