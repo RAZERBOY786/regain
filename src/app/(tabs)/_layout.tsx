@@ -7,9 +7,7 @@ import { Pressable, StyleSheet, View, useWindowDimensions, type LayoutChangeEven
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
-  withSequence,
   withSpring,
-  withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -123,8 +121,6 @@ export default function AppTabs() {
   const { width: windowWidth } = useWindowDimensions();
   const [navHeight, setNavHeight] = useState(0);
   const pillX = useSharedValue(0);
-  const scaleX = useSharedValue(1);
-  const scaleY = useSharedValue(1);
   const hasMeasured = useRef(false);
 
   const navBottom = Math.max(insets.bottom, 12);
@@ -133,35 +129,25 @@ export default function AppTabs() {
   const navOuterWidth = Math.min(windowWidth - 32, 420);
   const navContentWidth = navOuterWidth - 24 - 2; // horizontal padding + borders
   const tabWidth = navContentWidth / TabsConfig.length;
-  const bubbleSize = 48;
+  const indicatorInset = 6;
+  const indicatorWidth = Math.max(tabWidth - indicatorInset * 2, 44);
   const navInnerHeight = navHeight || 68;
-  const bubbleTop = (navInnerHeight - bubbleSize) / 2;
+  const indicatorHeight = 44;
+  const indicatorTop = (navInnerHeight - indicatorHeight) / 2;
 
   useEffect(() => {
     if (tabWidth <= 0) return;
-    const target = activeIndex * tabWidth + (tabWidth - bubbleSize) / 2;
+    const target = activeIndex * tabWidth + (tabWidth - indicatorWidth) / 2;
     if (!hasMeasured.current) {
       hasMeasured.current = true;
       pillX.value = target;
       return;
     }
-    pillX.value = withSpring(target, { damping: 16, stiffness: 180, mass: 0.9 });
-    scaleX.value = withSequence(
-      withTiming(1.25, { duration: 120 }),
-      withSpring(1, { damping: 12, stiffness: 200 }),
-    );
-    scaleY.value = withSequence(
-      withTiming(0.78, { duration: 120 }),
-      withSpring(1, { damping: 12, stiffness: 200 }),
-    );
-  }, [activeIndex, tabWidth, bubbleSize, pillX, scaleX, scaleY]);
+    pillX.value = withSpring(target, { damping: 18, stiffness: 180, mass: 0.85 });
+  }, [activeIndex, tabWidth, indicatorWidth, pillX]);
 
   const pillStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateX: pillX.value },
-      { scaleX: scaleX.value },
-      { scaleY: scaleY.value },
-    ],
+    transform: [{ translateX: pillX.value }],
   }));
 
   const onTabRowLayout = (e: LayoutChangeEvent) => {
@@ -171,40 +157,38 @@ export default function AppTabs() {
   return (
     <Tabs style={styles.tabs}>
       <TabSlot style={styles.slot} />
-      <TabList asChild>
-        <View style={styles.overlay} pointerEvents="box-none">
-          <FocusDock bottom={dockBottom} />
-          <TabList
-            onLayout={onTabRowLayout}
-            style={StyleSheet.flatten([styles.nav, { bottom: navBottom }])}>
-            <Animated.View
-              pointerEvents="none"
-              style={[
-                styles.pill,
-                {
-                  width: bubbleSize,
-                  height: bubbleSize,
-                  borderRadius: bubbleSize / 2,
-                  top: bubbleTop,
-                },
-                pillStyle,
-              ]}
-            />
-            <TabTrigger name="index" href="/" asChild>
-              <TabButton label="Home" icon="home" activeIcon="homeFilled" />
-            </TabTrigger>
-            <TabTrigger name="rules" href="/rules" asChild>
-              <TabButton label="Rules" icon="shield" activeIcon="shieldFilled" />
-            </TabTrigger>
-            <TabTrigger name="insights" href="/insights" asChild>
-              <TabButton label="Urge Insights" icon="insights" activeIcon="insightsFilled" />
-            </TabTrigger>
-            <TabTrigger name="profile" href="/profile" asChild>
-              <TabButton label="Profile" icon="person" activeIcon="personFilled" />
-            </TabTrigger>
-          </TabList>
-        </View>
-      </TabList>
+      <View style={styles.overlay} pointerEvents="box-none">
+        <FocusDock bottom={dockBottom} />
+        <TabList
+          onLayout={onTabRowLayout}
+          style={StyleSheet.flatten([styles.nav, { bottom: navBottom }])}>
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              styles.activeIndicator,
+              {
+                width: indicatorWidth,
+                height: indicatorHeight,
+                top: indicatorTop,
+              },
+              pillStyle,
+            ]}>
+            <View style={styles.activeIndicatorBar} />
+          </Animated.View>
+          <TabTrigger name="index" href="/" asChild>
+            <TabButton label="Home" icon="home" activeIcon="homeFilled" />
+          </TabTrigger>
+          <TabTrigger name="rules" href="/rules" asChild>
+            <TabButton label="Rules" icon="shield" activeIcon="shieldFilled" />
+          </TabTrigger>
+          <TabTrigger name="insights" href="/insights" asChild>
+            <TabButton label="Urge Insights" icon="insights" activeIcon="insightsFilled" />
+          </TabTrigger>
+          <TabTrigger name="profile" href="/profile" asChild>
+            <TabButton label="Profile" icon="person" activeIcon="personFilled" />
+          </TabTrigger>
+        </TabList>
+      </View>
     </Tabs>
   );
 }
@@ -307,17 +291,22 @@ const styles = StyleSheet.create({
     overflow: 'visible',
   },
 
-  pill: {
+  activeIndicator: {
     position: 'absolute',
     left: 0,
-    backgroundColor: '#D7E8CA',
-    borderWidth: 1.5,
-    borderColor: '#9FBE8D',
-    shadowColor: '#334F2B',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.16,
-    shadowRadius: 8,
-    elevation: 2,
+    backgroundColor: '#E6EFE0',
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#C9D8BE',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    paddingBottom: 5,
+  },
+  activeIndicatorBar: {
+    width: 18,
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: CLAY.indigo,
   },
   tabButton: {
     flex: 1,
