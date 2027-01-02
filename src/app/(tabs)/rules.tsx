@@ -54,6 +54,9 @@ export default function RulesScreen() {
   const [domainInput, setDomainInput] = useState('');
   const [keywords, setKeywords] = useAppState('keywords');
   const [keywordInput, setKeywordInput] = useState('');
+  const [ytStudyMode, setYtStudyMode] = useAppState('ytStudyMode');
+  const [studyChannels, setStudyChannels] = useAppState('studyChannels');
+  const [studyInput, setStudyInput] = useState('');
   const [rewardMinutes, setRewardMinutes] = useAppState('rewardMinutes');
 
   const disableStrictLock = () => setStrictLock(false);
@@ -101,6 +104,14 @@ export default function RulesScreen() {
       setKeywords((prev) => [...prev, clean]);
     }
     setKeywordInput('');
+  };
+
+  const addStudyKeyword = () => {
+    const clean = studyInput.trim().toLowerCase();
+    if (clean && !studyChannels.includes(clean)) {
+      setStudyChannels((prev) => [...prev, clean]);
+    }
+    setStudyInput('');
   };
 
   const addDomain = () => {
@@ -229,7 +240,7 @@ export default function RulesScreen() {
               <View style={styles.appNames}>
                 <ThemedText variant="titleLg">YouTube</ThemedText>
                 <ThemedText variant="bodySm" color={Palette.onSurfaceVariant}>
-                  Shorts blocker
+                  {ytStudyMode ? 'Study mode: only study content allowed' : 'Shorts blocker'}
                 </ThemedText>
               </View>
             </View>
@@ -237,7 +248,7 @@ export default function RulesScreen() {
               style={[
                 styles.protectedPill,
                 {
-                  backgroundColor: youtubeProtected
+                  backgroundColor: youtubeProtected || ytStudyMode
                     ? Palette.secondaryContainer
                     : Palette.surfaceHigh,
                 },
@@ -245,11 +256,11 @@ export default function RulesScreen() {
               <ThemedText
                 variant="labelSm"
                 color={
-                  youtubeProtected
+                  youtubeProtected || ytStudyMode
                     ? Palette.onSecondaryContainer
                     : Palette.onSurfaceVariant
                 }>
-                {youtubeProtected ? 'Protected' : 'Off'}
+                {youtubeProtected || ytStudyMode ? 'Protected' : 'Off'}
               </ThemedText>
             </View>
           </View>
@@ -259,7 +270,60 @@ export default function RulesScreen() {
               value={rules.shorts}
               onValueChange={() => setRule('shorts', 'YouTube Shorts')}
             />
+            <RuleRow
+              label="Study Mode (videos + shorts)"
+              value={ytStudyMode}
+              onValueChange={() =>
+                guardRuleDisable(
+                  'YouTube Study Mode',
+                  ytStudyMode,
+                  strictLock,
+                  () => setYtStudyMode((v) => !v),
+                  disableStrictLock,
+                )
+              }
+            />
           </View>
+          {ytStudyMode ? (
+            <View style={styles.studyBox}>
+              <ThemedText variant="labelMd">Allowed study keywords / channels</ThemedText>
+              <ThemedText variant="bodySm" color={Palette.onSurfaceVariant}>
+                Blocks songs, gameplay, entertainment and other non-study YouTube videos/shorts. Only content matching these study keywords is allowed.
+              </ThemedText>
+              <View style={styles.searchBox}>
+                <Icon name="search" size={20} color={Palette.onSurfaceVariant} style={styles.searchIcon} />
+                <TextInput
+                  value={studyInput}
+                  onChangeText={setStudyInput}
+                  onSubmitEditing={addStudyKeyword}
+                  returnKeyType="done"
+                  placeholder="Add study keyword (e.g. physics, math, lecture)..."
+                  placeholderTextColor={Palette.onSurfaceVariant}
+                  style={styles.searchInput}
+                />
+              </View>
+              <View style={styles.chipContainer}>
+                {studyChannels.map((word) => (
+                  <View key={word} style={styles.chip}>
+                    <ThemedText variant="labelMd">{word}</ThemedText>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Remove ${word}`}
+                      hitSlop={6}
+                      onPress={() => setStudyChannels((prev) => prev.filter((k) => k !== word))}
+                      style={styles.chipRemove}>
+                      <Icon name="close" size={16} color={Palette.onSurfaceVariant} />
+                    </Pressable>
+                  </View>
+                ))}
+              </View>
+              {studyChannels.length === 0 ? (
+                <ThemedText variant="bodySm" color={Palette.error}>
+                  No study keywords added yet. Study Mode will block all YouTube videos/shorts until you add at least one.
+                </ThemedText>
+              ) : null}
+            </View>
+          ) : null}
         </Card>
       </View>
 
@@ -689,6 +753,13 @@ const styles = StyleSheet.create({
   },
   ruleRows: {
     gap: Space.md,
+  },
+  studyBox: {
+    gap: Space.sm,
+    marginTop: Space.sm,
+    paddingTop: Space.md,
+    borderTopWidth: 1,
+    borderTopColor: Palette.outlineVariant,
   },
   ruleRow: {
     flexDirection: 'row',
