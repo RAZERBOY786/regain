@@ -7,13 +7,10 @@ import {
   Pressable,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-
-import { SearchExpand } from '@/components/ui/search-expand';
-import { LiquidPill } from '@/components/ui/liquid-glass';
 
 import { ClayButton, ClayCard } from '@/components/ClayUI';
 import { BlockerEngine, type InstalledAppInfo } from '@/modules/blocker-engine';
@@ -211,16 +208,9 @@ export default function NotifPickerScreen() {
 
       <View style={styles.header}>
         <View style={{ flex: 1, paddingRight: 12 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-            <Text style={styles.title}>Block App Notifications</Text>
-            <LiquidPill tone="accent">
-              <Text style={{ fontSize: 11, fontWeight: '800', color: CLAY.berry }}>
-                {counts.focusCount + counts.alwaysCount}
-              </Text>
-            </LiquidPill>
-          </View>
+          <Text style={styles.title}>Block App Notifications</Text>
           <Text style={styles.subtitle}>
-            Pick apps whose notifications should disappear - in focus or all day.
+            Pick apps whose notifications should disappear — in focus or all day.
           </Text>
         </View>
         <Pressable
@@ -278,15 +268,14 @@ export default function NotifPickerScreen() {
         </Pressable>
       </ClayCard>
 
-      <Animated.View entering={FadeInDown.duration(220).springify()} style={{ marginBottom: 10 }}>
-        <SearchExpand
-          value={search}
-          onChangeText={setSearch}
-          placeholder="Search apps to silence..."
-          defaultExpanded
-          style={{ width: '100%' }}
-        />
-      </Animated.View>
+      <TextInput
+        value={search}
+        onChangeText={setSearch}
+        placeholder="Search apps to silence (e.g. WhatsApp, Instagram)..."
+        placeholderTextColor={CLAY.textMuted}
+        style={styles.searchInput}
+        autoCorrect={false}
+      />
       <View style={styles.filterRow}>
         {(
           [
@@ -375,12 +364,12 @@ const styles = StyleSheet.create({
   sheet: {
     flex: 1,
     marginTop: 52,
-    backgroundColor: CLAY.bg,
+    backgroundColor: 'rgba(255, 255, 255, 0.86)',
     paddingHorizontal: 20,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     borderWidth: 1,
-    borderColor: '#DDE3D6',
+    borderColor: 'rgba(255, 255, 255, 0.9)',
     overflow: 'hidden',
   },
   handleWrap: {

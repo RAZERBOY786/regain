@@ -180,9 +180,6 @@ class BlockerAccessibilityService : AccessibilityService() {
       .split(",").map { it.trim().lowercase() }.filter { it.isNotEmpty() }
     val domains = (prefs.getString("domains", "") ?: "")
       .split(",").map { it.trim().lowercase() }.filter { it.isNotEmpty() }
-    val ytStudyMode = prefs.getBoolean("yt_study_mode", false)
-    val studyKeywords = (prefs.getString("study_keywords", "") ?: "")
-      .split(",").map { it.trim().lowercase() }.filter { it.isNotEmpty() }
 
     // 1. Focus App Shield: selected apps block the whole app during a focus session.
     if (focusActive && focusAppShield && focusBlockedPackages.contains(pkg)) {
@@ -225,23 +222,10 @@ class BlockerAccessibilityService : AccessibilityService() {
           }
         }
         YT_PACKAGE -> {
-          if (ytStudyMode) {
-            // Study mode: allow only study-related YouTube content (videos + shorts).
-            // Everything else (songs, gameplay, entertainment, etc.) is blocked.
-            val isAllowedStudy = studyKeywords.isNotEmpty() && containsAny(root, studyKeywords)
-            if (!isAllowedStudy) {
-              reason = if (isYouTubeShort(root)) {
-                "YouTube Shorts (Study Mode)"
-              } else {
-                "Non-study YouTube video (Study Mode)"
-              }
-            }
-          } else {
-            if (blockShorts && isYouTubeShort(root)) {
-              reason = "YouTube Shorts"
-            } else if (keywords.isNotEmpty() && containsAny(root, keywords)) {
-              reason = "Blocked Keyword (YouTube)"
-            }
+          if (blockShorts && isYouTubeShort(root)) {
+            reason = "YouTube Shorts"
+          } else if (keywords.isNotEmpty() && containsAny(root, keywords)) {
+            reason = "Blocked Keyword (YouTube)"
           }
         }
         "com.snapchat.android" -> {

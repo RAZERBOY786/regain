@@ -1,13 +1,10 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, AppState, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import { Alert, AppState, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ClayButton, ClayCard, ClayToggleRow } from '@/components/ClayUI';
 import { SlideAction } from '@/components/ui/slide-action';
-import { LiquidPill } from '@/components/ui/liquid-glass';
-import { Icon } from '@/components/ui/icon';
 import { CLAY } from '@/theme/clay';
 import { FontFamily } from '@/constants/design';
 import { FOCUS_APP_PACKAGES } from '@/constants/focus-apps';
@@ -36,24 +33,6 @@ export default function HomeScreen() {
   const [notifBlockEnabled, setNotifBlockEnabled] = useAppState('notifBlockEnabled');
   const [notifApps, setNotifApps] = useAppState('notifApps');
   const { granted: notifAccess, openSettings: openNotifAccessSettings } = useNotificationAccess();
-
-  const projection = useSharedValue(0);
-  const onScroll = useAnimatedScrollHandler({
-    onScroll: (e) => {
-      const v = e.velocity?.y ?? 0;
-      const next = Math.max(-14, Math.min(14, -v * 0.05));
-      projection.value = withSpring(next, { damping: 18, stiffness: 180, mass: 0.6 });
-    },
-    onEndDrag: () => {
-      projection.value = withSpring(0, { damping: 20, stiffness: 160, mass: 0.7 });
-    },
-    onMomentumEnd: () => {
-      projection.value = withSpring(0, { damping: 20, stiffness: 160, mass: 0.7 });
-    },
-  });
-  const momentumStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: projection.value }],
-  }));
 
   const toggleQuickFocusNotif = (pkg: string, label: string) => {
     if (!notifAccess) {
@@ -155,28 +134,22 @@ export default function HomeScreen() {
   return (
     <View style={styles.safe}>
       <View style={[styles.heroBleed, { height: insets.top + 220 }]} />
-      <Animated.ScrollView
-        onScroll={onScroll}
-        scrollEventThrottle={16}
+      <ScrollView
         contentContainerStyle={[styles.container, { paddingTop: insets.top + 10 }]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets>
-        <Animated.View style={momentumStyle}>
         <View style={styles.header}>
-          <View style={{ flex: 1, paddingRight: 10 }}>
+          <View>
             <Text style={styles.eyebrow}>FOCUSSHIELD</Text>
-            <Text style={styles.brand}>YOUR FOCUS,{'\n'}PROTECTED.</Text>
+            <Text style={styles.brand}>Your focus,{`\n`}protected.</Text>
             <Text style={styles.brandSub}>{streakLabel}</Text>
           </View>
-          <View style={styles.headerRight}>
-            <LiquidPill tone={engineMissing || a11yOff ? 'danger' : focusActive || shieldsOn ? 'accent' : 'neutral'}>
-              <View style={[styles.statusDot, { backgroundColor: statusColor }]} />
-              <Text style={[styles.statusPillText, { color: statusColor }]}>{statusLabel}</Text>
-            </LiquidPill>
+          <View style={[styles.statusPill, { backgroundColor: statusColor }]}>
+            <View style={[styles.statusDot, { backgroundColor: '#FFFFFF' }]} />
+            <Text style={styles.statusPillText}>{statusLabel}</Text>
           </View>
         </View>
-
 
         {engineMissing ? (
           <View style={styles.banner}>
@@ -227,7 +200,7 @@ export default function HomeScreen() {
             <Text style={styles.receiptValue}>
               {state.active ? state.active.mode : state.timerSettings.mode}
             </Text>
-            <Text style={styles.receiptDot}>·</Text>
+            <Text style={styles.receiptDot}>•</Text>
             <Text style={styles.receiptLabel}>Timer</Text>
             <Text style={styles.receiptValue}>
               {state.active
@@ -272,140 +245,93 @@ export default function HomeScreen() {
           <StatPill label="Earned" value={`${state.earnedMinutes}m`} />
         </View>
 
-        <View style={styles.sectionHeaderRow}>
-          <Text style={styles.sectionTitle}>Blockers</Text>
-          <LiquidPill tone={shieldsOn ? 'accent' : 'neutral'} style={styles.sectionPill}>
-            <Text style={[styles.sectionPillText, { color: shieldsOn ? CLAY.emeraldDark : CLAY.textMuted }]}>
-              {[rules.reelsTab, rules.shorts, rules.dmOnly].filter(Boolean).length} active
-            </Text>
-          </LiquidPill>
-        </View>
-        <ClayCard style={styles.featureCard}>
-          <View style={styles.featureCardTop}>
-            <View style={[styles.featureIcon, { backgroundColor: '#EFE3BF' }]}>
-              <Icon name="shield" size={20} color={CLAY.emeraldDark} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.featureCardTitle}>Distraction blockers</Text>
-              <Text style={styles.featureCardSub}>Stop the feeds that pull you in</Text>
-            </View>
-          </View>
-          <View style={styles.featureRows}>
-            <ClayToggleRow
-              compact
-              flat
-              label="Instagram Reels"
-              subtitle={rules.reelsTab ? 'Blocked' : 'Allowed'}
-              active={rules.reelsTab}
-              onToggle={() =>
-                guardRuleDisable(
-                  'Instagram Reels',
-                  rules.reelsTab,
-                  strictLock,
-                  () => setRules((prev) => ({ ...prev, reelsTab: !prev.reelsTab })),
-                  disableStrictLock,
-                )
-              }
-            />
-            <View style={styles.groupDivider} />
-            <ClayToggleRow
-              compact
-              flat
-              label="YouTube Shorts"
-              subtitle={rules.shorts ? 'Blocked' : 'Allowed'}
-              active={rules.shorts}
-              onToggle={() =>
-                guardRuleDisable('YouTube Shorts', rules.shorts, strictLock, () => {
-                  setRules((prev) => ({ ...prev, shorts: !prev.shorts }));
-                }, disableStrictLock)
-              }
-            />
-            <View style={styles.groupDivider} />
-            <ClayToggleRow
-              compact
-              flat
-              label="DM-Only Mode"
-              subtitle={rules.dmOnly ? 'DMs only' : 'Off'}
-              active={rules.dmOnly}
-              accentColor={CLAY.indigo}
-              onToggle={() =>
-                guardRuleDisable('DM-Only Mode', rules.dmOnly, strictLock, () => {
-                  setRules((prev) => ({ ...prev, dmOnly: !prev.dmOnly }));
-                }, disableStrictLock)
-              }
-            />
-          </View>
+        <Text style={styles.sectionTitle}>Blockers</Text>
+        <ClayCard style={styles.groupCard}>
+          <ClayToggleRow
+            compact
+            flat
+            label="Instagram Reels"
+            subtitle={rules.reelsTab ? 'Blocked' : 'Allowed'}
+            active={rules.reelsTab}
+            onToggle={() =>
+              guardRuleDisable(
+                'Instagram Reels',
+                rules.reelsTab,
+                strictLock,
+                () => setRules((prev) => ({ ...prev, reelsTab: !prev.reelsTab })),
+                disableStrictLock,
+              )
+            }
+          />
+          <View style={styles.groupDivider} />
+          <ClayToggleRow
+            compact
+            flat
+            label="YouTube Shorts"
+            subtitle={rules.shorts ? 'Blocked' : 'Allowed'}
+            active={rules.shorts}
+            onToggle={() =>
+              guardRuleDisable('YouTube Shorts', rules.shorts, strictLock, () => {
+                setRules((prev) => ({ ...prev, shorts: !prev.shorts }));
+              }, disableStrictLock)
+            }
+          />
+          <View style={styles.groupDivider} />
+          <ClayToggleRow
+            compact
+            flat
+            label="DM-Only Mode"
+            subtitle={rules.dmOnly ? 'DMs only' : 'Off'}
+            active={rules.dmOnly}
+            accentColor={CLAY.indigo}
+            onToggle={() =>
+              guardRuleDisable('DM-Only Mode', rules.dmOnly, strictLock, () => {
+                setRules((prev) => ({ ...prev, dmOnly: !prev.dmOnly }));
+              }, disableStrictLock)
+            }
+          />
         </ClayCard>
 
-        <View style={styles.sectionHeaderRow}>
-          <Text style={styles.sectionTitle}>Protection</Text>
-          <LiquidPill tone={strictLock || protection.lockSession || protection.preventUninstall ? 'danger' : 'neutral'} style={styles.sectionPill}>
-            <Text style={[styles.sectionPillText, { color: (strictLock || protection.lockSession || protection.preventUninstall) ? '#8B3A2E' : CLAY.textMuted }]}>
-              {[strictLock, protection.lockSession, protection.preventUninstall, focusAppShield].filter(Boolean).length} on
-            </Text>
-          </LiquidPill>
-        </View>
-        <ClayCard style={styles.featureCard}>
-          <View style={styles.featureCardTop}>
-            <View style={[styles.featureIcon, { backgroundColor: '#F1E1C9' }]}>
-              <Icon name="shieldLock" size={20} color={CLAY.coral} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.featureCardTitle}>Strict protection</Text>
-              <Text style={styles.featureCardSub}>Keep your focus rules hard to bypass</Text>
-            </View>
-          </View>
-          <View style={styles.featureRows}>
-            <ClayToggleRow
-              compact
-              flat
-              label="Strict Lock"
-              subtitle={strictLock ? 'On' : 'Off'}
-              active={strictLock}
-              accentColor={CLAY.coral}
-              onToggle={() => setStrictLock((v) => !v)}
-            />
-            <View style={styles.groupDivider} />
-            <ClayToggleRow
-              compact
-              flat
-              label="Lock Session"
-              subtitle={protection.lockSession ? 'On' : 'Off'}
-              active={protection.lockSession}
-              accentColor={CLAY.coral}
-              onToggle={() => setProtection((prev) => ({ ...prev, lockSession: !prev.lockSession }))}
-            />
-            <View style={styles.groupDivider} />
-            <ClayToggleRow
-              compact
-              flat
-              label="Block Apps in Focus"
-              subtitle={focusAppShield ? 'On' : 'Off'}
-              active={focusAppShield}
-              accentColor={CLAY.emerald}
-              onToggle={() =>
-                guardRuleDisable(
-                  'Block Apps in Focus',
-                  focusAppShield,
-                  strictLock,
-                  () => setFocusAppShield((v) => !v),
-                  disableStrictLock,
-                )
-              }
-            />
-            <View style={styles.groupDivider} />
-            <ClayToggleRow
-              compact
-              flat
-              label="Prevent Uninstall"
-              subtitle={deviceAdminActive ? 'Device Admin active' : protection.preventUninstall ? 'Approval needed' : 'Off'}
-              active={protection.preventUninstall}
-              accentColor={CLAY.coral}
-              onToggle={() => togglePreventUninstall(!protection.preventUninstall)}
-            />
-          </View>
+        <Text style={styles.sectionTitle}>Protection</Text>
+        <ClayCard style={styles.groupCard}>
+          <ClayToggleRow
+            compact
+            flat
+            label="Strict Lock"
+            subtitle={strictLock ? 'On' : 'Off'}
+            active={strictLock}
+            accentColor={CLAY.coral}
+            onToggle={() => setStrictLock((v) => !v)}
+          />
+          <View style={styles.groupDivider} />
+          <ClayToggleRow
+            compact
+            flat
+            label="Lock Session"
+            subtitle={protection.lockSession ? 'On' : 'Off'}
+            active={protection.lockSession}
+            accentColor={CLAY.coral}
+            onToggle={() => setProtection((prev) => ({ ...prev, lockSession: !prev.lockSession }))}
+          />
+          <View style={styles.groupDivider} />
+          <ClayToggleRow
+            compact
+            flat
+            label="Block Apps in Focus"
+            subtitle={focusAppShield ? 'On' : 'Off'}
+            active={focusAppShield}
+            accentColor={CLAY.emerald}
+            onToggle={() =>
+              guardRuleDisable(
+                'Block Apps in Focus',
+                focusAppShield,
+                strictLock,
+                () => setFocusAppShield((v) => !v),
+                disableStrictLock,
+              )
+            }
+          />
         </ClayCard>
-
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Choose any apps or games to block"
@@ -419,14 +345,24 @@ export default function HomeScreen() {
             <Text style={styles.pickAppsSub}>
               {customApps.length === 0
                 ? 'Pick installed apps & games to block in focus or 24/7'
-                : `${customApps.length} custom app(s) selected - focus-only or all day`}
+                : `${customApps.length} custom app(s) selected — focus-only or all day`}
             </Text>
           </View>
-          <View style={styles.pickAppsChevronPill}>
-            <Text style={styles.pickAppsChevron}>Choose</Text>
-            <Icon name="chevronRight" size={16} color={CLAY.indigo} />
-          </View>
+          <Text style={styles.pickAppsChevron}>Choose ›</Text>
         </Pressable>
+        <ClayToggleRow
+          label="Prevent Uninstall"
+          subtitle={
+            deviceAdminActive
+              ? 'Android Device Admin is active (blocks uninstall)'
+              : protection.preventUninstall
+                ? 'Requested — approve Device Admin in Android prompt'
+                : 'Require Device Admin deactivation before uninstall'
+          }
+          active={protection.preventUninstall}
+          accentColor={CLAY.coral}
+          onToggle={() => togglePreventUninstall(!protection.preventUninstall)}
+        />
 
         <Text style={styles.sectionTitle}>Notification Blocker</Text>
         {!notifAccess ? (
@@ -447,10 +383,10 @@ export default function HomeScreen() {
           label="Block Notifications"
           subtitle={
             !notifAccess
-              ? 'Permission needed - tap to open Android Notification Access settings'
+              ? 'Permission needed — tap to open Android Notification Access settings'
               : notifBlockEnabled
-                ? `On - cancelling notifications for ${notifApps.length} chosen app(s)`
-                : 'Off - app notifications are not blocked'
+                ? `On — cancelling notifications for ${notifApps.length} chosen app(s)`
+                : 'Off — app notifications are not blocked'
           }
           active={notifBlockEnabled && notifAccess}
           accentColor={CLAY.indigo}
@@ -516,15 +452,11 @@ export default function HomeScreen() {
                 : `${notifApps.length} app(s): ${notifApps.filter((a) => a.mode === 'focus').length} in focus, ${notifApps.filter((a) => a.mode === 'always').length} all day`}
             </Text>
           </View>
-          <View style={styles.pickAppsChevronPill}>
-            <Text style={styles.pickAppsChevron}>Choose</Text>
-            <Icon name="chevronRight" size={16} color={CLAY.indigo} />
-          </View>
+          <Text style={styles.pickAppsChevron}>Choose ›</Text>
         </Pressable>
 
         <View style={{ height: 28 }} />
-        </Animated.View>
-      </Animated.ScrollView>
+      </ScrollView>
     </View>
   );
 }
@@ -602,7 +534,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: CLAY.indigo,
   },
-  safe: { flex: 1, backgroundColor: CLAY.bg },
+  safe: { flex: 1, backgroundColor: 'transparent' },
   heroBleed: {
     position: 'absolute',
     top: 0,
@@ -617,14 +549,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
-    marginBottom: 12,
+    marginBottom: 20,
     marginTop: 6,
   },
-  headerRight: { paddingTop: 4 },
-  searchRow: { marginBottom: 14, alignItems: 'flex-end' },
-  searchExpand: { alignSelf: 'stretch' },
   eyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.4, color: CLAY.textMuted, marginBottom: 6, fontFamily: FontFamily.body },
-  brand: { fontSize: 36, fontWeight: '800', color: '#6B4A2F', letterSpacing: 0.2, lineHeight: 40, fontFamily: FontFamily.display },
+  brand: { fontSize: 36, fontWeight: '800', color: CLAY.plum, letterSpacing: -0.8, lineHeight: 40, fontFamily: FontFamily.display },
   brandSub: { fontSize: 13, color: CLAY.textMuted, marginTop: 8, fontWeight: '500', fontFamily: FontFamily.body },
   statusPill: {
     flexDirection: 'row',
@@ -712,82 +641,22 @@ const styles = StyleSheet.create({
   },
   statPillValue: { fontSize: 18, fontWeight: '800', color: CLAY.text, letterSpacing: -0.3, fontFamily: FontFamily.display },
   statPillLabel: { fontSize: 11, fontWeight: '600', color: CLAY.textMuted, marginTop: 4, textTransform: 'uppercase', letterSpacing: 0.5, fontFamily: FontFamily.body },
-  sectionHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 10,
-    marginTop: 8,
-    paddingHorizontal: 2,
-  },
   sectionTitle: {
     fontSize: 13,
     fontWeight: '800',
     color: CLAY.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 1,
-    marginLeft: 2,
-    marginBottom: 10,
-    marginTop: 8,
-    fontFamily: FontFamily.display,
-  },
-  sectionPill: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    minHeight: 28,
-  },
-  sectionPillText: {
-    fontSize: 11,
-    fontWeight: '800',
-    fontFamily: FontFamily.body,
-  },
-  featureCard: {
-    padding: 14,
     marginBottom: 12,
-    gap: 10,
-  },
-  featureCardTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    marginBottom: 2,
-  },
-  featureIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  featureCardTitle: {
-    fontSize: 17,
-    fontWeight: '800',
-    color: CLAY.text,
+    marginTop: 6,
+    marginLeft: 4,
     fontFamily: FontFamily.display,
-  },
-  featureCardSub: {
-    fontSize: 12,
-    color: CLAY.textMuted,
-    marginTop: 2,
-    fontFamily: FontFamily.body,
-  },
-  featureRows: {
-    gap: 0,
   },
   groupCard: {
     paddingVertical: 6,
     paddingHorizontal: 10,
     marginBottom: 4,
     gap: 0,
-  },
-  pickAppsChevronPill: {
-    backgroundColor: '#F3E6C8',
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    borderRadius: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
   },
   groupDivider: {
     height: StyleSheet.hairlineWidth,
@@ -796,3 +665,5 @@ const styles = StyleSheet.create({
     marginRight: 4,
   },
 });
+
+

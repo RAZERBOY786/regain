@@ -43,8 +43,6 @@ class SyncRulesOptions : Record {
   @Field var notifBlockEnabled: Boolean = true
   @Field var notifFocusPackages: List<String> = emptyList()
   @Field var notifAlwaysPackages: List<String> = emptyList()
-  @Field var ytStudyMode: Boolean = false
-  @Field var studyKeywords: List<String> = emptyList()
 }
 
 class BlockerEngineModule : Module() {
@@ -172,8 +170,6 @@ class BlockerEngineModule : Module() {
         .putBoolean("notif_block_enabled", options.notifBlockEnabled)
         .putString("notif_focus_packages", options.notifFocusPackages.joinToString(","))
         .putString("notif_always_packages", options.notifAlwaysPackages.joinToString(","))
-        .putBoolean("yt_study_mode", options.ytStudyMode)
-        .putString("study_keywords", options.studyKeywords.joinToString(","))
         .apply()
       Unit
     }

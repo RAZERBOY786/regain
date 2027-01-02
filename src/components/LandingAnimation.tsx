@@ -374,7 +374,7 @@ export function LandingAnimation({ onFinish }: { onFinish: () => void }) {
 
 const styles = StyleSheet.create({
   root: {
-    backgroundColor: CLAY.bg,
+    backgroundColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 1000,

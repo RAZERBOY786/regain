@@ -16,7 +16,6 @@ import {
 } from '@/components/ui/primitives';
 import { Palette, Radius, Space } from '@/constants/design';
 import { FOCUS_APP_PACKAGES, type FocusAppKey } from '@/constants/focus-apps';
-import { CLAY } from '@/theme/clay';
 import {
   formatClock,
   useAccent,
@@ -330,7 +329,7 @@ function ActiveSessionTimer({
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: CLAY.bg,
+    backgroundColor: 'transparent',
     paddingHorizontal: Space.page,
     paddingVertical: Space.xl,
     overflow: 'hidden',

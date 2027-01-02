@@ -26,10 +26,6 @@ export type SyncRulesPayload = {
   notifFocusPackages: string[];
   /** Packages whose notifications are cancelled all day. */
   notifAlwaysPackages: string[];
-  /** When true, block non-study YouTube content (videos + shorts) unless allowed by study keywords. */
-  ytStudyMode: boolean;
-  /** Allowed study keywords/channels for YouTube study mode (comma/newline separated in native). */
-  studyKeywords: string[];
 };
 
 export type InstalledAppInfo = {

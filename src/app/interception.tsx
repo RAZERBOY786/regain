@@ -6,7 +6,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '@/components/ui/icon';
 import { Button, Card, Glow, Pill, ProgressBar, ThemedText } from '@/components/ui/primitives';
 import { Glass, Palette, Radius, Space } from '@/constants/design';
-import { CLAY } from '@/theme/clay';
 import { BlockerEngine } from '@/modules/blocker-engine';
 import {
   TRIGGER_LABELS,
@@ -287,7 +286,7 @@ export default function InterceptionScreen() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: CLAY.bg,
+    backgroundColor: 'transparent',
     paddingHorizontal: Space.page,
     paddingVertical: Space.xl,
     overflow: 'hidden',

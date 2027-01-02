@@ -66,8 +66,6 @@ export function BlockerSync() {
       notifAlwaysPackages: Array.from(
         new Set(state.notifApps.filter((a) => a.mode === 'always').map((a) => a.packageName)),
       ).filter((p) => p && p !== 'com.sadadffwe.regain'),
-      ytStudyMode: state.ytStudyMode,
-      studyKeywords: state.studyChannels,
     });
   }, [
     state.active?.running,
@@ -83,8 +81,6 @@ export function BlockerSync() {
     state.customApps,
     state.notifBlockEnabled,
     state.notifApps,
-    state.ytStudyMode,
-    state.studyChannels,
   ]);
 
   /* 2. Open Focus Timer / /interception whenever Kotlin intercepts a blocked app */

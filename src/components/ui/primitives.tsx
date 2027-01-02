@@ -2,7 +2,9 @@ import { Image } from 'expo-image';
 import { useEffect, useState } from 'react';
 import {
   Animated,
+  Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text as RNText,
   View,
@@ -13,7 +15,6 @@ import {
 } from 'react-native';
 import Reanimated, {
   Easing,
-  useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
   withRepeat,
@@ -25,7 +26,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Glass, Palette, Radius, Space, Type, type TypeVariant } from '@/constants/design';
 import { CLAY } from '@/theme/clay';
 import { useAccent } from '@/store/app-store';
-import { ProgressiveBlur } from '@/components/ui/progressive-blur';
 
 import { Icon, type IconName } from './icon';
 
@@ -224,10 +224,6 @@ type ScreenProps = {
   scroll?: boolean;
   contentStyle?: StyleProp<ViewStyle>;
   style?: StyleProp<ViewStyle>;
-  /** Progressive blur ramp at top when scrolled. */
-  progressiveBlur?: boolean;
-  /** Momentum projection on content while scrolling. */
-  momentumProjection?: boolean;
 };
 
 export function Screen({
@@ -239,36 +235,10 @@ export function Screen({
   scroll = true,
   contentStyle,
   style,
-  progressiveBlur = true,
-  momentumProjection = true,
 }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const accent = useAccent();
   const glowTone = glow ?? accent.glow;
-  const scrollY = useSharedValue(0);
-  const projection = useSharedValue(0);
-
-  const onScroll = useAnimatedScrollHandler({
-    onScroll: (e) => {
-      scrollY.value = e.contentOffset.y;
-      if (momentumProjection) {
-        const v = e.velocity?.y ?? 0;
-        const next = Math.max(-14, Math.min(14, -v * 0.05));
-        projection.value = withSpring(next, { damping: 18, stiffness: 180, mass: 0.6 });
-      }
-    },
-    onEndDrag: () => {
-      projection.value = withSpring(0, { damping: 20, stiffness: 160, mass: 0.7 });
-    },
-    onMomentumEnd: () => {
-      projection.value = withSpring(0, { damping: 20, stiffness: 160, mass: 0.7 });
-    },
-  });
-
-  const momentumStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: projection.value }],
-  }));
-
   const verticalPadding = {
     paddingTop: insets.top + Space.xl,
     paddingBottom: withBottomNav
@@ -276,28 +246,23 @@ export function Screen({
       : Space.xl + insets.bottom,
   };
   const canvas = (
-    <Reanimated.View style={[styles.canvas, momentumProjection && momentumStyle]}>
+    <View style={styles.canvas}>
       {children}
-    </Reanimated.View>
+    </View>
   );
 
   return (
     <View style={[styles.root, style]}>
       {glowTone ? <Glow tone={glowTone} size={glowSize} top={glowTop} /> : null}
-      {progressiveBlur ? (
-        <ProgressiveBlur scrollY={scrollY} height={insets.top + 56} fadeDistance={70} />
-      ) : null}
       {scroll ? (
-        <Reanimated.ScrollView
+        <ScrollView
           style={styles.scroll}
           contentContainerStyle={[styles.content, verticalPadding, contentStyle]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
-          automaticallyAdjustKeyboardInsets
-          onScroll={onScroll}
-          scrollEventThrottle={16}>
+          automaticallyAdjustKeyboardInsets>
           {canvas}
-        </Reanimated.ScrollView>
+        </ScrollView>
       ) : (
         <View style={[styles.nonScroll, styles.content, verticalPadding, contentStyle]}>
           {canvas}
@@ -843,7 +808,7 @@ export function RadialProgress({
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: CLAY.bg,
+    backgroundColor: 'transparent',
     overflow: 'hidden',
   },
   scroll: {
@@ -863,16 +828,17 @@ const styles = StyleSheet.create({
     gap: Space.lg,
   },
   card: {
-    backgroundColor: CLAY.surface,
+    backgroundColor: 'rgba(255, 255, 255, 0.76)',
     borderRadius: 20,
     padding: Space.lg,
     borderWidth: 1,
-    borderColor: '#C3C8BD',
+    borderColor: 'rgba(255, 255, 255, 0.9)',
     shadowColor: '#1A1C19',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 4,
-    elevation: 1,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.06,
+    shadowRadius: 12,
+    elevation: 2,
+    ...Platform.select({ web: { backdropFilter: 'blur(14px)' } as any, default: {} }),
   },
   pill: {
     flexDirection: 'row',
@@ -986,3 +952,12 @@ const styles = StyleSheet.create({
     gap: Space.xs,
   },
 });
+
+
+
+
+
+
+
+
+
