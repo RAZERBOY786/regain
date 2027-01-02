@@ -1,23 +1,23 @@
 /**
- * FocusShield — Olive & Sage Design System
+ * FocusShield - Olive & Sage Design System
  * Palette: #FAFAF4 (stone-ivory), #CAECBC (soft sage), #334F2B (muted olive), #1A1C19 (charcoal-moss).
  */
 
 import { Platform, type TextStyle } from 'react-native';
 
 export const Palette = {
-  primary: '#334F2B', // Muted olive — primary buttons, active sessions, CTAs
-  primaryLight: '#4A6741', // Olive container — gradient & highlight accent
+  primary: '#334F2B', // Muted olive - primary buttons, active sessions, CTAs
+  primaryLight: '#4A6741', // Olive container
   onPrimary: '#FFFFFF', // White on olive
-  primaryContainer: '#CAECBC', // Primary-soft sage — selected chips, badges, icon tiles
+  primaryContainer: '#CAECBC', // Primary-soft sage - selected chips, badges
   onPrimaryContainer: '#1C3716', // Deep olive on soft sage
 
-  secondary: '#6B5C42', // Warm stone — shields, streaks, earned highlights
+  secondary: '#6B5C42', // Warm stone - earned time, streaks
   onSecondary: '#FFFFFF', // White on warm stone
-  secondaryContainer: '#F5E0BE', // Warm stone container — selected secondary chips
+  secondaryContainer: '#F5E0BE', // Warm stone container
   onSecondaryContainer: '#3B2F18', // Deep warm brown on stone container
 
-  error: '#BA1A1A', // Error — missing permissions / destructive warnings
+  error: '#BA1A1A', // Missing permissions / destructive warnings
   onError: '#FFFFFF',
   errorContainer: '#FFDAD6',
   onErrorContainer: '#93000A',
@@ -30,13 +30,13 @@ export const Palette = {
   onSurface: '#1A1C19',
   onSurfaceVariant: '#434840',
   outline: '#73796F',
-  outlineVariant: '#C3C8BD',
+  outlineVariant: 'rgba(26, 28, 25, 0.10)',
 } as const;
 
 /** Semi-transparent surfaces (cards/nav float over the stone-ivory ground) */
 export const Glass = {
-  card: 'rgba(255, 255, 255, 0.94)',
-  nav: 'rgba(255, 255, 255, 0.97)',
+  card: 'rgba(255, 255, 255, 0.96)',
+  nav: 'rgba(255, 255, 255, 0.98)',
   overlay: 'rgba(250, 250, 244, 0.96)',
   mintHighlight: 'rgba(202, 236, 188, 0.28)',
   violetBar: 'rgba(51, 79, 43, 0.78)',
@@ -48,16 +48,16 @@ export const Space = {
   md: 12,
   lg: 16,
   xl: 24,
-  section: 28,
-  page: 20,
-  navClearance: 180,
+  section: 32,
+  page: 16,
+  navClearance: 152,
 } as const;
 
 export const Radius = {
   sm: 8,
-  md: 14,
-  lg: 20,
-  xl: 24,
+  md: 12,
+  lg: 16,
+  xl: 20,
   full: 9999,
 } as const;
 
@@ -87,24 +87,23 @@ export type TypeVariant =
 export const Type: Record<TypeVariant, TextStyle> = {
   headlineLg: {
     fontFamily: FontFamily.display,
-    fontSize: 26,
-    lineHeight: 32,
-    fontWeight: '700',
+    fontSize: 32,
+    lineHeight: 38,
+    fontWeight: '600',
     letterSpacing: -0.5,
   },
   headlineMd: {
     fontFamily: FontFamily.display,
-    fontSize: 20,
-    lineHeight: 26,
-    fontWeight: '700',
-    letterSpacing: -0.25,
+    fontSize: 22,
+    lineHeight: 28,
+    fontWeight: '600',
+    letterSpacing: -0.2,
   },
   headlineSm: {
     fontFamily: FontFamily.display,
     fontSize: 18,
     lineHeight: 24,
     fontWeight: '600',
-    letterSpacing: -0.2,
   },
   titleLg: {
     fontFamily: FontFamily.display,
@@ -113,11 +112,10 @@ export const Type: Record<TypeVariant, TextStyle> = {
     fontWeight: '600',
   },
   titleMd: {
-    fontFamily: FontFamily.display,
-    fontSize: 14,
+    fontFamily: FontFamily.body,
+    fontSize: 15,
     lineHeight: 20,
-    fontWeight: '600',
-    letterSpacing: -0.25,
+    fontWeight: '500',
   },
   bodyLg: {
     fontFamily: FontFamily.body,
@@ -136,42 +134,38 @@ export const Type: Record<TypeVariant, TextStyle> = {
     fontSize: 12,
     lineHeight: 16,
     fontWeight: '400',
-    letterSpacing: 0.1,
   },
   labelLg: {
     fontFamily: FontFamily.body,
     fontSize: 14,
-    lineHeight: 18,
-    fontWeight: '600',
-    letterSpacing: 0.1,
+    lineHeight: 20,
+    fontWeight: '500',
   },
   labelMd: {
     fontFamily: FontFamily.body,
-    fontSize: 12,
-    lineHeight: 16,
-    fontWeight: '600',
-    letterSpacing: 0.2,
+    fontSize: 13,
+    lineHeight: 18,
+    fontWeight: '500',
   },
   labelSm: {
     fontFamily: FontFamily.body,
     fontSize: 12,
-    lineHeight: 14,
-    fontWeight: '500',
-    letterSpacing: 0.3,
+    lineHeight: 16,
+    fontWeight: '400',
   },
   monoLg: {
     fontFamily: FontFamily.mono,
     fontSize: 32,
-    lineHeight: 36,
-    fontWeight: '700',
+    lineHeight: 38,
+    fontWeight: '500',
     letterSpacing: -0.5,
     fontVariant: ['tabular-nums'],
   },
   monoMd: {
     fontFamily: FontFamily.mono,
     fontSize: 14,
-    lineHeight: 18,
-    fontWeight: '600',
+    lineHeight: 20,
+    fontWeight: '500',
     fontVariant: ['tabular-nums'],
   },
 };

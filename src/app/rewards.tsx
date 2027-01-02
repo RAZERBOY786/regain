@@ -30,7 +30,7 @@ export default function RewardsScreen() {
 
 
   return (
-    <Screen glow="violet" glowSize={280} glowTop={-70}>
+    <Screen>
       <View style={styles.header}>
         <View style={styles.headerTitles}>
           <ThemedText variant="labelSm" color={Palette.onSurfaceVariant}>

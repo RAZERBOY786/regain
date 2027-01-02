@@ -364,17 +364,17 @@ const styles = StyleSheet.create({
   sheet: {
     flex: 1,
     marginTop: 52,
-    backgroundColor: 'rgba(255, 255, 255, 0.86)',
+    backgroundColor: CLAY.bg,
     paddingHorizontal: 20,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.9)',
+    borderColor: CLAY.border,
     overflow: 'hidden',
   },
   handleWrap: {
     alignItems: 'center',
-    paddingTop: 10,
+    paddingTop: 12,
     paddingBottom: 2,
   },
   handle: {
@@ -386,14 +386,14 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingTop: 10,
+    paddingTop: 12,
     paddingBottom: 12,
   },
   title: {
     fontSize: 24,
-    fontWeight: '800',
+    fontWeight: '600',
     color: CLAY.text,
-    letterSpacing: -0.4,
+    letterSpacing: 0,
   },
   subtitle: {
     fontSize: 13,
@@ -404,18 +404,17 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 42,
     height: 42,
-    borderRadius: 21,
+    borderRadius: 10,
     backgroundColor: CLAY.surface,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: CLAY.almondDeep,
     alignItems: 'center',
     justifyContent: 'center',
-    elevation: 2,
   },
   closeBtnText: {
     fontSize: 18,
     color: CLAY.text,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   legendCard: {
     padding: 14,
@@ -424,7 +423,7 @@ const styles = StyleSheet.create({
   },
   permWarnTitle: {
     fontSize: 14,
-    fontWeight: '800',
+    fontWeight: '600',
     color: CLAY.coral,
   },
   permWarnText: {
@@ -450,11 +449,11 @@ const styles = StyleSheet.create({
     lineHeight: 17,
   },
   legendBold: {
-    fontWeight: '800',
+    fontWeight: '600',
   },
   legendNote: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     color: CLAY.indigo,
     marginTop: 4,
   },
@@ -468,53 +467,53 @@ const styles = StyleSheet.create({
   },
   masterBtnText: {
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '600',
     color: CLAY.text,
   },
   searchInput: {
     backgroundColor: CLAY.surface,
-    borderRadius: 18,
-    borderWidth: 1.5,
+    borderRadius: 12,
+    borderWidth: 1,
     borderColor: CLAY.almondDeep,
     paddingHorizontal: 16,
-    paddingVertical: 11,
+    paddingVertical: 12,
     fontSize: 14,
     color: CLAY.text,
-    marginBottom: 10,
+    marginBottom: 12,
   },
   filterRow: {
     flexDirection: 'row',
     gap: 8,
-    marginBottom: 10,
+    marginBottom: 12,
   },
   filterChip: {
     flex: 1,
-    paddingVertical: 9,
-    borderRadius: 14,
-    borderWidth: 1.5,
+    paddingVertical: 8,
+    borderRadius: 8,
+    borderWidth: 1,
     alignItems: 'center',
   },
   filterChipText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   listContent: {
     paddingBottom: 12,
-    gap: 10,
+    gap: 12,
   },
   cardWrap: {
     backgroundColor: CLAY.surface,
     borderRadius: 16,
     padding: 12,
-    marginBottom: 10,
+    marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#C3C8BD',
+    borderColor: CLAY.border,
   },
   appRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    marginBottom: 10,
+    marginBottom: 12,
   },
   icon: {
     width: 44,
@@ -532,7 +531,7 @@ const styles = StyleSheet.create({
   },
   iconFallbackText: {
     fontSize: 18,
-    fontWeight: '800',
+    fontWeight: '600',
     color: CLAY.text,
   },
   appTextCol: {
@@ -545,7 +544,7 @@ const styles = StyleSheet.create({
   },
   appLabel: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: CLAY.text,
     flexShrink: 1,
   },
@@ -557,7 +556,7 @@ const styles = StyleSheet.create({
   },
   gamePillText: {
     fontSize: 10,
-    fontWeight: '800',
+    fontWeight: '600',
     color: CLAY.text,
   },
   appPkg: {
@@ -571,14 +570,14 @@ const styles = StyleSheet.create({
   },
   modeChip: {
     flex: 1,
-    paddingVertical: 9,
+    paddingVertical: 8,
     borderRadius: 12,
-    borderWidth: 1.5,
+    borderWidth: 1,
     alignItems: 'center',
   },
   modeChipText: {
     fontSize: 13,
-    fontWeight: '800',
+    fontWeight: '600',
   },
   emptyBox: {
     paddingVertical: 40,

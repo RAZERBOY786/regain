@@ -9,7 +9,6 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { BlockerSync } from '@/components/BlockerSync';
 import { LandingAnimation } from '@/components/LandingAnimation';
-import { LiquidGlassBackground } from '@/components/LiquidGlassBackground';
 import { FontFamily } from '@/constants/design';
 import { CLAY } from '@/theme/clay';
 import { AppTheme } from '@/lib/kit-theme';
@@ -115,11 +114,10 @@ export default function RootLayout() {
         <AppProvider>
           <BlockerSync />
           <GestureHandlerRootView style={styles.root}>
-            <LiquidGlassBackground />
             <Stack
               screenOptions={{
                 headerShown: false,
-                contentStyle: { backgroundColor: 'transparent' },
+                contentStyle: { backgroundColor: CLAY.bg },
               }}>
               <Stack.Screen name="(tabs)" />
               <Stack.Screen name="focus-timer" options={{ animation: 'fade' }} />

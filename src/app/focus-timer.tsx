@@ -8,7 +8,6 @@ import { Icon } from '@/components/ui/icon';
 import {
   Button,
   Card,
-  Glow,
   Pill,
   ProgressBar,
   Segmented,
@@ -16,6 +15,7 @@ import {
 } from '@/components/ui/primitives';
 import { Palette, Radius, Space } from '@/constants/design';
 import { FOCUS_APP_PACKAGES, type FocusAppKey } from '@/constants/focus-apps';
+import { CLAY } from '@/theme/clay';
 import {
   formatClock,
   useAccent,
@@ -152,7 +152,7 @@ function ActiveSessionTimer({
 
   return (
     <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
-      <Glow tone={accent.glow} size={300} top={140} opacity={0.9} />
+
 
       {/* Top Shield Status Badge + Timer Mode Selector */}
       <View style={styles.header}>
@@ -199,7 +199,7 @@ function ActiveSessionTimer({
 
         {timerMode === 'Pomodoro' ? (
           <View style={styles.pomodoroSettings}>
-            <Pill tone="violet" icon="timer">
+            <Pill icon="timer">
               {timer.phase} · Cycle {timer.cycle}
             </Pill>
             <View style={styles.pomodoroSteppers}>
@@ -329,7 +329,7 @@ function ActiveSessionTimer({
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: 'transparent',
+    backgroundColor: CLAY.bg,
     paddingHorizontal: Space.page,
     paddingVertical: Space.xl,
     overflow: 'hidden',
@@ -346,10 +346,10 @@ const styles = StyleSheet.create({
     gap: Space.xs,
     paddingHorizontal: Space.md,
     paddingVertical: Space.xs,
-    borderRadius: Radius.full,
-    backgroundColor: 'rgba(255, 255, 255, 0.94)',
+    borderRadius: Radius.sm,
+    backgroundColor: CLAY.surface,
     borderWidth: 1,
-    borderColor: Palette.outlineVariant,
+    borderColor: CLAY.border,
     maxWidth: '100%',
   },
   shieldBadgeText: {
@@ -363,17 +363,17 @@ const styles = StyleSheet.create({
     gap: Space.md,
   },
   modeBadge: {
-    backgroundColor: Palette.primaryContainer,
+    backgroundColor: CLAY.surface,
     borderWidth: 1,
-    borderColor: Palette.primary,
+    borderColor: CLAY.border,
     paddingHorizontal: Space.lg,
     paddingVertical: Space.xs,
-    borderRadius: Radius.full,
+    borderRadius: Radius.sm,
   },
   countdown: {
     fontSize: 48,
     lineHeight: 56,
-    letterSpacing: -1,
+    letterSpacing: -0.5,
   },
   subtitle: {
     textAlign: 'center',
@@ -387,10 +387,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Space.xs,
-    backgroundColor: Palette.errorContainer,
+    backgroundColor: CLAY.surface,
     borderWidth: 1,
-    borderColor: Palette.error,
-    borderRadius: Radius.md,
+    borderColor: CLAY.border,
+    borderRadius: Radius.sm,
     paddingHorizontal: Space.md,
     paddingVertical: Space.sm,
     maxWidth: 320,
@@ -411,10 +411,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Space.xs,
-    backgroundColor: Palette.surfaceHigh,
-    borderRadius: Radius.full,
+    backgroundColor: CLAY.surfacePressed,
+    borderRadius: Radius.sm,
     borderWidth: 1,
-    borderColor: Palette.outlineVariant,
+    borderColor: CLAY.border,
     paddingHorizontal: Space.sm,
     paddingVertical: Space.xs,
   },

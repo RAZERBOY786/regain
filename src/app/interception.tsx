@@ -4,8 +4,9 @@ import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/ui/icon';
-import { Button, Card, Glow, Pill, ProgressBar, ThemedText } from '@/components/ui/primitives';
+import { Button, Card, Pill, ProgressBar, ThemedText } from '@/components/ui/primitives';
 import { Glass, Palette, Radius, Space } from '@/constants/design';
+import { CLAY } from '@/theme/clay';
 import { BlockerEngine } from '@/modules/blocker-engine';
 import {
   TRIGGER_LABELS,
@@ -103,7 +104,7 @@ export default function InterceptionScreen() {
 
   return (
     <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
-      <Glow tone="crimson" size={270} top={40} />
+
 
       {/* Top Context Pill */}
       <View style={styles.header}>
@@ -286,7 +287,7 @@ export default function InterceptionScreen() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: 'transparent',
+    backgroundColor: CLAY.bg,
     paddingHorizontal: Space.page,
     paddingVertical: Space.xl,
     overflow: 'hidden',

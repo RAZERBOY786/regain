@@ -21,7 +21,8 @@ import {
   Toggle,
 } from '@/components/ui/primitives';
 import { FOCUS_APP_LABELS, type FocusAppKey } from '@/constants/focus-apps';
-import { Glass, Palette, Radius, Space } from '@/constants/design';
+import { FontFamily, Palette, Radius, Space } from '@/constants/design';
+import { CLAY } from '@/theme/clay';
 import { BlockerEngine } from '@/modules/blocker-engine';
 import { useAccent, useAppState, type RuleKey } from '@/store/app-store';
 import { guardRuleDisable } from '@/utils/strict-lock';
@@ -130,23 +131,10 @@ export default function RulesScreen() {
           </ThemedText>
           <ThemedText variant="headlineMd">Blocking Rules</ThemedText>
         </View>
-        <View
-          style={[
-            styles.strictPill,
-            {
-              backgroundColor: strictLock ? Palette.errorContainer : Glass.card,
-              borderColor: strictLock ? Palette.error : Palette.outlineVariant,
-            },
-          ]}>
-          <Icon
-            name="lock"
-            size={16}
-            color={strictLock ? Palette.onErrorContainer : Palette.onSurfaceVariant}
-          />
-          <ThemedText
-            variant="labelSm"
-            color={strictLock ? Palette.onErrorContainer : Palette.onSurfaceVariant}>
-            Strict Mode Lock
+        <View style={styles.strictPill}>
+          <Icon name="lock" size={16} color={CLAY.textMuted} />
+          <ThemedText variant="labelSm" color={CLAY.textMuted}>
+            Strict lock
           </ThemedText>
           <Toggle
             value={strictLock}
@@ -176,22 +164,8 @@ export default function RulesScreen() {
                 </ThemedText>
               </View>
             </View>
-            <View
-              style={[
-                styles.protectedPill,
-                {
-                  backgroundColor: instagramProtected
-                    ? Palette.secondaryContainer
-                    : Palette.surfaceHigh,
-                },
-              ]}>
-              <ThemedText
-                variant="labelSm"
-                color={
-                  instagramProtected
-                    ? Palette.onSecondaryContainer
-                    : Palette.onSurfaceVariant
-                }>
+            <View style={styles.protectedPill}>
+              <ThemedText variant="labelSm" color={CLAY.textMuted}>
                 {instagramProtected ? 'Protected' : 'Off'}
               </ThemedText>
             </View>
@@ -204,9 +178,9 @@ export default function RulesScreen() {
             />
             <View style={styles.highlightRow}>
               <View style={styles.highlightLabel}>
-                <Icon name="chat" size={18} color={Palette.onSecondaryContainer} />
-                <ThemedText variant="labelLg" color={Palette.onSecondaryContainer}>
-                  Allow DMs Only
+                <Icon name="chat" size={18} color={CLAY.textMuted} />
+                <ThemedText variant="labelLg">
+                  Allow DMs only
                 </ThemedText>
               </View>
               <Toggle
@@ -233,22 +207,8 @@ export default function RulesScreen() {
                 </ThemedText>
               </View>
             </View>
-            <View
-              style={[
-                styles.protectedPill,
-                {
-                  backgroundColor: youtubeProtected
-                    ? Palette.secondaryContainer
-                    : Palette.surfaceHigh,
-                },
-              ]}>
-              <ThemedText
-                variant="labelSm"
-                color={
-                  youtubeProtected
-                    ? Palette.onSecondaryContainer
-                    : Palette.onSurfaceVariant
-                }>
+            <View style={styles.protectedPill}>
+              <ThemedText variant="labelSm" color={CLAY.textMuted}>
                 {youtubeProtected ? 'Protected' : 'Off'}
               </ThemedText>
             </View>
@@ -269,9 +229,7 @@ export default function RulesScreen() {
           title="Strict Protection"
           subtitle="Locks sessions so you cannot quit early"
           right={
-            <Pill
-              tone={(protection.lockSession || protection.preventUninstall) ? 'crimson' : 'default'}
-              icon="shieldLock">
+            <Pill icon="shieldLock">
               {[protection.lockSession, protection.preventUninstall].filter(Boolean).length} active
             </Pill>
           }
@@ -279,21 +237,17 @@ export default function RulesScreen() {
         <Card style={styles.innerCard}>
           <SettingRow
             icon="lock"
-            iconColor={Palette.error}
             label="Cannot quit early"
             subtitle="Back button, pause and early finish stay locked until the timer ends"
             value={protection.lockSession}
             onValueChange={() => setProtectionKey('lockSession')}
-            tone="error"
           />
           <SettingRow
             icon="shieldLock"
-            iconColor={Palette.error}
             label="Prevent uninstall"
             subtitle="Android asks you to deactivate this before uninstalling"
             value={protection.preventUninstall}
             onValueChange={() => setProtectionKey('preventUninstall')}
-            tone="error"
           />
         </Card>
       </View>
@@ -367,7 +321,6 @@ export default function RulesScreen() {
         <Card style={styles.innerCard}>
           <SettingRow
             icon="shieldLock"
-            iconColor={Palette.primary}
             label="Block apps during focus"
             subtitle={
               focusAppShield
@@ -632,7 +585,7 @@ const styles = StyleSheet.create({
     marginTop: Space.sm,
     paddingTop: Space.md,
     borderTopWidth: 1,
-    borderTopColor: '#E7C3C5',
+    borderTopColor: CLAY.border,
   },
   header: {
     flexDirection: 'row',
@@ -646,11 +599,13 @@ const styles = StyleSheet.create({
   strictPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Space.xs,
+    gap: Space.sm,
     paddingHorizontal: Space.md,
-    paddingVertical: Space.xs,
-    borderRadius: Radius.full,
+    paddingVertical: Space.sm,
+    borderRadius: Radius.sm,
+    backgroundColor: CLAY.surface,
     borderWidth: 1,
+    borderColor: CLAY.border,
   },
   section: {
     gap: Space.md,
@@ -685,7 +640,8 @@ const styles = StyleSheet.create({
   protectedPill: {
     paddingHorizontal: Space.sm,
     paddingVertical: Space.xs,
-    borderRadius: Radius.full,
+    borderRadius: Radius.sm,
+    backgroundColor: CLAY.surfacePressed,
   },
   ruleRows: {
     gap: Space.md,
@@ -702,10 +658,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: Space.md,
-    backgroundColor: Glass.mintHighlight,
+    backgroundColor: CLAY.surfacePressed,
     borderWidth: 1,
-    borderColor: Palette.secondary,
-    borderRadius: Radius.md,
+    borderColor: CLAY.border,
+    borderRadius: Radius.sm,
     paddingHorizontal: Space.md,
     paddingVertical: Space.sm,
   },
@@ -724,10 +680,10 @@ const styles = StyleSheet.create({
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Palette.surfaceHigh,
+    backgroundColor: CLAY.surfacePressed,
     borderWidth: 1,
-    borderColor: Palette.outlineVariant,
-    borderRadius: Radius.md,
+    borderColor: CLAY.border,
+    borderRadius: Radius.sm,
     paddingHorizontal: Space.md,
     height: 44,
   },
@@ -737,7 +693,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     color: Palette.onSurface,
-    fontFamily: 'InstrumentSans',
+    fontFamily: FontFamily.body,
     fontSize: 12,
     lineHeight: 16,
     paddingVertical: 0,
@@ -766,10 +722,10 @@ const styles = StyleSheet.create({
     paddingLeft: Space.md,
     paddingRight: Space.sm,
     paddingVertical: Space.xs,
-    backgroundColor: Palette.surfaceHigh,
+    backgroundColor: CLAY.surfacePressed,
     borderWidth: 1,
-    borderColor: Palette.outlineVariant,
-    borderRadius: Radius.full,
+    borderColor: CLAY.border,
+    borderRadius: Radius.sm,
   },
   chipRemove: {
     width: 20,
@@ -812,9 +768,9 @@ const styles = StyleSheet.create({
     gap: Space.sm,
   },
   sliderTrack: {
-    height: 6,
-    borderRadius: Radius.full,
-    backgroundColor: Palette.surfaceHighest,
+    height: 8,
+    borderRadius: Radius.sm,
+    backgroundColor: Palette.surfaceHigh,
     justifyContent: 'center',
     marginVertical: Space.sm,
   },
@@ -829,10 +785,10 @@ const styles = StyleSheet.create({
     marginLeft: -10,
   },
   previewBar: {
-    height: 10,
+    height: 8,
     flexDirection: 'row',
-    borderRadius: Radius.full,
-    backgroundColor: Palette.surfaceHighest,
+    borderRadius: Radius.sm,
+    backgroundColor: Palette.surfaceHigh,
     overflow: 'hidden',
   },
   previewFocus: {

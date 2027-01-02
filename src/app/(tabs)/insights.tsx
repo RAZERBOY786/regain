@@ -10,7 +10,8 @@ import {
   Screen,
   ThemedText,
 } from '@/components/ui/primitives';
-import { Glass, Palette, Radius, Space } from '@/constants/design';
+import { CLAY } from '@/theme/clay';
+import { Palette, Radius, Space } from '@/constants/design';
 import {
   formatDuration,
   useApp,
@@ -19,10 +20,10 @@ import {
 
 const Days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const TriggerMeta: { label: string; key: TriggerKey; color: string }[] = [
-  { label: 'Pure Habit', key: 'habit', color: Palette.primary },
-  { label: 'Boredom', key: 'boredom', color: Palette.secondary },
-  { label: 'Stuck on problem', key: 'stuck', color: Palette.onSurface },
-  { label: 'Stress', key: 'stress', color: Palette.outline },
+  { label: 'Pure habit', key: 'habit', color: Palette.primary },
+  { label: 'Boredom', key: 'boredom', color: '#6B7C62' },
+  { label: 'Stuck on problem', key: 'stuck', color: '#9AA792' },
+  { label: 'Stress', key: 'stress', color: '#C3C8BD' },
 ];
 
 function currentWeekLabel(): string {
@@ -79,13 +80,13 @@ export default function InsightsScreen() {
     {
       category: 'Distracting',
       hours: formatDuration(distracting),
-      color: Palette.error,
+      color: '#9AA792',
       percent: distracting / totalCategory,
     },
     {
       category: 'Other',
       hours: formatDuration(other),
-      color: Palette.onSurfaceVariant,
+      color: '#C3C8BD',
       percent: other / totalCategory,
     },
   ];
@@ -105,9 +106,9 @@ export default function InsightsScreen() {
 
       {/* Summary metrics */}
       <View style={styles.statRow}>
-        <StatCard label="Time Saved" value={`${state.earnedMinutes}m`} color={Palette.primary} />
-        <StatCard label="Urges Blocked" value={String(totalUrges)} color={Palette.onSurface} />
-        <StatCard label="Focus Score" value={focusScore} color={Palette.onPrimaryContainer} />
+        <StatCard label="Time saved" value={`${state.earnedMinutes}m`} />
+        <StatCard label="Urges blocked" value={String(totalUrges)} />
+        <StatCard label="Focus score" value={focusScore} />
       </View>
 
       {/* Weekly Bar Chart */}
@@ -129,7 +130,7 @@ export default function InsightsScreen() {
                     styles.bar,
                     {
                       height: `${barHeight}%`,
-                      backgroundColor: mins > 0 ? Palette.secondary : Palette.surfaceHighest,
+                      backgroundColor: mins > 0 ? Palette.primary : Palette.surfaceHigh,
                     },
                   ]}
                 />
@@ -164,7 +165,7 @@ export default function InsightsScreen() {
         onPress={() => router.push('/heatmap')}
         style={styles.heatmapLink}>
         <View style={styles.heatmapLeft}>
-          <Icon name="target" size={20} color={Palette.onPrimaryContainer} />
+          <Icon name="target" size={20} color={CLAY.textMuted} />
           <View style={styles.heatmapText}>
             <ThemedText variant="titleMd">Urge Trigger Heatmap</ThemedText>
             <ThemedText variant="bodySm" color={Palette.onSurfaceVariant}>
@@ -192,8 +193,8 @@ export default function InsightsScreen() {
           ))}
         </View>
         <View style={styles.streakRow}>
-          <Pill tone="mint" icon="flame" iconColor={Palette.onSecondaryContainer}>
-            {state.streakDays}-Day Study Streak
+          <Pill>
+            {state.streakDays}-day study streak
           </Pill>
         </View>
       </Card>
@@ -202,23 +203,13 @@ export default function InsightsScreen() {
   );
 }
 
-function StatCard({
-  label,
-  value,
-  color,
-}: {
-  label: string;
-  value: string;
-  color: string;
-}) {
+function StatCard({ label, value }: { label: string; value: string }) {
   return (
     <Card style={styles.statCard}>
-      <ThemedText variant="labelSm" color={Palette.onSurfaceVariant}>
+      <ThemedText variant="labelSm" color={CLAY.textMuted}>
         {label}
       </ThemedText>
-      <ThemedText variant="headlineSm" color={color}>
-        {value}
-      </ThemedText>
+      <ThemedText variant="headlineSm">{value}</ThemedText>
     </Card>
   );
 }
@@ -292,9 +283,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: Space.md,
-    backgroundColor: Glass.card,
+    backgroundColor: CLAY.surface,
     borderWidth: 1,
-    borderColor: Palette.primary,
+    borderColor: CLAY.border,
     borderRadius: Radius.lg,
     padding: Space.lg,
   },

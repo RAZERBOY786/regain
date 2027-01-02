@@ -3,15 +3,15 @@ import { Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
-  withSpring,
+  withTiming,
 } from 'react-native-reanimated';
 import { CLAY } from '../theme/clay';
 import { FontFamily } from '@/constants/design';
 
-const SPRING_CONFIG = { damping: 16, stiffness: 260 };
+const PRESS_DURATION = 120;
 
 /**
- * Clean tonal card (ExpoKit / Olive & Sage design-system style).
+ * Quiet tonal card on the stone-ivory canvas.
  */
 export function ClayCard({
   children,
@@ -24,13 +24,12 @@ export function ClayCard({
 }
 
 /**
- * Interactive toggle row with spring press feedback.
+ * Toggle row with a short, flat press response.
  */
 export function ClayToggleRow({
   label,
   subtitle,
   active,
-  accentColor = CLAY.emerald,
   onToggle,
   compact = false,
   flat = false,
@@ -38,39 +37,56 @@ export function ClayToggleRow({
   label: string;
   subtitle?: string;
   active: boolean;
+  /** Kept for call-site compatibility; all chrome toggles use one accent. */
   accentColor?: string;
   onToggle: () => void;
   compact?: boolean;
   flat?: boolean;
 }) {
-  const scale = useSharedValue(1);
+  const opacity = useSharedValue(1);
 
   const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
+    opacity: opacity.value,
   }));
 
   return (
     <Pressable
+      accessibilityRole="switch"
+      accessibilityState={{ checked: active }}
       onPress={onToggle}
       onPressIn={() => {
         // eslint-disable-next-line react-hooks/immutability -- Reanimated SharedValue API
-        scale.value = withSpring(0.985, SPRING_CONFIG);
+        opacity.value = withTiming(0.7, { duration: PRESS_DURATION });
       }}
       onPressOut={() => {
         // eslint-disable-next-line react-hooks/immutability -- Reanimated SharedValue API
-        scale.value = withSpring(1, SPRING_CONFIG);
+        opacity.value = withTiming(1, { duration: PRESS_DURATION });
       }}>
-      <Animated.View style={[styles.toggleRow, compact && styles.toggleRowCompact, flat && styles.toggleRowFlat, animatedStyle]}>
-        <View style={{ flex: 1, paddingRight: 10 }}>
-          <Text style={[styles.rowTitle, compact && styles.rowTitleCompact]}>{label}</Text>
-          {subtitle ? <Text style={[styles.rowSubtitle, compact && styles.rowSubtitleCompact]} numberOfLines={compact ? 1 : undefined}>{subtitle}</Text> : null}
+      <Animated.View
+        style={[
+          styles.toggleRow,
+          compact && styles.toggleRowCompact,
+          flat && styles.toggleRowFlat,
+          animatedStyle,
+        ]}>
+        <View style={styles.rowText}>
+          <Text style={[styles.rowTitle, compact && styles.rowTitleCompact]}>
+            {label}
+          </Text>
+          {subtitle ? (
+            <Text
+              style={[styles.rowSubtitle, compact && styles.rowSubtitleCompact]}
+              numberOfLines={compact ? 1 : undefined}>
+              {subtitle}
+            </Text>
+          ) : null}
         </View>
 
         <View
           style={[
             styles.switchTrack,
             compact && styles.switchTrackCompact,
-            { backgroundColor: active ? accentColor : '#C5CCBF' },
+            { backgroundColor: active ? CLAY.indigo : '#E4E6DE' },
           ]}>
           <View
             style={[
@@ -86,7 +102,7 @@ export function ClayToggleRow({
 }
 
 /**
- * Primary action button with spring press feedback.
+ * Primary action button with a short press response.
  */
 export function ClayButton({
   label,
@@ -97,22 +113,24 @@ export function ClayButton({
   color?: string;
   onPress: () => void;
 }) {
-  const scale = useSharedValue(1);
+  const opacity = useSharedValue(1);
 
   const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
+    opacity: opacity.value,
   }));
 
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
       onPress={onPress}
       onPressIn={() => {
         // eslint-disable-next-line react-hooks/immutability -- Reanimated SharedValue API
-        scale.value = withSpring(0.97, SPRING_CONFIG);
+        opacity.value = withTiming(0.82, { duration: PRESS_DURATION });
       }}
       onPressOut={() => {
         // eslint-disable-next-line react-hooks/immutability -- Reanimated SharedValue API
-        scale.value = withSpring(1, SPRING_CONFIG);
+        opacity.value = withTiming(1, { duration: PRESS_DURATION });
       }}>
       <Animated.View
         style={[styles.clayButton, { backgroundColor: color }, animatedStyle]}>
@@ -124,33 +142,29 @@ export function ClayButton({
 
 const styles = StyleSheet.create({
   clayCard: {
-    backgroundColor: 'rgba(255, 255, 255, 0.76)',
-    borderRadius: 20,
-    padding: 20,
+    backgroundColor: CLAY.surface,
+    borderRadius: 16,
+    padding: 16,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.9)',
-    shadowColor: '#1A1C19',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.06,
-    shadowRadius: 12,
-    elevation: 2,
+    borderColor: CLAY.border,
   },
   toggleRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: 'rgba(255, 255, 255, 0.72)',
-    borderRadius: 14,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    marginBottom: 12,
+    gap: 12,
+    backgroundColor: CLAY.surface,
+    borderRadius: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+    marginBottom: 8,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.88)',
+    borderColor: CLAY.border,
   },
   toggleRowCompact: {
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    marginBottom: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 8,
+    marginBottom: 0,
     borderRadius: 12,
   },
   toggleRowFlat: {
@@ -160,49 +174,46 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
     borderRadius: 0,
   },
+  rowText: {
+    flex: 1,
+    gap: 4,
+  },
   rowTitle: {
-    fontSize: 16,
-    fontWeight: '700',
+    fontSize: 15,
+    fontWeight: '500',
     color: CLAY.text,
-    fontFamily: FontFamily.display,
+    fontFamily: FontFamily.body,
   },
   rowTitleCompact: {
     fontSize: 14,
-    fontWeight: '700',
   },
   rowSubtitle: {
     fontSize: 12,
+    lineHeight: 16,
     color: CLAY.textMuted,
-    marginTop: 2,
     fontFamily: FontFamily.body,
   },
   rowSubtitleCompact: {
-    fontSize: 11,
-    marginTop: 1,
+    fontSize: 12,
   },
   switchTrack: {
-    width: 52,
-    height: 30,
-    borderRadius: 15,
-    padding: 3,
+    width: 44,
+    height: 24,
+    borderRadius: 12,
+    padding: 2,
     justifyContent: 'center',
   },
   switchTrackCompact: {
-    width: 44,
-    height: 26,
-    borderRadius: 13,
-    padding: 3,
-  },
-  switchKnob: {
-    width: 24,
+    width: 40,
     height: 24,
     borderRadius: 12,
+    padding: 2,
+  },
+  switchKnob: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
     backgroundColor: '#FFFFFF',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.18,
-    shadowRadius: 2,
-    elevation: 2,
   },
   switchKnobCompact: {
     width: 20,
@@ -210,19 +221,17 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   clayButton: {
-    borderRadius: 14,
-    paddingVertical: 16,
-    paddingHorizontal: 24,
+    minHeight: 44,
+    borderRadius: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },
   clayButtonText: {
     color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '700',
-    letterSpacing: 0.1,
+    fontSize: 14,
+    fontWeight: '500',
+    fontFamily: FontFamily.body,
   },
 });
-
-
-

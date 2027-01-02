@@ -5,7 +5,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CLAY } from '@/theme/clay';
 import { FontFamily } from '@/constants/design';
 import { formatClock, useApp } from '@/store/app-store';
-import { LiquidGlassSurface } from '@/components/LiquidGlassSurface';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { ThemedText } from '@/components/ui/primitives';
 
@@ -51,7 +50,7 @@ function TabButton({
         <ThemedText
           variant="labelSm"
           color={color}
-          style={[styles.label, focused && styles.labelActive]}
+          style={styles.label}
           numberOfLines={1}>
           {label}
         </ThemedText>
@@ -67,56 +66,62 @@ function FocusDock({ bottom }: { bottom: number }) {
   if (active) {
     return (
       <View style={[styles.dockWrap, { bottom }]} pointerEvents="box-none">
-        <LiquidGlassSurface style={styles.livePill}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Open active focus session"
-            onPress={() => router.push('/focus-timer')}
-            style={styles.dockPressable}>
-            <View style={styles.liveDot} />
-            <ThemedText variant="labelMd" color={CLAY.text} style={{ flex: 1 }} numberOfLines={1}>
-              {active.mode} · {formatClock(active.secondsLeft)}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Open active focus session"
+          onPress={() => router.push('/focus-timer')}
+          style={styles.livePill}>
+          <View style={styles.liveDot} />
+          <ThemedText
+            variant="labelMd"
+            color={CLAY.text}
+            style={{ flex: 1 }}
+            numberOfLines={1}>
+            {active.mode} · {formatClock(active.secondsLeft)}
+          </ThemedText>
+          <View style={styles.liveAction}>
+            <ThemedText variant="labelSm" color={CLAY.onPrimary}>
+              Open
             </ThemedText>
-            <View style={styles.liveAction}>
-              <ThemedText variant="labelSm" color={CLAY.onPrimary}>Open</ThemedText>
-            </View>
-          </Pressable>
-        </LiquidGlassSurface>
+          </View>
+        </Pressable>
       </View>
     );
   }
 
   return (
     <View style={[styles.dockWrap, { bottom }]} pointerEvents="box-none">
-      <LiquidGlassSurface style={styles.startDock}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Start focus session"
-          onPress={() => router.push('/focus-timer')}
-          style={styles.dockPressable}>
-          <View style={styles.startDockIcon}>
-            <Icon name="shield" size={18} color={CLAY.onPrimary} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <ThemedText variant="labelMd" color={CLAY.text}>Start Focus</ThemedText>
-            <ThemedText variant="labelSm" color={CLAY.textMuted}>Tap to set timer & blocks</ThemedText>
-          </View>
-          <Icon name="chevronRight" size={18} color={CLAY.textMuted} />
-        </Pressable>
-      </LiquidGlassSurface>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Start focus session"
+        onPress={() => router.push('/focus-timer')}
+        style={styles.startDock}>
+        <View style={styles.startDockIcon}>
+          <Icon name="shield" size={18} color={CLAY.onPrimary} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <ThemedText variant="labelMd" color={CLAY.text}>
+            Start focus
+          </ThemedText>
+          <ThemedText variant="labelSm" color={CLAY.textMuted}>
+            Set timer and blocks
+          </ThemedText>
+        </View>
+        <Icon name="chevronRight" size={18} color={CLAY.textMuted} />
+      </Pressable>
     </View>
   );
 }
 
 function CustomTabBar({ state, navigation }: any) {
   const insets = useSafeAreaInsets();
-  const navBottom = Math.max(insets.bottom, 10);
-  const dockBottom = navBottom + 84;
+  const navBottom = Math.max(insets.bottom, 12);
+  const dockBottom = navBottom + 76;
 
   return (
     <View style={styles.overlay} pointerEvents="box-none">
       <FocusDock bottom={dockBottom} />
-      <LiquidGlassSurface style={[styles.navBar, { bottom: navBottom }]}>
+      <View style={[styles.navBar, { bottom: navBottom }]}>
         {TabsConfig.map((tab, index) => {
           const focused = state.index === index;
           return (
@@ -138,7 +143,7 @@ function CustomTabBar({ state, navigation }: any) {
             />
           );
         })}
-      </LiquidGlassSurface>
+      </View>
     </View>
   );
 }
@@ -173,26 +178,39 @@ const styles = StyleSheet.create({
   },
   livePill: {
     width: '100%',
-    borderRadius: 18,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: CLAY.surface,
+    borderRadius: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+    borderWidth: 1,
+    borderColor: CLAY.border,
   },
-  dockPressable: {
+  liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: CLAY.emerald },
+  liveAction: {
+    backgroundColor: CLAY.indigo,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
+  },
+  startDock: {
     width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
+    backgroundColor: CLAY.surface,
+    borderRadius: 12,
     paddingVertical: 12,
-    paddingHorizontal: 14,
-  },
-  liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: CLAY.emerald },
-  liveAction: { backgroundColor: CLAY.indigo, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 10 },
-  startDock: {
-    width: '100%',
-    borderRadius: 18,
+    paddingHorizontal: 12,
+    borderWidth: 1,
+    borderColor: CLAY.border,
   },
   startDockIcon: {
     width: 36,
     height: 36,
-    borderRadius: 12,
+    borderRadius: 8,
     backgroundColor: CLAY.indigo,
     alignItems: 'center',
     justifyContent: 'center',
@@ -204,9 +222,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 10,
-    paddingVertical: 10,
-    borderRadius: 24,
+    paddingHorizontal: 8,
+    paddingVertical: 8,
+    borderRadius: 16,
+    backgroundColor: CLAY.surface,
+    borderWidth: 1,
+    borderColor: CLAY.border,
   },
   tabSlot: {
     flex: 1,
@@ -219,24 +240,20 @@ const styles = StyleSheet.create({
     minWidth: 64,
   },
   iconWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: 9999,
+    width: 32,
+    height: 32,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'transparent',
   },
   iconWrapActive: {
-    backgroundColor: CLAY.emeraldLight,
+    backgroundColor: CLAY.surfacePressed,
   },
   label: {
     textAlign: 'center',
     fontFamily: FontFamily.body,
     fontSize: 12,
-    fontWeight: '600',
-  },
-  labelActive: {
-    fontWeight: '700',
+    fontWeight: '500',
   },
 });
-

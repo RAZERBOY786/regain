@@ -43,7 +43,7 @@ export default function DetoxScreen() {
   const maxMinutes = 60;
 
   return (
-    <Screen glow="mint" glowSize={280} glowTop={-70}>
+    <Screen>
       <View style={styles.header}>
         <View style={styles.headerTitles}>
           <ThemedText variant="labelSm" color={Palette.onSurfaceVariant}>

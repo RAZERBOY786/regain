@@ -58,7 +58,6 @@ export type Phase = 'Focus' | 'Short Break' | 'Long Break';
 export type ThemeName = 'Obsidian' | 'Mint' | 'Crimson';
 export type FrictionId = 'currency' | 'breathing' | 'math';
 export type TriggerKey = 'habit' | 'boredom' | 'stuck' | 'stress';
-export type GlowTone = 'violet' | 'mint' | 'crimson';
 
 export const TRIGGER_LABELS: Record<TriggerKey, string> = {
   habit: 'Pure habit',
@@ -622,7 +621,6 @@ export type Accent = {
   primaryLight: string;
   primaryContainer: string;
   onPrimaryContainer: string;
-  glow: GlowTone;
 };
 
 export const THEME_ACCENTS: Record<ThemeName, Accent> = {
@@ -631,21 +629,18 @@ export const THEME_ACCENTS: Record<ThemeName, Accent> = {
     primaryLight: '#4A6741', // Olive container
     primaryContainer: '#CAECBC', // Primary-soft sage
     onPrimaryContainer: '#1C3716', // Deep olive
-    glow: 'violet',
   },
   Mint: {
     primary: '#4A6741', // Deep sage
     primaryLight: '#6B8C5E', // Sage highlight
     primaryContainer: '#CAECBC', // Primary-soft sage
     onPrimaryContainer: '#1C3716', // Deep olive
-    glow: 'mint',
   },
   Crimson: {
     primary: '#6B5C42', // Warm stone
     primaryLight: '#8A7658', // Warm stone highlight
     primaryContainer: '#F5E0BE', // Warm stone container
     onPrimaryContainer: '#3B2F18', // Deep warm brown
-    glow: 'crimson',
   },
 };
 

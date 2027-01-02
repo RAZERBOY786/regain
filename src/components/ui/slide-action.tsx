@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LayoutChangeEvent, Pressable, StyleSheet, Text } from 'react-native';
+import { LayoutChangeEvent, Pressable, StyleSheet } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Extrapolation,
@@ -7,10 +7,10 @@ import Animated, {
   runOnJS,
   useAnimatedStyle,
   useSharedValue,
-  withSpring,
   withTiming,
 } from 'react-native-reanimated';
 
+import { Icon } from '@/components/ui/icon';
 import { CLAY } from '@/theme/clay';
 import { FontFamily } from '@/constants/design';
 
@@ -20,8 +20,9 @@ type Props = {
   color?: string;
 };
 
-const THUMB = 52;
-const PAD = 5;
+const THUMB = 44;
+const PAD = 4;
+const DURATION = 140;
 
 export function SlideAction({ label, onConfirm, color = CLAY.emerald }: Props) {
   const [width, setWidth] = useState(0);
@@ -35,7 +36,7 @@ export function SlideAction({ label, onConfirm, color = CLAY.emerald }: Props) {
     onConfirm();
     setTimeout(() => {
       setDone(false);
-      x.value = withSpring(0, { damping: 18, stiffness: 180 });
+      x.value = withTiming(0, { duration: DURATION });
     }, 900);
   };
 
@@ -49,10 +50,10 @@ export function SlideAction({ label, onConfirm, color = CLAY.emerald }: Props) {
     .onEnd(() => {
       if (maxX <= 0) return;
       if (x.value > maxX * 0.78) {
-        x.value = withTiming(maxX, { duration: 120 });
+        x.value = withTiming(maxX, { duration: DURATION });
         runOnJS(finish)();
       } else {
-        x.value = withSpring(0, { damping: 18, stiffness: 180 });
+        x.value = withTiming(0, { duration: DURATION });
       }
     });
 
@@ -73,19 +74,24 @@ export function SlideAction({ label, onConfirm, color = CLAY.emerald }: Props) {
   const handlePress = () => {
     if (done) return;
     // eslint-disable-next-line react-hooks/immutability -- Reanimated SharedValue API
-    x.value = withTiming(maxX, { duration: 160 });
+    x.value = withTiming(maxX, { duration: DURATION });
     finish();
   };
 
   return (
-    <Pressable style={[styles.track, { borderColor: color }]} onLayout={onLayout} onPress={handlePress} accessibilityRole="button" accessibilityLabel={label}>
-      <Animated.View style={[styles.fill, { backgroundColor: color }, fillStyle]} />
+    <Pressable
+      style={styles.track}
+      onLayout={onLayout}
+      onPress={handlePress}
+      accessibilityRole="button"
+      accessibilityLabel={label}>
+      <Animated.View style={[styles.fill, fillStyle]} />
       <Animated.Text style={[styles.label, labelStyle]} numberOfLines={1}>
-        {done ? 'Starting…' : label}
+        {done ? 'Opening timer' : label}
       </Animated.Text>
       <GestureDetector gesture={pan}>
         <Animated.View style={[styles.thumb, { backgroundColor: color }, thumbStyle]}>
-          <Text style={styles.arrow}>{done ? '✓' : '›'}</Text>
+          <Icon name="chevronRight" size={20} color={CLAY.onPrimary} />
         </Animated.View>
       </GestureDetector>
     </Pressable>
@@ -95,9 +101,10 @@ export function SlideAction({ label, onConfirm, color = CLAY.emerald }: Props) {
 const styles = StyleSheet.create({
   track: {
     height: THUMB + PAD * 2,
-    borderRadius: 16,
-    backgroundColor: '#F4F4EE',
+    borderRadius: 12,
+    backgroundColor: CLAY.surfacePressed,
     borderWidth: 1,
+    borderColor: CLAY.border,
     justifyContent: 'center',
     overflow: 'hidden',
   },
@@ -106,36 +113,25 @@ const styles = StyleSheet.create({
     left: 0,
     top: 0,
     bottom: 0,
-    borderRadius: 14,
-    opacity: 0.18,
+    backgroundColor: 'rgba(51, 79, 43, 0.10)',
   },
   label: {
     position: 'absolute',
-    left: THUMB + 18,
+    left: THUMB + 16,
     right: 16,
     textAlign: 'center',
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: CLAY.text,
-    letterSpacing: 0.2,
-    fontFamily: FontFamily.display,
+    fontFamily: FontFamily.body,
   },
   thumb: {
     position: 'absolute',
     left: PAD,
     width: THUMB,
     height: THUMB,
-    borderRadius: 13,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  arrow: {
-    color: '#FFFFFF',
-    fontSize: 26,
-    fontWeight: '700',
-    marginTop: -2,
-  },
 });
-
-
-

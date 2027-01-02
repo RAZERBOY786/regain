@@ -1,8 +1,6 @@
-import { Image } from 'expo-image';
 import { useEffect, useState } from 'react';
 import {
   Animated,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -13,17 +11,9 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
-import Reanimated, {
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withSpring,
-  withTiming,
-} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Glass, Palette, Radius, Space, Type, type TypeVariant } from '@/constants/design';
+import { Palette, Radius, Space, Type, type TypeVariant } from '@/constants/design';
 import { CLAY } from '@/theme/clay';
 import { useAccent } from '@/store/app-store';
 
@@ -58,167 +48,11 @@ export function ThemedText({
 }
 
 /* -------------------------------------------------------------------------- */
-/* Ambient glow                                                                 */
-/* -------------------------------------------------------------------------- */
-
-export type GlowTone = 'violet' | 'mint' | 'crimson';
-
-const GlowSources = {
-  violet: require('@/assets/images/glow-violet.png'),
-  mint: require('@/assets/images/glow-mint.png'),
-  crimson: require('@/assets/images/glow-crimson.png'),
-};
-
-const GlowTints: Record<GlowTone, string> = {
-  violet: CLAY.apricot,
-  mint: CLAY.berry,
-  crimson: CLAY.berry,
-};
-
-export function Glow({
-  tone = 'violet',
-  size = 288,
-  top = 0,
-  opacity = 1,
-}: {
-  tone?: GlowTone;
-  size?: number;
-  top?: number;
-  opacity?: number;
-}) {
-  return (
-    <Image
-      source={GlowSources[tone]}
-      tintColor={GlowTints[tone]}
-      contentFit="contain"
-      pointerEvents="none"
-      style={{
-        position: 'absolute',
-        top,
-        width: size,
-        height: size,
-        alignSelf: 'center',
-        opacity,
-      }}
-    />
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Press feedback                                                               */
-/* -------------------------------------------------------------------------- */
-
-const AnimatedPressable = Reanimated.createAnimatedComponent(Pressable);
-
-export function PressableScale({
-  children,
-  onPress,
-  onPressIn,
-  onPressOut,
-  style,
-  disabled,
-  scaleTo = 0.97,
-  accessibilityRole,
-  accessibilityLabel,
-  accessibilityState,
-  hitSlop,
-}: {
-  children: React.ReactNode;
-  onPress?: PressableProps['onPress'];
-  onPressIn?: PressableProps['onPressIn'];
-  onPressOut?: PressableProps['onPressOut'];
-  style?: StyleProp<ViewStyle>;
-  disabled?: boolean;
-  scaleTo?: number;
-  accessibilityRole?: PressableProps['accessibilityRole'];
-  accessibilityLabel?: string;
-  accessibilityState?: PressableProps['accessibilityState'];
-  hitSlop?: PressableProps['hitSlop'];
-}) {
-  const scale = useSharedValue(1);
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
-  }));
-
-  return (
-    <AnimatedPressable
-      accessibilityRole={accessibilityRole}
-      accessibilityLabel={accessibilityLabel}
-      accessibilityState={accessibilityState}
-      hitSlop={hitSlop}
-      disabled={disabled}
-      onPress={onPress}
-      onPressIn={(e) => {
-        // eslint-disable-next-line react-hooks/immutability -- Reanimated SharedValue is intentionally mutable
-        scale.value = withSpring(scaleTo, { damping: 18, stiffness: 320, mass: 0.7 });
-        onPressIn?.(e);
-      }}
-      onPressOut={(e) => {
-        // eslint-disable-next-line react-hooks/immutability -- Reanimated SharedValue is intentionally mutable
-        scale.value = withSpring(1, { damping: 16, stiffness: 260, mass: 0.7 });
-        onPressOut?.(e);
-      }}
-      style={[style, animatedStyle]}>
-      {children}
-    </AnimatedPressable>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Live status dot                                                              */
-/* -------------------------------------------------------------------------- */
-
-export function PulseDot({ color, size = 10 }: { color: string; size?: number }) {
-  const pulse = useSharedValue(0.6);
-
-  useEffect(() => {
-    pulse.value = withRepeat(
-      withTiming(1, { duration: 1400, easing: Easing.inOut(Easing.ease) }),
-      -1,
-      true,
-    );
-  }, [pulse]);
-
-  const ringStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: 1 + pulse.value * 1.1 }],
-    opacity: 0.35 * (1 - pulse.value),
-  }));
-
-  return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <Reanimated.View
-        style={[
-          {
-            position: 'absolute',
-            width: size,
-            height: size,
-            borderRadius: size / 2,
-            backgroundColor: color,
-          },
-          ringStyle,
-        ]}
-      />
-      <View
-        style={{
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          backgroundColor: color,
-        }}
-      />
-    </View>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
 /* Screen shell                                                                 */
 /* -------------------------------------------------------------------------- */
 
 type ScreenProps = {
   children: React.ReactNode;
-  glow?: GlowTone;
-  glowSize?: number;
-  glowTop?: number;
   /** Adds bottom clearance for the shared bottom navigation bar. */
   withBottomNav?: boolean;
   scroll?: boolean;
@@ -228,32 +62,22 @@ type ScreenProps = {
 
 export function Screen({
   children,
-  glow,
-  glowSize = 288,
-  glowTop = 0,
   withBottomNav = true,
   scroll = true,
   contentStyle,
   style,
 }: ScreenProps) {
   const insets = useSafeAreaInsets();
-  const accent = useAccent();
-  const glowTone = glow ?? accent.glow;
   const verticalPadding = {
-    paddingTop: insets.top + Space.xl,
+    paddingTop: insets.top + Space.lg,
     paddingBottom: withBottomNav
       ? Space.navClearance + insets.bottom
       : Space.xl + insets.bottom,
   };
-  const canvas = (
-    <View style={styles.canvas}>
-      {children}
-    </View>
-  );
+  const canvas = <View style={styles.canvas}>{children}</View>;
 
   return (
     <View style={[styles.root, style]}>
-      {glowTone ? <Glow tone={glowTone} size={glowSize} top={glowTop} /> : null}
       {scroll ? (
         <ScrollView
           style={styles.scroll}
@@ -285,14 +109,8 @@ export function Card({
   style?: StyleProp<ViewStyle>;
   highlighted?: boolean;
 }) {
-  const accent = useAccent();
   return (
-    <View
-      style={[
-        styles.card,
-        highlighted && { borderColor: accent.primary },
-        style,
-      ]}>
+    <View style={[styles.card, highlighted && styles.cardHighlighted, style]}>
       {children}
     </View>
   );
@@ -300,27 +118,11 @@ export function Card({
 
 export type PillTone = 'default' | 'mint' | 'violet' | 'crimson';
 
-const PillToneStyles: Record<PillTone, { bg: string; border: string; text: string }> = {
-  default: {
-    bg: Glass.card,
-    border: Palette.outlineVariant,
-    text: Palette.onSurface,
-  },
-  mint: {
-    bg: Palette.secondaryContainer,
-    border: Palette.secondary,
-    text: Palette.onSecondaryContainer,
-  },
-  violet: {
-    bg: Palette.primaryContainer,
-    border: Palette.primary,
-    text: Palette.onPrimaryContainer,
-  },
-  crimson: {
-    bg: Palette.errorContainer,
-    border: Palette.error,
-    text: Palette.onErrorContainer,
-  },
+const PillToneStyles: Record<PillTone, { bg: string; text: string }> = {
+  default: { bg: CLAY.surfacePressed, text: CLAY.text },
+  mint: { bg: Palette.primaryContainer, text: Palette.onPrimaryContainer },
+  violet: { bg: Palette.primaryContainer, text: Palette.onPrimaryContainer },
+  crimson: { bg: Palette.errorContainer, text: Palette.onErrorContainer },
 };
 
 export function Pill({
@@ -338,18 +140,9 @@ export function Pill({
   style?: StyleProp<ViewStyle>;
   textVariant?: TypeVariant;
 }) {
-  const accent = useAccent();
-  const t = PillToneStyles[tone];
-  const colors =
-    tone === 'violet'
-      ? {
-          bg: accent.primaryContainer,
-          border: accent.primary,
-          text: accent.onPrimaryContainer,
-        }
-      : t;
+  const colors = PillToneStyles[tone];
   return (
-    <View style={[styles.pill, { backgroundColor: colors.bg, borderColor: colors.border }, style]}>
+    <View style={[styles.pill, { backgroundColor: colors.bg }, style]}>
       {icon ? <Icon name={icon} size={16} color={iconColor ?? colors.text} /> : null}
       <ThemedText variant={textVariant} color={colors.text}>
         {children}
@@ -365,22 +158,23 @@ export function Pill({
 export function Toggle({
   value,
   onValueChange,
-  tone = 'mint',
   small = false,
   accessibilityLabel,
 }: {
   value: boolean;
   onValueChange: (value: boolean) => void;
+  /** Kept for call-site compatibility; all chrome toggles use one accent. */
   tone?: 'mint' | 'violet' | 'error';
   small?: boolean;
   accessibilityLabel?: string;
 }) {
   const [anim] = useState(() => new Animated.Value(value ? 1 : 0));
+  const accent = useAccent();
 
   useEffect(() => {
     Animated.timing(anim, {
       toValue: value ? 1 : 0,
-      duration: 120,
+      duration: 140,
       useNativeDriver: true,
     }).start();
   }, [anim, value]);
@@ -389,25 +183,9 @@ export function Toggle({
   const trackHeight = small ? 20 : 24;
   const travel = small ? 16 : 20;
 
-  const accent = useAccent();
-  const onTrack = {
-    mint: Palette.secondary,
-    violet: accent.primary,
-    error: Palette.error,
-  }[tone];
-  const onThumb = {
-    mint: Palette.onSecondary,
-    violet: Palette.onPrimary,
-    error: Palette.onError,
-  }[tone];
-
   const translateX = anim.interpolate({
     inputRange: [0, 1],
     outputRange: [0, travel],
-  });
-  const thumbColor = anim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [Palette.onSurfaceVariant, onThumb],
   });
 
   return (
@@ -421,15 +199,13 @@ export function Toggle({
         {
           width: trackWidth,
           height: trackHeight,
-          backgroundColor: value ? onTrack : '#D7E2CF',
-          borderColor: value ? onTrack : '#A8AEA2',
+          backgroundColor: value ? accent.primary : '#E4E6DE',
         },
       ]}>
       <Animated.View
         style={[
           styles.toggleThumb,
           {
-            backgroundColor: thumbColor,
             transform: [{ translateX }],
           },
         ]}
@@ -452,14 +228,14 @@ const ButtonStyles: Record<
   mint: { bg: Palette.secondary, border: Palette.secondary, text: Palette.onSecondary },
   destructive: {
     bg: Palette.errorContainer,
-    border: Palette.error,
+    border: 'transparent',
     text: Palette.onErrorContainer,
   },
-  tertiary: { bg: 'transparent', border: 'transparent', text: Palette.onSurfaceVariant },
+  tertiary: { bg: 'transparent', border: 'transparent', text: CLAY.textMuted },
   locked: {
-    bg: Palette.surfaceHigh,
-    border: Palette.outlineVariant,
-    text: Palette.onSurfaceVariant,
+    bg: CLAY.surfacePressed,
+    border: CLAY.border,
+    text: CLAY.textMuted,
   },
 };
 
@@ -492,7 +268,6 @@ export function Button({
     variant === 'primary'
       ? { ...s, bg: accent.primary, border: accent.primary }
       : s;
-  const isTertiary = variant === 'tertiary';
   return (
     <Pressable
       accessibilityRole="button"
@@ -506,19 +281,13 @@ export function Button({
         styles.button,
         {
           backgroundColor: colors.bg,
-          borderBottomColor: isTertiary ? 'rgba(190,110,120,0.36)' : 'rgba(0,0,0,0.18)',
-          borderRightColor: isTertiary ? 'rgba(190,110,120,0.22)' : 'rgba(0,0,0,0.10)',
-          borderTopColor: isTertiary ? '#FFFFFF' : 'rgba(255,255,255,0.45)',
-          borderLeftColor: isTertiary ? '#FFFFFF' : 'rgba(255,255,255,0.30)',
-          paddingVertical: isTertiary ? Space.sm : Space.lg,
-          paddingHorizontal: isTertiary ? Space.xl : Space.xl,
+          borderColor: colors.border,
           opacity: disabled ? 0.5 : pressed ? 0.88 : 1,
-          transform: pressed && !disabled && !isTertiary ? [{ scale: 0.98 }] : [],
         },
         style,
       ]}>
-      {icon ? <Icon name={icon} size={20} color={colors.text} /> : null}
-      <ThemedText variant={isTertiary ? 'labelMd' : 'labelLg'} color={colors.text}>
+      {icon ? <Icon name={icon} size={18} color={colors.text} /> : null}
+      <ThemedText variant="labelLg" color={colors.text}>
         {label}
       </ThemedText>
     </Pressable>
@@ -543,7 +312,7 @@ export function SectionHeading({
       <View style={styles.sectionHeadingText}>
         <ThemedText variant="titleLg">{title}</ThemedText>
         {subtitle ? (
-          <ThemedText variant="bodySm" color={Palette.onSurfaceVariant}>
+          <ThemedText variant="bodySm" color={CLAY.textMuted}>
             {subtitle}
           </ThemedText>
         ) : null}
@@ -575,15 +344,13 @@ export function Segmented<T extends string>({
             style={[
               styles.segmentItem,
               {
-                backgroundColor: selected
-                  ? Palette.secondaryContainer
-                  : Palette.surfaceHigh,
-                borderColor: selected ? Palette.onSecondaryContainer : Palette.outlineVariant,
+                backgroundColor: selected ? CLAY.surface : 'transparent',
+                borderColor: selected ? CLAY.border : 'transparent',
               },
             ]}>
             <ThemedText
               variant="labelMd"
-              color={selected ? Palette.onSecondaryContainer : Palette.onSurfaceVariant}>
+              color={selected ? CLAY.text : CLAY.textMuted}>
               {option}
             </ThemedText>
           </Pressable>
@@ -597,30 +364,31 @@ export function SettingRow({
   label,
   subtitle,
   icon,
-  iconColor,
   value,
   onValueChange,
-  tone = 'violet',
   right,
 }: {
   label: string;
   subtitle?: string;
   icon?: IconName;
+  /** Kept for call-site compatibility. */
   iconColor?: string;
+  /** Kept for call-site compatibility. */
+  tone?: 'mint' | 'violet' | 'error';
   value?: boolean;
   onValueChange?: (value: boolean) => void;
-  tone?: 'mint' | 'violet' | 'error';
   right?: React.ReactNode;
 }) {
-  const accent = useAccent();
   return (
     <View style={styles.settingRow}>
       <View style={styles.settingLeft}>
-        {icon ? <Icon name={icon} size={20} color={iconColor ?? accent.primary} /> : null}
+        <View style={styles.settingIconBox}>
+          {icon ? <Icon name={icon} size={18} color={CLAY.textMuted} /> : null}
+        </View>
         <View style={styles.settingText}>
           <ThemedText variant="bodyMd">{label}</ThemedText>
           {subtitle ? (
-            <ThemedText variant="bodySm" color={Palette.onSurfaceVariant}>
+            <ThemedText variant="bodySm" color={CLAY.textMuted} numberOfLines={2}>
               {subtitle}
             </ThemedText>
           ) : null}
@@ -631,7 +399,6 @@ export function SettingRow({
           <Toggle
             value={value}
             onValueChange={onValueChange}
-            tone={tone}
             accessibilityLabel={label}
           />
         ) : null)}
@@ -643,46 +410,29 @@ export function ActionTile({
   icon,
   title,
   subtitle,
-  badge,
   onPress,
-  tone = 'default',
 }: {
   icon: IconName;
   title: string;
   subtitle?: string;
+  /** Kept for call-site compatibility; decorative badges are not rendered. */
   badge?: string;
   onPress: () => void;
   tone?: PillTone;
 }) {
-  const theme = useAccent();
-  const accent = {
-    default: theme.primary,
-    mint: Palette.primary,
-    violet: theme.onPrimaryContainer,
-    crimson: Palette.error,
-  }[tone];
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
       style={({ pressed }) => [
         styles.actionTile,
-        { opacity: pressed ? 0.88 : 1 },
+        { backgroundColor: pressed ? CLAY.surfacePressed : CLAY.surface },
       ]}>
-      <View style={styles.actionTileTop}>
-        <Icon name={icon} size={22} color={accent} />
-        {badge ? (
-          <View style={[styles.actionBadge, { backgroundColor: theme.primaryContainer }]}>
-            <ThemedText variant="labelSm" color={theme.onPrimaryContainer}>
-              {badge}
-            </ThemedText>
-          </View>
-        ) : null}
-      </View>
+      <Icon name={icon} size={18} color={CLAY.textMuted} />
       <View style={styles.actionTileBottom}>
         <ThemedText variant="titleMd">{title}</ThemedText>
         {subtitle ? (
-          <ThemedText variant="bodySm" color={Palette.onSurfaceVariant}>
+          <ThemedText variant="bodySm" color={CLAY.textMuted} numberOfLines={2}>
             {subtitle}
           </ThemedText>
         ) : null}
@@ -721,94 +471,13 @@ export function ProgressBar({
 }
 
 /* -------------------------------------------------------------------------- */
-/* Radial progress ring (violet gradient, drawn with pure RN views)             */
-/* -------------------------------------------------------------------------- */
-
-function lerpColor(from: string, to: string, t: number): string {
-  const a = parseInt(from.slice(1), 16);
-  const b = parseInt(to.slice(1), 16);
-  const r = Math.round(((a >> 16) & 255) + (((b >> 16) & 255) - ((a >> 16) & 255)) * t);
-  const g = Math.round(((a >> 8) & 255) + (((b >> 8) & 255) - ((a >> 8) & 255)) * t);
-  const bl = Math.round((a & 255) + ((b & 255) - (a & 255)) * t);
-  return `rgb(${r}, ${g}, ${bl})`;
-}
-
-export function RadialProgress({
-  size = 176,
-  stroke = 10,
-  progress = 0.8,
-  children,
-}: {
-  size?: number;
-  stroke?: number;
-  progress?: number;
-  children?: React.ReactNode;
-}) {
-  const accent = useAccent();
-  const segments = 90;
-  const radius = size / 2 - stroke / 2;
-  const center = size / 2;
-  const segWidth = (2 * Math.PI * radius) / segments + 1.2;
-  const filled = Math.round(Math.max(0, Math.min(1, progress)) * segments);
-  const items = Array.from({ length: segments }, (_, i) => {
-    const angle = (i * 360) / segments;
-    const isFilled = i < filled;
-    const color = isFilled
-      ? lerpColor(accent.primary, accent.primaryLight, i / Math.max(1, segments - 1))
-      : Palette.surfaceHighest;
-    return (
-      <View
-        key={i}
-        style={{
-          position: 'absolute',
-          left: center - segWidth / 2,
-          top: center - stroke / 2,
-          width: segWidth,
-          height: stroke,
-          backgroundColor: color,
-          transform: [{ rotate: `${angle}deg` }, { translateY: -radius }],
-        }}
-      />
-    );
-  });
-
-  // Round caps on the start and end of the active arc
-  const capAt = (index: number, color: string) => {
-    const angle = (index * 360) / segments;
-    return (
-      <View
-        style={{
-          position: 'absolute',
-          left: center - stroke / 2,
-          top: center - stroke / 2,
-          width: stroke,
-          height: stroke,
-          borderRadius: stroke / 2,
-          backgroundColor: color,
-          transform: [{ rotate: `${angle}deg` }, { translateY: -radius }],
-        }}
-      />
-    );
-  };
-
-  return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <View style={StyleSheet.absoluteFill}>{items}</View>
-      {filled > 0 ? capAt(0, accent.primary) : null}
-      {filled > 1 ? capAt(filled - 1, lerpColor(accent.primary, accent.primaryLight, filled / segments)) : null}
-      <View style={styles.radialContent}>{children}</View>
-    </View>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
 /* Styles                                                                       */
 /* -------------------------------------------------------------------------- */
 
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: 'transparent',
+    backgroundColor: CLAY.bg,
     overflow: 'hidden',
   },
   scroll: {
@@ -828,27 +497,22 @@ const styles = StyleSheet.create({
     gap: Space.lg,
   },
   card: {
-    backgroundColor: 'rgba(255, 255, 255, 0.76)',
-    borderRadius: 20,
+    backgroundColor: CLAY.surface,
+    borderRadius: Radius.lg,
     padding: Space.lg,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.9)',
-    shadowColor: '#1A1C19',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.06,
-    shadowRadius: 12,
-    elevation: 2,
-    ...Platform.select({ web: { backdropFilter: 'blur(14px)' } as any, default: {} }),
+    borderColor: CLAY.border,
+  },
+  cardHighlighted: {
+    backgroundColor: CLAY.surfacePressed,
   },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Space.xs,
     paddingHorizontal: Space.md,
-    paddingVertical: 6,
-    borderRadius: Radius.full,
-    borderWidth: 1,
-    borderColor: '#C3C8BD',
+    paddingVertical: Space.xs,
+    borderRadius: Radius.sm,
     alignSelf: 'flex-start',
   },
   toggleTrack: {
@@ -867,22 +531,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: Space.sm,
-    borderRadius: 14,
+    minHeight: 44,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    paddingHorizontal: Space.xl,
   },
   progressTrack: {
     width: '100%',
-    borderRadius: Radius.full,
-    backgroundColor: '#E9E8E3',
+    borderRadius: Radius.sm,
+    backgroundColor: Palette.surfaceHigh,
     overflow: 'hidden',
   },
   progressFill: {
-    borderRadius: Radius.full,
-  },
-  radialContent: {
-    position: 'absolute',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Space.xs,
+    borderRadius: Radius.sm,
   },
   sectionHeading: {
     flexDirection: 'row',
@@ -896,14 +557,17 @@ const styles = StyleSheet.create({
   },
   segmented: {
     flexDirection: 'row',
-    gap: Space.sm,
+    gap: Space.xs,
     width: '100%',
+    backgroundColor: CLAY.surfacePressed,
+    borderRadius: Radius.md,
+    padding: Space.xs,
   },
   segmentItem: {
     flex: 1,
     paddingVertical: Space.sm,
     paddingHorizontal: Space.md,
-    borderRadius: Radius.full,
+    borderRadius: Radius.sm,
     borderWidth: 1,
     alignItems: 'center',
   },
@@ -912,13 +576,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: Space.md,
-    minHeight: 28,
+    minHeight: 44,
   },
   settingLeft: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Space.md,
+  },
+  settingIconBox: {
+    width: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   settingText: {
     flex: 1,
@@ -928,36 +597,14 @@ const styles = StyleSheet.create({
     width: '48%',
     flexGrow: 1,
     minHeight: 112,
-    backgroundColor: Glass.card,
     borderWidth: 1,
-    borderColor: Palette.outlineVariant,
-    borderRadius: Radius.lg,
+    borderColor: CLAY.border,
+    borderRadius: Radius.md,
     padding: Space.lg,
     justifyContent: 'space-between',
     gap: Space.md,
-  },
-  actionTileTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: Space.sm,
-  },
-  actionBadge: {
-    backgroundColor: Palette.primaryContainer,
-    paddingHorizontal: Space.sm,
-    paddingVertical: Space.xs,
-    borderRadius: Radius.full,
   },
   actionTileBottom: {
     gap: Space.xs,
   },
 });
-
-
-
-
-
-
-
-
-

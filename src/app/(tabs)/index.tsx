@@ -4,6 +4,7 @@ import { Alert, AppState, Platform, Pressable, ScrollView, StyleSheet, Text, Vie
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ClayButton, ClayCard, ClayToggleRow } from '@/components/ClayUI';
+import { Icon } from '@/components/ui/icon';
 import { SlideAction } from '@/components/ui/slide-action';
 import { CLAY } from '@/theme/clay';
 import { FontFamily } from '@/constants/design';
@@ -16,9 +17,40 @@ import { useNotificationAccess } from '@/utils/use-notification-access';
 function StatPill({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.statPill}>
-      <Text style={styles.statPillValue}>{value}</Text>
       <Text style={styles.statPillLabel}>{label}</Text>
+      <Text style={styles.statPillValue}>{value}</Text>
     </View>
+  );
+}
+
+function PickerRow({
+  title,
+  subtitle,
+  onPress,
+  accessibilityLabel,
+}: {
+  title: string;
+  subtitle: string;
+  onPress: () => void;
+  accessibilityLabel: string;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.pickAppsRow,
+        { backgroundColor: pressed ? CLAY.surfacePressed : CLAY.surface },
+      ]}>
+      <View style={styles.pickAppsText}>
+        <Text style={styles.pickAppsTitle}>{title}</Text>
+        <Text style={styles.pickAppsSub}>{subtitle}</Text>
+      </View>
+      <View style={styles.pickAppsIcon}>
+        <Icon name="chevronRight" size={18} color={CLAY.textMuted} />
+      </View>
+    </Pressable>
   );
 }
 
@@ -119,34 +151,33 @@ export default function HomeScreen() {
   const focusActive = !!state.active?.running;
   const shieldsOn = rules.reelsTab || rules.shorts || rules.dmOnly;
   const statusLabel = engineMissing
-    ? 'NO ENGINE'
+    ? 'No engine'
     : a11yOff
-      ? 'A11Y OFF'
+      ? 'Access off'
       : focusActive
-        ? 'ACTIVE'
+        ? 'Focus active'
         : shieldsOn
-          ? 'SHIELD ON'
-          : 'READY';
+          ? 'Shield on'
+          : 'Ready';
   const statusColor =
-    engineMissing || a11yOff ? CLAY.coral : focusActive || shieldsOn ? CLAY.emerald : '#7D4E62';
+    engineMissing || a11yOff ? CLAY.coral : focusActive || shieldsOn ? CLAY.emerald : CLAY.textMuted;
   const streakLabel = state.streakDays > 0 ? `${state.streakDays} day streak` : 'No streak yet';
 
   return (
     <View style={styles.safe}>
-      <View style={[styles.heroBleed, { height: insets.top + 220 }]} />
       <ScrollView
-        contentContainerStyle={[styles.container, { paddingTop: insets.top + 10 }]}
+        contentContainerStyle={[styles.container, { paddingTop: insets.top + 16 }]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets>
         <View style={styles.header}>
-          <View>
-            <Text style={styles.eyebrow}>FOCUSSHIELD</Text>
+          <View style={styles.headerText}>
+            <Text style={styles.eyebrow}>FocusShield</Text>
             <Text style={styles.brand}>Your focus,{`\n`}protected.</Text>
             <Text style={styles.brandSub}>{streakLabel}</Text>
           </View>
-          <View style={[styles.statusPill, { backgroundColor: statusColor }]}>
-            <View style={[styles.statusDot, { backgroundColor: '#FFFFFF' }]} />
+          <View style={styles.statusPill}>
+            <View style={[styles.statusDot, { backgroundColor: statusColor }]} />
             <Text style={styles.statusPillText}>{statusLabel}</Text>
           </View>
         </View>
@@ -173,18 +204,20 @@ export default function HomeScreen() {
         <ClayCard style={styles.heroCard}>
           <View style={styles.heroTop}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.heroEyebrow}>{state.active ? 'CURRENT SESSION' : 'FOCUS ENGINE'}</Text>
+              <Text style={styles.heroEyebrow}>
+                {state.active ? 'Current session' : 'Focus engine'}
+              </Text>
               <Text style={styles.heroTitle}>
                 {state.active ? state.active.mode : 'Start a focus session'}
               </Text>
               <Text style={styles.heroSub}>
                 {state.active
                   ? `${formatClock(state.active.secondsLeft)} ${state.active.timerMode === 'Stopwatch' ? 'elapsed' : 'remaining'} · ${state.active.running ? 'running' : 'paused'}`
-                  : `${state.timerSettings.mode === 'Stopwatch' ? 'Stopwatch' : state.timerSettings.mode === 'Pomodoro' ? `${state.timerSettings.pomodoro.focusMin}/${state.timerSettings.pomodoro.shortBreakMin} Pomodoro` : `${state.timerSettings.countdownMin}m Countdown`} · set timer & blocks first`}
+                  : `${state.timerSettings.mode === 'Stopwatch' ? 'Stopwatch' : state.timerSettings.mode === 'Pomodoro' ? `${state.timerSettings.pomodoro.focusMin}/${state.timerSettings.pomodoro.shortBreakMin} Pomodoro` : `${state.timerSettings.countdownMin}m Countdown`} · set timer and blocks first`}
               </Text>
             </View>
-            <View style={[styles.heroBadge, { backgroundColor: state.active ? CLAY.indigo : CLAY.apricot }]}>
-              <Text style={[styles.heroBadgeText, { color: state.active ? '#FFFFFF' : CLAY.plum }]}>
+            <View style={styles.heroBadge}>
+              <Text style={styles.heroBadgeText}>
                 {state.active
                   ? formatClock(state.active.secondsLeft)
                   : state.timerSettings.mode === 'Stopwatch'
@@ -200,7 +233,7 @@ export default function HomeScreen() {
             <Text style={styles.receiptValue}>
               {state.active ? state.active.mode : state.timerSettings.mode}
             </Text>
-            <Text style={styles.receiptDot}>•</Text>
+            <Text style={styles.receiptDot}>·</Text>
             <Text style={styles.receiptLabel}>Timer</Text>
             <Text style={styles.receiptValue}>
               {state.active
@@ -217,14 +250,12 @@ export default function HomeScreen() {
             <View style={{ flex: 1 }}>
               {state.active ? (
                 <ClayButton
-                  label="Open Timer"
-                  color={CLAY.indigo}
+                  label="Open timer"
                   onPress={() => router.push('/focus-timer')}
                 />
               ) : (
                 <SlideAction
                   label="Slide to start focus"
-                  color={CLAY.emerald}
                   onConfirm={() => router.push('/focus-timer')}
                 />
               )}
@@ -280,10 +311,9 @@ export default function HomeScreen() {
           <ClayToggleRow
             compact
             flat
-            label="DM-Only Mode"
+            label="DM-only mode"
             subtitle={rules.dmOnly ? 'DMs only' : 'Off'}
             active={rules.dmOnly}
-            accentColor={CLAY.indigo}
             onToggle={() =>
               guardRuleDisable('DM-Only Mode', rules.dmOnly, strictLock, () => {
                 setRules((prev) => ({ ...prev, dmOnly: !prev.dmOnly }));
@@ -297,30 +327,27 @@ export default function HomeScreen() {
           <ClayToggleRow
             compact
             flat
-            label="Strict Lock"
+            label="Strict lock"
             subtitle={strictLock ? 'On' : 'Off'}
             active={strictLock}
-            accentColor={CLAY.coral}
             onToggle={() => setStrictLock((v) => !v)}
           />
           <View style={styles.groupDivider} />
           <ClayToggleRow
             compact
             flat
-            label="Lock Session"
+            label="Lock session"
             subtitle={protection.lockSession ? 'On' : 'Off'}
             active={protection.lockSession}
-            accentColor={CLAY.coral}
             onToggle={() => setProtection((prev) => ({ ...prev, lockSession: !prev.lockSession }))}
           />
           <View style={styles.groupDivider} />
           <ClayToggleRow
             compact
             flat
-            label="Block Apps in Focus"
+            label="Block apps in focus"
             subtitle={focusAppShield ? 'On' : 'Off'}
             active={focusAppShield}
-            accentColor={CLAY.emerald}
             onToggle={() =>
               guardRuleDisable(
                 'Block Apps in Focus',
@@ -332,64 +359,53 @@ export default function HomeScreen() {
             }
           />
         </ClayCard>
-        <Pressable
-          accessibilityRole="button"
+        <PickerRow
           accessibilityLabel="Choose any apps or games to block"
+          title="Choose any app or game"
+          subtitle={
+            customApps.length === 0
+              ? 'Pick installed apps to block in focus or all day'
+              : `${customApps.length} selected - focus only or all day`
+          }
           onPress={() => router.push('/app-picker')}
-          style={({ pressed }) => [
-            styles.pickAppsRow,
-            { opacity: pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] },
-          ]}>
-          <View style={{ flex: 1, paddingRight: 12 }}>
-            <Text style={styles.pickAppsTitle}>Choose Any App or Game</Text>
-            <Text style={styles.pickAppsSub}>
-              {customApps.length === 0
-                ? 'Pick installed apps & games to block in focus or 24/7'
-                : `${customApps.length} custom app(s) selected — focus-only or all day`}
-            </Text>
-          </View>
-          <Text style={styles.pickAppsChevron}>Choose ›</Text>
-        </Pressable>
+        />
         <ClayToggleRow
-          label="Prevent Uninstall"
+          label="Prevent uninstall"
           subtitle={
             deviceAdminActive
-              ? 'Android Device Admin is active (blocks uninstall)'
+              ? 'Android Device Admin is active'
               : protection.preventUninstall
-                ? 'Requested — approve Device Admin in Android prompt'
+                ? 'Approve Device Admin in the Android prompt'
                 : 'Require Device Admin deactivation before uninstall'
           }
           active={protection.preventUninstall}
-          accentColor={CLAY.coral}
           onToggle={() => togglePreventUninstall(!protection.preventUninstall)}
         />
 
-        <Text style={styles.sectionTitle}>Notification Blocker</Text>
+        <Text style={styles.sectionTitle}>Notification blocker</Text>
         {!notifAccess ? (
           <View style={styles.notifPermCard}>
-            <Text style={styles.notifPermTitle}>Notification Access permission needed</Text>
+            <Text style={styles.notifPermTitle}>Notification access needed</Text>
             <Text style={styles.notifPermSub}>
               Android requires Notification Access before FocusShield can block app notifications.
               Once you allow FocusShield in Settings, this section activates automatically.
             </Text>
             <ClayButton
-              label="Enable Notification Access"
-              color={CLAY.indigo}
+              label="Enable notification access"
               onPress={openNotifAccessSettings}
             />
           </View>
         ) : null}
         <ClayToggleRow
-          label="Block Notifications"
+          label="Block notifications"
           subtitle={
             !notifAccess
-              ? 'Permission needed — tap to open Android Notification Access settings'
+              ? 'Tap to open Android Notification Access settings'
               : notifBlockEnabled
-                ? `On — cancelling notifications for ${notifApps.length} chosen app(s)`
-                : 'Off — app notifications are not blocked'
+                ? `On - silencing ${notifApps.length} chosen app${notifApps.length === 1 ? '' : 's'}`
+                : 'Off - app notifications are allowed'
           }
           active={notifBlockEnabled && notifAccess}
-          accentColor={CLAY.indigo}
           onToggle={() => {
             if (!notifAccess) {
               openNotifAccessSettings();
@@ -405,7 +421,7 @@ export default function HomeScreen() {
           }}
         />
         <View style={styles.quickNotifWrap}>
-          <Text style={styles.quickNotifLabel}>Quick silence in focus sessions:</Text>
+          <Text style={styles.quickNotifLabel}>Quick silence in focus sessions</Text>
           <View style={styles.quickChipRow}>
             {(
               [
@@ -425,10 +441,14 @@ export default function HomeScreen() {
                     styles.quickChip,
                     {
                       backgroundColor: active ? CLAY.indigo : CLAY.surface,
-                      borderColor: active ? CLAY.indigo : CLAY.almondDeep,
+                      borderColor: active ? CLAY.indigo : CLAY.border,
                     },
                   ]}>
-                  <Text style={[styles.quickChipText, { color: active ? '#FFFFFF' : CLAY.text }]}>
+                  <Text
+                    style={[
+                      styles.quickChipText,
+                      { color: active ? '#FFFFFF' : CLAY.text },
+                    ]}>
                     {label}
                   </Text>
                 </Pressable>
@@ -436,61 +456,251 @@ export default function HomeScreen() {
             })}
           </View>
         </View>
-        <Pressable
-          accessibilityRole="button"
+        <PickerRow
           accessibilityLabel="Choose app notifications to block"
+          title="Choose app notifications"
+          subtitle={
+            notifApps.length === 0
+              ? 'Pick apps to silence in focus or all day'
+              : `${notifApps.length} selected - ${notifApps.filter((a) => a.mode === 'focus').length} in focus, ${notifApps.filter((a) => a.mode === 'always').length} all day`
+          }
           onPress={() => router.push('/notif-picker')}
-          style={({ pressed }) => [
-            styles.pickAppsRow,
-            { opacity: pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] },
-          ]}>
-          <View style={{ flex: 1, paddingRight: 12 }}>
-            <Text style={styles.pickAppsTitle}>Choose App Notifications</Text>
-            <Text style={styles.pickAppsSub}>
-              {notifApps.length === 0
-                ? 'Pick any app to silence In Focus or Always (24/7)'
-                : `${notifApps.length} app(s): ${notifApps.filter((a) => a.mode === 'focus').length} in focus, ${notifApps.filter((a) => a.mode === 'always').length} all day`}
-            </Text>
-          </View>
-          <Text style={styles.pickAppsChevron}>Choose ›</Text>
-        </Pressable>
+        />
 
-        <View style={{ height: 28 }} />
+        <View style={{ height: 24 }} />
       </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: CLAY.bg },
+  container: { paddingHorizontal: 16, paddingBottom: 152 },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 12,
+    marginBottom: 24,
+  },
+  headerText: {
+    flex: 1,
+    gap: 4,
+  },
+  eyebrow: {
+    fontSize: 12,
+    fontWeight: '400',
+    color: CLAY.textMuted,
+    fontFamily: FontFamily.body,
+  },
+  brand: {
+    fontSize: 32,
+    fontWeight: '600',
+    color: CLAY.text,
+    letterSpacing: -0.5,
+    lineHeight: 38,
+    fontFamily: FontFamily.display,
+  },
+  brandSub: {
+    fontSize: 13,
+    color: CLAY.textMuted,
+    marginTop: 4,
+    fontFamily: FontFamily.body,
+  },
+  statusPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
+    backgroundColor: CLAY.surface,
+    borderWidth: 1,
+    borderColor: CLAY.border,
+  },
+  statusDot: { width: 8, height: 8, borderRadius: 4 },
+  statusPillText: {
+    color: CLAY.text,
+    fontSize: 12,
+    fontWeight: '500',
+    fontFamily: FontFamily.body,
+  },
+  banner: {
+    backgroundColor: CLAY.surfacePressed,
+    borderRadius: 12,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: CLAY.border,
+    gap: 8,
+  },
+  bannerTitle: {
+    color: CLAY.text,
+    fontWeight: '600',
+    fontSize: 14,
+    fontFamily: FontFamily.display,
+  },
+  bannerBody: {
+    color: CLAY.textMuted,
+    fontSize: 12,
+    lineHeight: 16,
+    fontFamily: FontFamily.body,
+  },
+  heroCard: { marginBottom: 12, padding: 16, gap: 16 },
+  heroTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  heroEyebrow: {
+    fontSize: 12,
+    fontWeight: '400',
+    color: CLAY.textMuted,
+    marginBottom: 4,
+    fontFamily: FontFamily.body,
+  },
+  heroTitle: {
+    fontSize: 24,
+    fontWeight: '600',
+    color: CLAY.text,
+    lineHeight: 30,
+    fontFamily: FontFamily.display,
+  },
+  heroSub: {
+    fontSize: 13,
+    color: CLAY.textMuted,
+    marginTop: 8,
+    lineHeight: 18,
+    fontFamily: FontFamily.body,
+  },
+  heroBadge: {
+    minWidth: 64,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
+    backgroundColor: CLAY.surfacePressed,
+    borderWidth: 1,
+    borderColor: CLAY.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heroBadgeText: {
+    color: CLAY.text,
+    fontWeight: '500',
+    fontSize: 16,
+    fontFamily: FontFamily.mono,
+    fontVariant: ['tabular-nums'],
+  },
+  receiptDivider: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: CLAY.border,
+  },
+  receiptRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  receiptLabel: {
+    fontSize: 12,
+    fontWeight: '400',
+    color: CLAY.textMuted,
+    fontFamily: FontFamily.body,
+  },
+  receiptValue: {
+    fontSize: 13,
+    fontWeight: '500',
+    color: CLAY.text,
+    fontFamily: FontFamily.body,
+  },
+  receiptDot: {
+    fontSize: 12,
+    color: CLAY.textMuted,
+  },
+  heroActions: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  secondaryAction: {
+    paddingHorizontal: 16,
+    minHeight: 44,
+    justifyContent: 'center',
+    borderRadius: 12,
+    backgroundColor: CLAY.surfacePressed,
+    borderWidth: 1,
+    borderColor: CLAY.border,
+  },
+  secondaryActionText: {
+    color: CLAY.text,
+    fontWeight: '500',
+    fontSize: 14,
+    fontFamily: FontFamily.body,
+  },
+  statsRow: { flexDirection: 'row', gap: 12, marginBottom: 24 },
+  statPill: {
+    flex: 1,
+    backgroundColor: CLAY.surface,
+    borderRadius: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+    gap: 4,
+    borderWidth: 1,
+    borderColor: CLAY.border,
+  },
+  statPillValue: {
+    fontSize: 18,
+    fontWeight: '500',
+    color: CLAY.text,
+    fontFamily: FontFamily.mono,
+    fontVariant: ['tabular-nums'],
+  },
+  statPillLabel: {
+    fontSize: 12,
+    fontWeight: '400',
+    color: CLAY.textMuted,
+    fontFamily: FontFamily.body,
+  },
+  sectionTitle: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: CLAY.textMuted,
+    marginBottom: 8,
+    marginTop: 8,
+    fontFamily: FontFamily.body,
+  },
+  groupCard: {
+    paddingVertical: 8,
+    paddingHorizontal: 8,
+    marginBottom: 12,
+    gap: 0,
+  },
+  groupDivider: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: CLAY.border,
+    marginHorizontal: 4,
+  },
   notifPermCard: {
     backgroundColor: CLAY.surface,
-    borderRadius: 22,
-    padding: 18,
+    borderRadius: 12,
+    padding: 16,
     marginBottom: 12,
-    borderWidth: 1.5,
-    borderColor: CLAY.almondDeep,
+    borderWidth: 1,
+    borderColor: CLAY.border,
     gap: 8,
   },
   notifPermTitle: {
     fontSize: 15,
-    fontWeight: '800',
-    color: CLAY.coral,
+    fontWeight: '600',
+    color: CLAY.text,
+    fontFamily: FontFamily.display,
   },
   notifPermSub: {
     fontSize: 12,
+    lineHeight: 16,
     color: CLAY.textMuted,
-    lineHeight: 17,
-    marginBottom: 4,
+    fontFamily: FontFamily.body,
   },
   quickNotifWrap: {
+    marginTop: 12,
     marginBottom: 12,
   },
   quickNotifLabel: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '400',
     color: CLAY.textMuted,
     marginBottom: 8,
-    marginLeft: 4,
+    fontFamily: FontFamily.body,
   },
   quickChipRow: {
     flexDirection: 'row',
@@ -498,172 +708,48 @@ const styles = StyleSheet.create({
   },
   quickChip: {
     flex: 1,
-    paddingVertical: 11,
-    borderRadius: 16,
-    borderWidth: 1.5,
+    minHeight: 40,
+    justifyContent: 'center',
+    borderRadius: 8,
+    borderWidth: 1,
     alignItems: 'center',
   },
   quickChipText: {
     fontSize: 13,
-    fontWeight: '800',
+    fontWeight: '500',
+    fontFamily: FontFamily.body,
   },
   pickAppsRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: CLAY.surface,
-    borderRadius: 14,
-    paddingVertical: 14,
+    gap: 12,
+    borderRadius: 12,
+    paddingVertical: 12,
     paddingHorizontal: 16,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#C3C8BD',
+    borderColor: CLAY.border,
   },
-  pickAppsTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: CLAY.indigo,
+  pickAppsText: {
+    flex: 1,
+    gap: 4,
   },
-  pickAppsSub: {
-    fontSize: 12,
-    color: CLAY.textMuted,
-    marginTop: 2,
-  },
-  pickAppsChevron: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: CLAY.indigo,
-  },
-  safe: { flex: 1, backgroundColor: 'transparent' },
-  heroBleed: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: CLAY.blush,
-    borderBottomLeftRadius: 32,
-    borderBottomRightRadius: 32,
-  },
-  container: { padding: 20, paddingBottom: 180 },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    marginBottom: 20,
-    marginTop: 6,
-  },
-  eyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.4, color: CLAY.textMuted, marginBottom: 6, fontFamily: FontFamily.body },
-  brand: { fontSize: 36, fontWeight: '800', color: CLAY.plum, letterSpacing: -0.8, lineHeight: 40, fontFamily: FontFamily.display },
-  brandSub: { fontSize: 13, color: CLAY.textMuted, marginTop: 8, fontWeight: '500', fontFamily: FontFamily.body },
-  statusPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 999,
-  },
-  statusDot: { width: 7, height: 7, borderRadius: 4 },
-  statusPillText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700', letterSpacing: 0.8, fontFamily: FontFamily.body },
-  banner: {
-    backgroundColor: '#FFDAD6',
-    borderRadius: 14,
-    padding: 14,
-    marginBottom: 14,
-    borderWidth: 1,
-    borderColor: '#F2B8B5',
-  },
-  bannerTitle: { color: CLAY.plum, fontWeight: '800', fontSize: 14, fontFamily: FontFamily.display },
-  bannerBody: { color: CLAY.text, marginTop: 4, fontSize: 12, lineHeight: 17, fontFamily: FontFamily.body },
-  heroCard: { marginBottom: 16, padding: 22 },
-  heroTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 14 },
-  heroEyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2, color: CLAY.textMuted, marginBottom: 6, fontFamily: FontFamily.body },
-  heroTitle: { fontSize: 30, fontWeight: '800', color: CLAY.text, letterSpacing: -0.6, lineHeight: 34, fontFamily: FontFamily.display },
-  heroSub: { fontSize: 14, color: CLAY.textMuted, marginTop: 8, lineHeight: 20, fontFamily: FontFamily.body },
-  heroBadge: {
-    minWidth: 64,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 14,
+  pickAppsIcon: {
+    width: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  heroBadgeText: { color: '#FFFFFF', fontWeight: '800', fontSize: 14, fontFamily: FontFamily.display },
-  receiptDivider: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: '#C3C8BD',
-    marginTop: 18,
-    marginBottom: 10,
-  },
-  receiptRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginBottom: 2,
-  },
-  receiptLabel: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: CLAY.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.4,
-  },
-  receiptValue: {
-    fontSize: 12,
-    fontWeight: '700',
+  pickAppsTitle: {
+    fontSize: 15,
+    fontWeight: '500',
     color: CLAY.text,
+    fontFamily: FontFamily.body,
   },
-  receiptDot: {
+  pickAppsSub: {
     fontSize: 12,
+    lineHeight: 16,
     color: CLAY.textMuted,
-    marginHorizontal: 2,
-  },
-  heroActions: { marginTop: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  secondaryAction: {
-    paddingHorizontal: 18,
-    paddingVertical: 16,
-    borderRadius: 14,
-    backgroundColor: CLAY.surfacePressed,
-    borderWidth: 1,
-    borderColor: '#C3C8BD',
-  },
-  secondaryActionText: { color: CLAY.text, fontWeight: '800', fontSize: 14 },
-  statsRow: { flexDirection: 'row', gap: 10, marginBottom: 22 },
-  statPill: {
-    flex: 1,
-    backgroundColor: CLAY.surface,
-    borderRadius: 14,
-    paddingVertical: 14,
-    paddingHorizontal: 12,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#C3C8BD',
-  },
-  statPillValue: { fontSize: 18, fontWeight: '800', color: CLAY.text, letterSpacing: -0.3, fontFamily: FontFamily.display },
-  statPillLabel: { fontSize: 11, fontWeight: '600', color: CLAY.textMuted, marginTop: 4, textTransform: 'uppercase', letterSpacing: 0.5, fontFamily: FontFamily.body },
-  sectionTitle: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: CLAY.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-    marginBottom: 12,
-    marginTop: 6,
-    marginLeft: 4,
-    fontFamily: FontFamily.display,
-  },
-  groupCard: {
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-    marginBottom: 4,
-    gap: 0,
-  },
-  groupDivider: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: '#D8DDD2',
-    marginLeft: 4,
-    marginRight: 4,
+    fontFamily: FontFamily.body,
   },
 });
-
-

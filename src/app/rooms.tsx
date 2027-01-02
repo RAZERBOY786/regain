@@ -11,7 +11,7 @@ import {
   SettingRow,
   ThemedText,
 } from '@/components/ui/primitives';
-import { Glass, Palette, Radius, Space } from '@/constants/design';
+import { FontFamily, Glass, Palette, Radius, Space } from '@/constants/design';
 import { formatDuration, useApp, useAppState } from '@/store/app-store';
 
 type RoomTab = 'Rooms' | 'Leaderboard' | 'Friend Stakes';
@@ -50,7 +50,7 @@ export default function RoomsScreen() {
   };
 
   return (
-    <Screen glow="violet" glowSize={280} glowTop={-70}>
+    <Screen>
       <View style={styles.header}>
         <View style={styles.headerTitles}>
           <ThemedText variant="labelSm" color={Palette.onSurfaceVariant}>
@@ -337,7 +337,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Space.md,
     height: 44,
     color: Palette.onSurface,
-    fontFamily: 'InstrumentSans',
+    fontFamily: FontFamily.body,
     fontSize: 14,
   },
   choiceRow: {

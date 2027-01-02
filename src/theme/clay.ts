@@ -12,23 +12,23 @@ export const CLAY = {
 
   // High-contrast charcoal-moss ink
   text: '#1A1C19',
-  textMuted: '#434840', // On-surface-variant: readable on stone-ivory surfaces
+  textMuted: '#434840', // Readable secondary ink on stone-ivory surfaces
 
   // Feature accents mapped onto the Olive & Sage palette
   almond: '#CAECBC', // Primary-soft sage fill (pair with CLAY.text)
-  almondDeep: '#A8B89E', // Soft sage outline
+  almondDeep: 'rgba(51, 79, 43, 0.20)', // Soft sage outline
   emerald: '#334F2B', // Active focus / primary fill (pair with white)
   emeraldLight: '#CAECBC', // Soft sage highlight
   emeraldDark: '#1C3716', // Deep olive text on light surfaces
-  coral: '#6B5C42', // Warm stone shield/strict accent (pair with white)
-  indigo: '#334F2B', // Primary CTA / selected chip / active link olive (pair with white)
+  coral: '#6B5C42', // Warm stone - earned time and streaks (pair with white)
+  indigo: '#334F2B', // Primary CTA / selected chip / active link olive
 
   // Soft stone clay shadows
   shadowDark: '#A8AEA2',
   shadowLight: '#FFFFFF',
 
   // Semantic borders / on-color text
-  border: '#C3C8BD',
-  borderSoft: '#CFDCC5',
+  border: 'rgba(26, 28, 25, 0.10)',
+  borderSoft: 'rgba(26, 28, 25, 0.06)',
   onPrimary: '#FFFFFF',
 } as const;

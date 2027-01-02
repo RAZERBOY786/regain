@@ -10,7 +10,7 @@ import {
   SettingRow,
   ThemedText,
 } from '@/components/ui/primitives';
-import { Glass, Palette, Radius, Space } from '@/constants/design';
+import { FontFamily, Glass, Palette, Radius, Space } from '@/constants/design';
 import { useApp, useAppState } from '@/store/app-store';
 
 const RuleChoices = [
@@ -85,7 +85,7 @@ export default function PlannerScreen() {
   };
 
   return (
-    <Screen glow="violet" glowSize={270} glowTop={-70}>
+    <Screen>
       <View style={styles.header}>
         <View style={styles.headerTitles}>
           <ThemedText variant="labelSm" color={Palette.onSurfaceVariant}>
@@ -551,7 +551,7 @@ const styles = StyleSheet.create({
     color: Palette.onSurface,
     fontFamily: 'RedHatMono',
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     paddingVertical: 0,
   },
   stepper: {
@@ -638,7 +638,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Space.md,
     height: 44,
     color: Palette.onSurface,
-    fontFamily: 'InstrumentSans',
+    fontFamily: FontFamily.body,
     fontSize: 14,
   },
   choiceRow: {

@@ -18,16 +18,16 @@ const TimeBlocks = ['Morning', 'Afternoon', 'Evening', 'Night'];
 
 const TriggerMeta: { key: TriggerKey; color: string }[] = [
   { key: 'habit', color: Palette.primary },
-  { key: 'boredom', color: Palette.secondary },
-  { key: 'stuck', color: Palette.onSurface },
-  { key: 'stress', color: Palette.outline },
+  { key: 'boredom', color: '#6B7C62' },
+  { key: 'stuck', color: '#9AA792' },
+  { key: 'stress', color: '#C3C8BD' },
 ];
 
 function intensityStyle(count: number) {
-  if (count === 0) return { backgroundColor: Palette.surfaceHigh, borderColor: Palette.outlineVariant };
-  if (count <= 1) return { backgroundColor: Palette.primaryContainer, borderColor: Palette.primary };
-  if (count <= 3) return { backgroundColor: Palette.secondary, borderColor: Palette.secondary };
-  return { backgroundColor: Palette.primary, borderColor: Palette.primary };
+  if (count === 0) return { backgroundColor: Palette.surfaceHigh, borderColor: 'transparent' };
+  if (count <= 1) return { backgroundColor: '#DCE6D5', borderColor: 'transparent' };
+  if (count <= 3) return { backgroundColor: Palette.primaryContainer, borderColor: 'transparent' };
+  return { backgroundColor: Palette.primary, borderColor: 'transparent' };
 }
 
 export default function HeatmapScreen() {
@@ -60,7 +60,7 @@ export default function HeatmapScreen() {
   const selectedCount = grid[selected.day][selected.block];
 
   return (
-    <Screen glow="crimson" glowSize={280} glowTop={-70}>
+    <Screen>
       <View style={styles.header}>
         <View style={styles.headerTitles}>
           <ThemedText variant="labelSm" color={Palette.onSurfaceVariant}>
@@ -68,7 +68,7 @@ export default function HeatmapScreen() {
           </ThemedText>
           <ThemedText variant="headlineMd">Trigger Heatmap</ThemedText>
         </View>
-        <Pill tone="crimson" icon="target">{totalUrges} urges</Pill>
+        <Pill icon="target">{totalUrges} urges</Pill>
       </View>
 
       {/* Heatmap grid */}
@@ -141,7 +141,7 @@ export default function HeatmapScreen() {
           <ThemedText variant="titleLg">
             {Days[selected.day]} · {TimeBlocks[selected.block]}
           </ThemedText>
-          <Pill tone={selectedCount > 3 ? 'crimson' : 'violet'} textVariant="labelSm">
+          <Pill textVariant="labelSm">
             {selectedCount} urges
           </Pill>
         </View>

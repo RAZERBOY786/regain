@@ -10,6 +10,7 @@ import {
   ThemedText,
 } from '@/components/ui/primitives';
 import { Palette, Radius, Space } from '@/constants/design';
+import { CLAY } from '@/theme/clay';
 import { formatDuration, useApp } from '@/store/app-store';
 
 type FeatureRoute =
@@ -25,37 +26,30 @@ const Features: {
   title: string;
   subtitle: string;
   icon: IconName;
-  badge?: string;
-  tone?: 'default' | 'mint' | 'violet' | 'crimson';
   href: FeatureRoute;
 }[] = [
   {
-    title: 'Focus Timer',
-    subtitle: 'Countdown, Stopwatch & Pomodoro',
+    title: 'Focus timer',
+    subtitle: 'Countdown, stopwatch and Pomodoro',
     icon: 'timer',
-    tone: 'default',
     href: '/focus-timer',
   },
   {
     title: 'Rega & Themes',
     subtitle: 'Nudges and colour themes',
-    icon: 'sparkles',
-    tone: 'default',
+    icon: 'lightbulb',
     href: '/rewards',
   },
   {
     title: 'Trigger Heatmap',
-    subtitle: 'Smart urge logger & strict hours',
+    subtitle: 'Smart urge logger and strict hours',
     icon: 'target',
-    badge: 'New',
-    tone: 'crimson',
     href: '/heatmap',
   },
   {
     title: 'Interception',
     subtitle: 'Smart urge logger preview',
     icon: 'block',
-    tone: 'crimson',
     href: '/interception',
   },
 ];
@@ -90,22 +84,22 @@ export default function ProfileScreen() {
   const { state } = useApp();
   const urges = state.urgeGrid.flat().reduce((sum, n) => sum + n, 0);
   const profileStats = [
-    { label: 'Total Focus', value: formatDuration(state.focusSeconds), color: Palette.onPrimaryContainer },
-    { label: 'Urges Logged', value: String(urges), color: Palette.primary },
-    { label: 'Earned Scroll', value: `${state.earnedMinutes}m`, color: Palette.onSurface },
+    { label: 'Total focus', value: formatDuration(state.focusSeconds) },
+    { label: 'Urges logged', value: String(urges) },
+    { label: 'Earned scroll', value: `${state.earnedMinutes}m` },
   ];
   return (
-    <Screen glow="violet" glowSize={280} glowTop={-70}>
+    <Screen>
       <View style={styles.header}>
         <ThemedText variant="labelSm" color={Palette.onSurfaceVariant}>
           FocusShield
         </ThemedText>
-        <ThemedText variant="headlineMd">Your Profile</ThemedText>
+        <ThemedText variant="headlineMd">Your profile</ThemedText>
       </View>
 
       <Card style={styles.identity}>
         <View style={styles.avatar}>
-          <Icon name="personFilled" size={32} color={Palette.onPrimaryContainer} />
+          <Icon name="personFilled" size={32} color={CLAY.textMuted} />
         </View>
         <View style={styles.identityText}>
           <ThemedText variant="titleLg">Your account</ThemedText>
@@ -123,7 +117,7 @@ export default function ProfileScreen() {
             <ThemedText variant="labelSm" color={Palette.onSurfaceVariant}>
               {s.label}
             </ThemedText>
-            <ThemedText variant="headlineSm" color={s.color}>
+            <ThemedText variant="headlineSm">
               {s.value}
             </ThemedText>
           </Card>
@@ -138,7 +132,7 @@ export default function ProfileScreen() {
             onPress={() => router.push(link.href)}
             style={[styles.linkRow, index > 0 && styles.linkRowBorder]}>
             <View style={styles.linkIconBox}>
-              <Icon name={link.icon} size={20} color={Palette.onPrimaryContainer} />
+              <Icon name={link.icon} size={20} color={CLAY.textMuted} />
             </View>
             <View style={styles.linkText}>
               <ThemedText variant="titleMd">{link.label}</ThemedText>
@@ -163,8 +157,6 @@ export default function ProfileScreen() {
             icon={feature.icon}
             title={feature.title}
             subtitle={feature.subtitle}
-            badge={feature.badge}
-            tone={feature.tone}
             onPress={() => router.push(feature.href)}
           />
         ))}
@@ -188,7 +180,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.lg,
     backgroundColor: Palette.secondaryContainer,
     borderWidth: 1,
-    borderColor: Palette.onSecondary,
+    borderColor: CLAY.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -223,7 +215,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: Radius.md,
-    backgroundColor: Palette.primaryContainer,
+    backgroundColor: CLAY.surfacePressed,
     alignItems: 'center',
     justifyContent: 'center',
   },
