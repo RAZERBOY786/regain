@@ -3,7 +3,7 @@ import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import * as SystemUI from 'expo-system-ui';
-import { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
@@ -13,6 +13,8 @@ import { FontFamily } from '@/constants/design';
 import { CLAY } from '@/theme/clay';
 import { AppTheme } from '@/lib/kit-theme';
 import { AppProvider } from '@/store/app-store';
+import { StaticProgressiveBlur } from '@/components/ui/progressive-blur';
+import { FocusIsland } from '@/components/ui/focus-island';
 
 // Surface the real message behind "null. null" JS logger errors in Metro.
 const ErrorUtilsAny = (globalThis as any).ErrorUtils;
@@ -136,12 +138,38 @@ export default function RootLayout() {
               <Stack.Screen name="detox" />
               <Stack.Screen name="heatmap" />
             </Stack>
+            {/* Global progressive blur veil at top for liquid-glass feel on pages (not home) */}
+            {pathname !== '/' && pathname !== '/index' ? (
+              <SafeOverlayBoundary>
+                <StaticProgressiveBlur height={56} intensity={22} tint="light" />
+              </SafeOverlayBoundary>
+            ) : null}
+            <SafeOverlayBoundary>
+              <FocusIsland />
+            </SafeOverlayBoundary>
             {showLanding ? <LandingAnimation onFinish={handleLandingFinish} /> : null}
           </GestureHandlerRootView>
         </AppProvider>
       </ThemeProvider>
     </AppTheme>
   );
+}
+
+class SafeOverlayBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  componentDidCatch(error: unknown) {
+    console.error('[FocusShield][OverlayError]', error);
+  }
+  render() {
+    if (this.state.hasError) return null;
+    return this.props.children as React.ReactElement;
+  }
 }
 
 const styles = StyleSheet.create({

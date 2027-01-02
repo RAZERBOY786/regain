@@ -1,10 +1,12 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, AppState, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, AppState, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, { useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ClayButton, ClayCard, ClayToggleRow } from '@/components/ClayUI';
 import { SlideAction } from '@/components/ui/slide-action';
+import { LiquidPill } from '@/components/ui/liquid-glass';
 import { CLAY } from '@/theme/clay';
 import { FontFamily } from '@/constants/design';
 import { FOCUS_APP_PACKAGES } from '@/constants/focus-apps';
@@ -33,6 +35,24 @@ export default function HomeScreen() {
   const [notifBlockEnabled, setNotifBlockEnabled] = useAppState('notifBlockEnabled');
   const [notifApps, setNotifApps] = useAppState('notifApps');
   const { granted: notifAccess, openSettings: openNotifAccessSettings } = useNotificationAccess();
+
+  const projection = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler({
+    onScroll: (e) => {
+      const v = e.velocity?.y ?? 0;
+      const next = Math.max(-14, Math.min(14, -v * 0.05));
+      projection.value = withSpring(next, { damping: 18, stiffness: 180, mass: 0.6 });
+    },
+    onEndDrag: () => {
+      projection.value = withSpring(0, { damping: 20, stiffness: 160, mass: 0.7 });
+    },
+    onMomentumEnd: () => {
+      projection.value = withSpring(0, { damping: 20, stiffness: 160, mass: 0.7 });
+    },
+  });
+  const momentumStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: projection.value }],
+  }));
 
   const toggleQuickFocusNotif = (pkg: string, label: string) => {
     if (!notifAccess) {
@@ -134,22 +154,28 @@ export default function HomeScreen() {
   return (
     <View style={styles.safe}>
       <View style={[styles.heroBleed, { height: insets.top + 220 }]} />
-      <ScrollView
+      <Animated.ScrollView
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         contentContainerStyle={[styles.container, { paddingTop: insets.top + 10 }]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets>
+        <Animated.View style={momentumStyle}>
         <View style={styles.header}>
-          <View>
+          <View style={{ flex: 1, paddingRight: 10 }}>
             <Text style={styles.eyebrow}>FOCUSSHIELD</Text>
-            <Text style={styles.brand}>Your focus,{`\n`}protected.</Text>
+            <Text style={styles.brand}>YOUR FOCUS,{'\n'}PROTECTED.</Text>
             <Text style={styles.brandSub}>{streakLabel}</Text>
           </View>
-          <View style={[styles.statusPill, { backgroundColor: statusColor }]}>
-            <View style={[styles.statusDot, { backgroundColor: '#FFFFFF' }]} />
-            <Text style={styles.statusPillText}>{statusLabel}</Text>
+          <View style={styles.headerRight}>
+            <LiquidPill tone={engineMissing || a11yOff ? 'danger' : focusActive || shieldsOn ? 'accent' : 'neutral'}>
+              <View style={[styles.statusDot, { backgroundColor: statusColor }]} />
+              <Text style={[styles.statusPillText, { color: statusColor }]}>{statusLabel}</Text>
+            </LiquidPill>
           </View>
         </View>
+
 
         {engineMissing ? (
           <View style={styles.banner}>
@@ -200,7 +226,7 @@ export default function HomeScreen() {
             <Text style={styles.receiptValue}>
               {state.active ? state.active.mode : state.timerSettings.mode}
             </Text>
-            <Text style={styles.receiptDot}>•</Text>
+            <Text style={styles.receiptDot}>·</Text>
             <Text style={styles.receiptLabel}>Timer</Text>
             <Text style={styles.receiptValue}>
               {state.active
@@ -345,10 +371,10 @@ export default function HomeScreen() {
             <Text style={styles.pickAppsSub}>
               {customApps.length === 0
                 ? 'Pick installed apps & games to block in focus or 24/7'
-                : `${customApps.length} custom app(s) selected — focus-only or all day`}
+                : `${customApps.length} custom app(s) selected - focus-only or all day`}
             </Text>
           </View>
-          <Text style={styles.pickAppsChevron}>Choose ›</Text>
+          <Text style={styles.pickAppsChevron}>Choose &gt;</Text>
         </Pressable>
         <ClayToggleRow
           label="Prevent Uninstall"
@@ -356,7 +382,7 @@ export default function HomeScreen() {
             deviceAdminActive
               ? 'Android Device Admin is active (blocks uninstall)'
               : protection.preventUninstall
-                ? 'Requested — approve Device Admin in Android prompt'
+                ? 'Requested - approve Device Admin in Android prompt'
                 : 'Require Device Admin deactivation before uninstall'
           }
           active={protection.preventUninstall}
@@ -383,10 +409,10 @@ export default function HomeScreen() {
           label="Block Notifications"
           subtitle={
             !notifAccess
-              ? 'Permission needed — tap to open Android Notification Access settings'
+              ? 'Permission needed - tap to open Android Notification Access settings'
               : notifBlockEnabled
-                ? `On — cancelling notifications for ${notifApps.length} chosen app(s)`
-                : 'Off — app notifications are not blocked'
+                ? `On - cancelling notifications for ${notifApps.length} chosen app(s)`
+                : 'Off - app notifications are not blocked'
           }
           active={notifBlockEnabled && notifAccess}
           accentColor={CLAY.indigo}
@@ -452,11 +478,12 @@ export default function HomeScreen() {
                 : `${notifApps.length} app(s): ${notifApps.filter((a) => a.mode === 'focus').length} in focus, ${notifApps.filter((a) => a.mode === 'always').length} all day`}
             </Text>
           </View>
-          <Text style={styles.pickAppsChevron}>Choose ›</Text>
+          <Text style={styles.pickAppsChevron}>Choose &gt;</Text>
         </Pressable>
 
         <View style={{ height: 28 }} />
-      </ScrollView>
+        </Animated.View>
+      </Animated.ScrollView>
     </View>
   );
 }
@@ -549,11 +576,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
-    marginBottom: 20,
+    marginBottom: 12,
     marginTop: 6,
   },
+  headerRight: { paddingTop: 4 },
+  searchRow: { marginBottom: 14, alignItems: 'flex-end' },
+  searchExpand: { alignSelf: 'stretch' },
   eyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.4, color: CLAY.textMuted, marginBottom: 6, fontFamily: FontFamily.body },
-  brand: { fontSize: 36, fontWeight: '800', color: CLAY.plum, letterSpacing: -0.8, lineHeight: 40, fontFamily: FontFamily.display },
+  brand: { fontSize: 36, fontWeight: '800', color: '#6B4A2F', letterSpacing: 0.2, lineHeight: 40, fontFamily: FontFamily.display },
   brandSub: { fontSize: 13, color: CLAY.textMuted, marginTop: 8, fontWeight: '500', fontFamily: FontFamily.body },
   statusPill: {
     flexDirection: 'row',
@@ -665,5 +695,3 @@ const styles = StyleSheet.create({
     marginRight: 4,
   },
 });
-
-

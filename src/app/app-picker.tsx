@@ -7,10 +7,13 @@ import {
   Pressable,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { SearchExpand } from '@/components/ui/search-expand';
+import { LiquidPill } from '@/components/ui/liquid-glass';
 
 import { ClayButton, ClayCard } from '@/components/ClayUI';
 import { BlockerEngine, type InstalledAppInfo } from '@/modules/blocker-engine';
@@ -204,7 +207,14 @@ export default function AppPickerScreen() {
       {/* Header */}
       <View style={styles.header}>
         <View style={{ flex: 1, paddingRight: 12 }}>
-          <Text style={styles.title}>Choose Apps &amp; Games</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+            <Text style={styles.title}>Choose Apps &amp; Games</Text>
+            <LiquidPill tone="accent">
+              <Text style={{ fontSize: 11, fontWeight: '800', color: CLAY.berry }}>
+                {counts.focusCount + counts.alwaysCount}
+              </Text>
+            </LiquidPill>
+          </View>
           <Text style={styles.subtitle}>
             Pick any app or game on this phone to block in focus sessions or all day.
           </Text>
@@ -240,14 +250,15 @@ export default function AppPickerScreen() {
       </ClayCard>
 
       {/* Search & filter chips */}
-      <TextInput
-        value={search}
-        onChangeText={setSearch}
-        placeholder="Search apps or games (e.g. BGMI, Free Fire, WhatsApp)..."
-        placeholderTextColor={CLAY.textMuted}
-        style={styles.searchInput}
-        autoCorrect={false}
-      />
+      <Animated.View entering={FadeInDown.duration(220).springify()} style={{ marginBottom: 10 }}>
+        <SearchExpand
+          value={search}
+          onChangeText={setSearch}
+          placeholder="Search apps or games..."
+          defaultExpanded
+          style={{ width: '100%' }}
+        />
+      </Animated.View>
       <View style={styles.filterRow}>
         {(
           [
